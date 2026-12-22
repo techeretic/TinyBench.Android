@@ -81,10 +81,10 @@ sealed interface OpenedPdf {
 
 /** A PDF that stays open while it is on screen. */
 @Composable
-fun openedPdf(file: File): State<OpenedPdf> = produceState<OpenedPdf>(OpenedPdf.Not, file) {
+fun openedPdf(file: File, password: String? = null): State<OpenedPdf> = produceState<OpenedPdf>(OpenedPdf.Not, file) {
     var pages: PdfPages? = null
     try {
-        withContext(Dispatchers.IO) { pages = PdfPages(file) }
+        withContext(Dispatchers.IO) { pages = PdfPages(file, password) }
         value = pages?.let { OpenedPdf.Pages(it) } ?: OpenedPdf.Failed
         awaitDispose { }
     } catch (e: CancellationException) {
@@ -100,7 +100,7 @@ fun openedPdf(file: File): State<OpenedPdf> = produceState<OpenedPdf>(OpenedPdf.
 /** Reads a PDF: scroll, zoom, or see all pages at once and jump to one. */
 @Composable
 fun ColumnScope.PdfReader(file: ViewedFile) {
-    val opened by openedPdf(file.file)
+    val opened by openedPdf(file.file, file.password)
     when (val now = opened) {
         OpenedPdf.Not -> Box(Modifier.weight(1f).fillMaxWidth().background(Theme.sunken))
         OpenedPdf.Failed -> Box(Modifier.weight(1f).fillMaxWidth().background(Theme.sunken), Alignment.Center) {

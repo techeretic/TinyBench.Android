@@ -6,10 +6,12 @@ import tools.tinybench.android.R
 import tools.tinybench.android.core.ImageDetails.Removal
 import tools.tinybench.android.core.ImageFormat
 import tools.tinybench.android.core.ImagesToPdf.Paper
+import tools.tinybench.android.core.PageNumbers
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
+import tools.tinybench.android.core.Watermark
 import tools.tinybench.android.generated.Catalog
 import tools.tinybench.android.generated.SiteTool
 
@@ -43,6 +45,22 @@ enum class ToolKind(
         "organize-pdf", R.string.organize_headline, R.string.organize_summary, R.string.organize_tagline, R.plurals.save_pdf,
         takesPdfs = true, takesOne = true,
     ),
+    NUMBERS(
+        "pdf-page-numbers", R.string.numbers_headline, R.string.numbers_summary, R.string.numbers_tagline, R.plurals.number_pdfs,
+        takesPdfs = true,
+    ),
+    WATERMARK(
+        "watermark-pdf", R.string.watermark_headline, R.string.watermark_summary, R.string.watermark_tagline, R.plurals.watermark_pdfs,
+        takesPdfs = true,
+    ),
+    PROTECT(
+        "protect-pdf", R.string.protect_headline, R.string.protect_summary, R.string.protect_tagline, R.plurals.protect_pdfs,
+        takesPdfs = true,
+    ),
+    UNLOCK(
+        "unlock-pdf", R.string.unlock_headline, R.string.unlock_summary, R.string.unlock_tagline, R.plurals.unlock_pdf,
+        takesPdfs = true, takesOne = true,
+    ),
     IMAGES_TO_PDF(
         "images-to-pdf", R.string.images_to_pdf_headline, R.string.images_to_pdf_summary, R.string.images_to_pdf_tagline,
         R.plurals.make_pdf, makesPdfs = true, joins = true,
@@ -61,7 +79,6 @@ enum class ToolKind(
     CONVERT(
         "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
     );
-
 
     val tool: SiteTool = Catalog.tools.first { it.slug == slug }
     val category get() = tool.category
@@ -123,12 +140,20 @@ data class ToolOptions(
     val onlySomePages: Boolean = false,
     val removal: Removal = Removal.EVERYTHING,
     val convertTo: ImageFormat = ImageFormat.JPEG,
+    val numbers: PageNumbers = PageNumbers(),
+    /** As someone typed it. */
+    val firstNumber: String = "1",
+    val watermark: Watermark = Watermark(),
+    val password: String = "",
+    val repeated: String = "",
 ) {
     val split: SplitWay get() = when (splitBy) {
         SplitBy.PAGE -> SplitWay.EveryPage
         SplitBy.COUNT -> SplitWay.Every(pagesPerFile)
         SplitBy.RANGES -> SplitWay.Ranges(ranges, rangesTogether)
     }
+    /** Null if the first number isn't one. */
+    val numbering: PageNumbers? get() = PageNumbers.number(firstNumber)?.let { numbers.copy(first = it) }
     /** The numbers of the pages to make pictures of. */
     fun pictured(count: Int) = PdfToImages.pages(ranges.takeIf { onlySomePages }, count)
     val turned: TurnWhich get() = when (turning) {

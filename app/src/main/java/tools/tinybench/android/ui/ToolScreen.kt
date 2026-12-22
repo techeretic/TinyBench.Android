@@ -209,7 +209,8 @@ fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.
     } else {
         val count = job.items.size.coerceAtLeast(1)
         BlockButton(
-            pluralStringResource(job.kind.action, count, count), Modifier.testTag("run"), primary = true,
+            if (job.lock == ToolJob.Lock.LIMITS) stringResource(R.string.remove_limits) else pluralStringResource(job.kind.action, count, count),
+            Modifier.testTag("run"), primary = true,
             enabled = job.canRun, onClick = { job.run() },
         )
     }
@@ -227,6 +228,7 @@ private fun hint(job: ToolJob) = when {
     job.items.size < job.kind.fewest -> R.string.hint_one_more
     job.kind.joins -> if (job.kind.takesPdfs) R.string.hint_order else R.string.hint_photo_order
     job.kind == ToolKind.DETAILS -> R.string.hint_details
+    job.lock == ToolJob.Lock.PASSWORD -> R.string.hint_locked
     job.kind.takesPdfs -> R.string.hint_files
     else -> R.string.hint_photos
 }
@@ -326,6 +328,10 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             Choices(stringResource(R.string.convert_to), ImageFormat.entries, options.convertTo, { it.title }) { set(options.copy(convertTo = it)) }
             Note(R.string.convert_note)
         }
+        ToolKind.NUMBERS -> NumberOptions(job, { set(options.copy(numbers = it)) }) { set(options.copy(firstNumber = it)) }
+        ToolKind.WATERMARK -> WatermarkOptions(job) { set(options.copy(watermark = it)) }
+        ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
+        ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
         ToolKind.MERGE, ToolKind.ORGANIZE -> Unit
     }
 }
@@ -361,7 +367,7 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, view: (ViewedFile) -> Unit) = Colum
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).clickable(item.isReady && file != null, role = Role.Button) {
+            Modifier.weight(1f).clickable(item.isReady && !item.isLocked && file != null, role = Role.Button) {
                 if (file != null) view(ViewedFile(file, item.name, isPdf = item.state is ToolJob.State.Pdf, showsDetails = job.kind == ToolKind.DETAILS))
             }.padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
             Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
@@ -375,6 +381,7 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, view: (ViewedFile) -> Unit) = Colum
                     trouble != null -> stringResource(trouble)
                     state is ToolJob.State.Photo ->
                         stringResource(R.string.size_and_pixels, size(state.summary.bytes), state.summary.width, state.summary.height)
+                    item.isLocked -> stringResource(R.string.size_locked, size((state as ToolJob.State.Pdf).summary.bytes))
                     state is ToolJob.State.Pdf -> pagesAndSize(state.summary.pages, state.summary.bytes)
                     else -> stringResource(R.string.reading)
                 }
@@ -459,7 +466,7 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
     LazyColumn(Modifier.testTag("result")) {
         item {
             if (single != null) {
-                Column(Modifier.background(Theme.fill(job.kind.category)).clickable { commitName(); view(viewed(job.outputs[0], job.kind)) }) {
+                Column(Modifier.background(Theme.fill(job.kind.category)).clickable(single.canBeViewed) { commitName(); view(viewed(job.outputs[0], job.kind)) }) {
                     Rule()
                     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 32.dp), Alignment.Center) {
                         single.thumbnail?.let {
@@ -474,13 +481,14 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
         }
         if (single == null) {
             items(job.outputs, { it.id }) { output ->
-                Column(Modifier.background(Theme.surface).clickable(role = Role.Button) { view(viewed(output, job.kind)) }) {
+                Column(Modifier.background(Theme.surface).clickable(output.canBeViewed, role = Role.Button) { view(viewed(output, job.kind)) }) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                         if (output.thumbnail != null) Thumbnail(output.thumbnail) else LazyThumbnail(output.file, output.pages != null)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(output.file.name, style = Theme.bodyStrong, color = Theme.ink)
                             Text(facts(listOf(output)), style = Theme.small, color = Theme.muted)
                             output.note?.let { Note(it) }
+                            output.warning?.let { Note(it) }
                         }
                     }
                     Rule(1.dp, Theme.row)
@@ -498,7 +506,8 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
                     Text(stringResource(R.string.zero_sent), style = Theme.bodyStrong, color = Theme.success)
                 }
                 single?.note?.let { Note(it) }
-                if (single != null) {
+                single?.warning?.let { Note(it) }
+                if (single?.canBeViewed == true) {
                     BlockButton(stringResource(if (single.pages != null) R.string.view_pdf else R.string.view_photo), Modifier.testTag("view-result"), R.drawable.ic_eye, primary = true) {
                         commitName(); view(viewed(job.outputs[0], job.kind))
                     }
@@ -540,7 +549,7 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
 }
 
 private fun viewed(output: ToolJob.Output, kind: ToolKind) =
-    ViewedFile(output.file, output.file.name, output.source, output.pages != null, showsDetails = kind == ToolKind.DETAILS)
+    ViewedFile(output.file, output.file.name, output.source, output.pages != null, showsDetails = kind == ToolKind.DETAILS, password = output.password)
 
 @Composable
 private fun NameField(name: String, change: (String) -> Unit, commit: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

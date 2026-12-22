@@ -3,7 +3,9 @@ package tools.tinybench.android.core
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.pdf.LoadParams
 import android.graphics.pdf.PdfRenderer
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.core.graphics.createBitmap
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
@@ -20,7 +22,7 @@ import java.util.concurrent.CancellationException
 import kotlin.math.roundToInt
 
 class PdfProblem(val kind: Kind, cause: Throwable? = null) : Exception(kind.name, cause) {
-    enum class Kind { UNREADABLE, PROTECTED, EMPTY, TOO_BIG, COULD_NOT_SAVE }
+    enum class Kind { UNREADABLE, PROTECTED, EMPTY, TOO_BIG, COULD_NOT_SAVE, WRONG_PASSWORD, UNKNOWN_LOCK }
 }
 
 data class PdfSummary(
@@ -28,6 +30,9 @@ data class PdfSummary(
     val bytes: Long,
     /** The numbers of the pages that are wider than tall as people see them. */
     val sideways: List<Int> = emptyList(),
+    val isEncrypted: Boolean = false,
+    /** It needs its password before anyone can see it. */
+    val isLocked: Boolean = false,
 )
 
 /** Reads and changes PDFs. Only this, PageCopy and ImagesToPdf know about PdfBox: see docs/PDF.md. */
@@ -40,7 +45,7 @@ object PdfFiles {
             val isWide = if (page.rotation % 180 == 0) box.width > box.height else box.height > box.width
             if (isWide) index + 1 else null
         }
-        PdfSummary(document.numberOfPages, file.length(), sideways)
+        PdfSummary(document.numberOfPages, file.length(), sideways, document.isEncrypted)
     }
 
     /**
@@ -191,18 +196,24 @@ object PdfFiles {
     /** The first page, on white, for a list or a result. Drawn by Android. */
     fun firstPage(file: File, width: Int): Bitmap = PdfPages(file).use { it.draw(0, width) }
 
-    private fun open(file: File, scratch: File = file): PDDocument {
-        val document = try {
-            PDDocument.load(file, onDisk(scratch))
-        } catch (e: InvalidPasswordException) {
-            throw PdfProblem(PdfProblem.Kind.PROTECTED, e)
-        } catch (e: OutOfMemoryError) {
-            throw PdfProblem(PdfProblem.Kind.TOO_BIG, e)
-        } catch (e: StackOverflowError) {
-            throw PdfProblem(PdfProblem.Kind.UNREADABLE, e)
-        } catch (e: Exception) { // Damaged files can break PdfBox in many ways.
-            throw PdfProblem(PdfProblem.Kind.UNREADABLE, e)
-        }
+    fun isSigned(document: PDDocument) = try { document.signatureDictionaries.isNotEmpty() } catch (_: Exception) { false }
+
+    /** Opens it with a password. If it needs another one, that is `PROTECTED`. */
+    fun load(file: File, password: String = "", scratch: File = file): PDDocument = try {
+        PDDocument.load(file, password, onDisk(scratch))
+    } catch (e: InvalidPasswordException) {
+        throw PdfProblem(PdfProblem.Kind.PROTECTED, e)
+    } catch (e: OutOfMemoryError) {
+        throw PdfProblem(PdfProblem.Kind.TOO_BIG, e)
+    } catch (e: StackOverflowError) {
+        throw PdfProblem(PdfProblem.Kind.UNREADABLE, e)
+    } catch (e: Exception) { // Damaged files can break PdfBox in many ways.
+        throw PdfProblem(PdfProblem.Kind.UNREADABLE, e)
+    }
+
+    /** Opens one whose pages may be changed. */
+    fun open(file: File, scratch: File = file): PDDocument {
+        val document = load(file, scratch = scratch)
         val problem = when {
             document.isEncrypted && !document.currentAccessPermission.canAssembleDocument() -> PdfProblem.Kind.PROTECTED
             document.numberOfPages == 0 -> PdfProblem.Kind.EMPTY
@@ -217,11 +228,17 @@ object PdfFiles {
 }
 
 /** The pages of a PDF as pictures, with Android's own reader. It can only do one thing at a time, so calls wait. */
-class PdfPages(file: File) : AutoCloseable {
+class PdfPages(file: File, password: String? = null) : AutoCloseable {
     private val open = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-    private val reader = try { PdfRenderer(open) } catch (e: Exception) { open.close(); throw e }
+    private val reader = try {
+        if (password == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) PdfRenderer(open)
+        else PdfRenderer(open, LoadParams.Builder().setPassword(password).build())
+    } catch (e: Exception) { open.close(); throw e }
     private var isClosed = false
     val count = reader.pageCount
+
+    /** Width and height as people see it, in points. */
+    @Synchronized fun size(number: Int): Pair<Float, Float> = page(number) { it.width.toFloat() to it.height.toFloat() }
 
     /** Height for a width of 1. */
     @Synchronized fun shape(number: Int): Float = page(number) { it.height.toFloat() / it.width.coerceAtLeast(1) }

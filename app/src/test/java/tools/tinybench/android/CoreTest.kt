@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tools.tinybench.android.core.PageNumbers
+import tools.tinybench.android.core.PdfLocks
 import tools.tinybench.android.core.FileName
 import tools.tinybench.android.core.ImageCompressor
 import tools.tinybench.android.core.ImageFiles
@@ -62,10 +64,28 @@ class CoreTest {
     }
 
     @Test fun offersOnlyToolsThatFitTheFiles() {
-        assertEquals(listOf(ToolKind.MERGE, ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES), ToolKind.fitting(listOf("application/pdf", "application/pdf")))
+        assertEquals(listOf(ToolKind.MERGE, ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.NUMBERS, ToolKind.WATERMARK, ToolKind.PROTECT, ToolKind.PDF_TO_IMAGES), ToolKind.fitting(listOf("application/pdf", "application/pdf")))
         assertTrue(ToolKind.ORGANIZE in ToolKind.fitting(listOf("application/pdf")))
         assertEquals(listOf(ToolKind.IMAGES_TO_PDF, ToolKind.COMPRESS, ToolKind.DETAILS, ToolKind.CONVERT), ToolKind.fitting(listOf("image/png", "image/jpeg")))
         assertEquals(emptyList<ToolKind>(), ToolKind.fitting(listOf("image/png", "application/pdf")))
         assertEquals(emptyList<ToolKind>(), ToolKind.fitting(listOf(null)))
+    }
+
+    @Test fun pageNumbersSayWhatPeopleChose() {
+        fun all(numbers: PageNumbers, count: Int = 3) = (1..count).map { numbers.text(it, count) }
+        assertEquals(listOf("1", "2", "3"), all(PageNumbers()))
+        assertEquals(listOf("Page 7", "Page 8", "Page 9"), all(PageNumbers(style = PageNumbers.Style.PAGE, first = 7)))
+        assertEquals(listOf("1 of 3", "2 of 3", "3 of 3"), all(PageNumbers(style = PageNumbers.Style.TOTAL)))
+        assertEquals(listOf(null, "5 of 6", "6 of 6"), all(PageNumbers(style = PageNumbers.Style.TOTAL, first = 5, skipsCover = true)))
+        assertEquals(listOf(2, 3), PageNumbers(skipsCover = true).pages(3))
+        assertEquals(emptyList<Int>(), PageNumbers(skipsCover = true).pages(1))
+    }
+
+    @Test fun knowsAFirstNumberAndAPassword() {
+        assertEquals(listOf(1, 0, 42, 42, null, null, null, null), listOf("1", "0", " 42 ", "٤٢", "", "-1", "1.5", "1234567").map(PageNumbers::number))
+        assertEquals(
+            listOf(true, true, false, false, false, false),
+            listOf("a", "p@ss word~", "", "é", "密码", "a".repeat(128)).map(PdfLocks::accepts),
+        )
     }
 }

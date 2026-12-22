@@ -117,7 +117,7 @@
     <string name="page_number">Page %d</string>
     <string name="all_pages">All pages</string>
     <string name="back_to_page">Back to the page</string>
-    <string name="pdf_protected">This PDF is protected. Save a copy without a password in another app, and add that one here.</string>
+    <string name="pdf_protected">This PDF is protected. Use Unlock PDF first, then add the new copy here.</string>
     <string name="pdf_empty">This PDF has no pages. Remove it from the list to continue.</string>
     <string name="pdf_too_big">These files are too big for this device to do at once. Close other apps, or try fewer at a time.</string>
 
@@ -238,4 +238,78 @@
     <plurals name="convert_photos"><item quantity="one">Convert photo</item><item quantity="other">Convert %d photos</item></plurals>
     <string name="convert_to">Convert to</string>
     <string name="convert_note">Date, camera and location come along. Android can hide the location when you pick from Photos: add the photo from Files to keep it.</string>
+
+    <string name="numbers_headline">Add Page\nNumbers</string>
+    <string name="numbers_summary">Add page numbers to a PDF, like “3”, “Page 3” or “3 of 12”.</string>
+    <string name="numbers_tagline">A number on every page</string>
+    <plurals name="number_pdfs"><item quantity="one">Add page numbers</item><item quantity="other">Number %d PDFs</item></plurals>
+    <string name="position">Position</string>
+    <string name="top">Top</string>
+    <string name="bottom">Bottom</string>
+    <string name="side">Side</string>
+    <string name="middle">Middle</string>
+    <string name="style">Style</string>
+    <string name="skip_cover">Skip the first page (cover)</string>
+    <string name="first_number">First number</string>
+    <string name="whole_number">Type a whole number, like 1.</string>
+    <string name="nothing_to_number">There is no page after the first, so there is nothing to number.</string>
+    <string name="none_numbered">There is no page after the first. This is the original.</string>
+    <plurals name="numbers_pages"><item quantity="one">Numbers %d page.</item><item quantity="other">Numbers %d pages.</item></plurals>
+    <plurals name="numbers_some"><item quantity="one">Numbers %1$d of %2$d page.</item><item quantity="other">Numbers %1$d of %2$d pages.</item></plurals>
+    <string name="preview_of">Preview of page %d</string>
+    <string name="page_will_look" tools:ignore="PluralsCandidate">Page %d will look like this.</string>
+    <string name="page_will_look_smaller">Page 1 will look like this. The text is smaller than you chose, so that it fits.</string>
+
+    <string name="watermark_headline">Watermark\nPDF</string>
+    <string name="watermark_summary">Stamp text like DRAFT or CONFIDENTIAL across pages.</string>
+    <string name="watermark_tagline">DRAFT, or any text, across pages</string>
+    <plurals name="watermark_pdfs"><item quantity="one">Watermark PDF</item><item quantity="other">Watermark %d PDFs</item></plurals>
+    <string name="text">Text</string>
+    <string name="type_watermark">Type the text to put on the pages, like DRAFT.</string>
+    <string name="watermark_too_long" tools:ignore="PluralsCandidate">This text is too long. Use up to %d characters.</string>
+    <string name="cannot_draw">This device can’t draw “%s”. Leave it out, or use other letters.</string>
+    <plurals name="goes_on_pages"><item quantity="one">Goes on %d page.</item><item quantity="other">Goes on %d pages.</item></plurals>
+    <string name="diagonal">Diagonal</string>
+    <string name="straight">Straight</string>
+    <string name="small">Small</string>
+    <string name="medium">Medium</string>
+    <string name="large">Large</string>
+    <string name="strength">Strength</string>
+    <string name="light">Light</string>
+    <string name="strong">Strong</string>
+    <string name="color">Color</string>
+    <string name="red">Red</string>
+    <string name="gray">Gray</string>
+    <string name="blue">Blue</string>
+    <string name="black">Black</string>
+
+    <string name="protect_headline">Protect\nPDF</string>
+    <string name="protect_summary">Add a password to a PDF with AES-256 encryption.</string>
+    <string name="protect_tagline">Lock it with a password</string>
+    <plurals name="protect_pdfs"><item quantity="one">Protect PDF</item><item quantity="other">Protect %d PDFs</item></plurals>
+    <string name="password">Password</string>
+    <string name="repeat_password">Repeat the password</string>
+    <string name="show_password">Show the password</string>
+    <string name="hide_password">Hide the password</string>
+    <string name="plain_password">Use only plain letters, digits, spaces and symbols. Some PDF apps can’t open files with other characters.</string>
+    <string name="not_the_same">The passwords aren’t the same.</string>
+    <string name="keep_password">Keep the password somewhere safe. Without it, nobody can open the file, not even you. TinyBench doesn’t save it.</string>
+
+    <string name="unlock_headline">Unlock\nPDF</string>
+    <string name="unlock_summary">Remove the password from a PDF you can open.</string>
+    <string name="unlock_tagline">Take off a password you know</string>
+    <plurals name="unlock_pdf"><item quantity="one">Unlock PDF</item><item quantity="other">Unlock PDF</item></plurals>
+    <string name="remove_limits">Remove restrictions</string>
+    <string name="hint_locked">This PDF needs its password.</string>
+    <string name="size_locked">%s · Locked</string>
+    <string name="wrong_password">That password isn’t right. Try again.</string>
+    <string name="password_needed">TinyBench doesn’t save the password, and can’t open the PDF without it.</string>
+    <string name="only_limits">This PDF opens without a password, but its owner can limit printing, copying or editing. The copy has no limits.</string>
+    <string name="only_if_allowed">Only remove restrictions from documents you have the right to use this way.</string>
+    <string name="nothing_to_unlock">This PDF isn’t protected, so there is nothing to unlock.</string>
+    <string name="no_password">No password can open this PDF. It may be locked to one person or app. Ask the sender for a copy that isn’t.</string>
+    <string name="had_limits">Its owner could limit printing, copying or editing. This copy has no limits.</string>
+    <string name="broken_signature">The original was signed. Its signature isn’t valid in this copy, so keep the original too.</string>
+    <string name="pdf_damaged">This PDF is damaged. Open it in another app, save a copy there, and add that one here.</string>
 </resources>
+

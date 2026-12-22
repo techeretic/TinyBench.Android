@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -36,6 +37,7 @@ import tools.tinybench.android.core.ImageSummary
 import tools.tinybench.android.core.ImagesToPdf
 import tools.tinybench.android.core.PageArrangement
 import tools.tinybench.android.core.PdfFiles
+import tools.tinybench.android.core.PdfLocks
 import tools.tinybench.android.core.PdfProblem
 import tools.tinybench.android.core.PdfSummary
 import tools.tinybench.android.core.PdfToImages
@@ -48,6 +50,8 @@ data class ViewedFile(
     val file: File, val name: String, val original: File? = null, val isPdf: Boolean = false, val page: Int = 0,
     /** Starts with what the photo says about itself. */
     val showsDetails: Boolean = false,
+    /** Opens it, if it was just protected. */
+    val password: String? = null,
 )
 
 /** One job with one tool, from choosing files to the finished ones. */
@@ -69,6 +73,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         @param:StringRes val trouble: Int? = null,
     ) {
         val isReady get() = state is State.Photo || state is State.Pdf
+        /** Nobody can look at a PDF that still needs its password. */
+        val isLocked get() = (state as? State.Pdf)?.summary?.isLocked == true
     }
 
     data class Output(
@@ -80,10 +86,15 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         val pages: Int? = null,
         val image: ImageSummary? = null,
         @param:StringRes val note: Int? = null,
+        /** Something to know before the original goes. */
+        @param:StringRes val warning: Int? = null,
+        val password: String? = null,
         val id: String = UUID.randomUUID().toString(),
     ) {
         val bytes = file.length()
         val sourceBytes = source?.length()
+        /** Before Android 15, nothing in the system can show a PDF with a password. */
+        val canBeViewed get() = password == null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
     }
 
     /** What the choices come down to. */
@@ -112,9 +123,34 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     val pages get() = items.sumOf { (it.state as? State.Pdf)?.summary?.pages ?: 0 }
     val isFinished get() = outputs.isNotEmpty()
     val canRun get() = !isWorking && items.size >= kind.fewest && items.all { it.isReady } && when (kind) {
-        ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES -> (plan as? Plan.Count)?.let { it.count > 0 } == true
+        ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES, ToolKind.NUMBERS, ToolKind.WATERMARK -> (plan as? Plan.Count)?.let { it.count > 0 } == true
         ToolKind.ORGANIZE -> arrangement != null
+        ToolKind.PROTECT -> PdfLocks.accepts(options.password) && options.password == options.repeated
+        ToolKind.UNLOCK -> lock == Lock.LIMITS || (lock == Lock.PASSWORD && options.password.isNotEmpty())
         else -> true
+    }
+
+    /** What Unlock PDF has to undo. */
+    enum class Lock { PASSWORD, LIMITS, NOTHING }
+
+    /** Null before the file is read, and for other tools. */
+    val lock: Lock? get() {
+        val summary = (items.firstOrNull()?.state as? State.Pdf)?.summary
+        return when {
+            kind != ToolKind.UNLOCK || summary == null -> null
+            summary.isLocked -> Lock.PASSWORD
+            summary.isEncrypted -> Lock.LIMITS
+            else -> Lock.NOTHING
+        }
+    }
+
+    /** The last password that was typed didn't open the PDF. */
+    var isWrongPassword by mutableStateOf(false)
+        private set
+
+    /** The first one that can be read, to show what a tool will do to it. */
+    val firstPdf: Pair<File, Int>? get() = items.firstNotNullOfOrNull { item ->
+        (item.state as? State.Pdf)?.let { state -> item.file?.let { it to state.summary.pages } }
     }
 
     /** The pages of the one file, while someone rearranges them. */
@@ -130,6 +166,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                     ToolKind.SPLIT -> options.split.parts(summary.pages).size
                     ToolKind.ROTATE -> options.turned.pages(summary).size
                     ToolKind.PDF_TO_IMAGES -> options.pictured(summary.pages).size
+                    ToolKind.NUMBERS -> (options.numbering ?: return null).pages(summary.pages).size
+                    ToolKind.WATERMARK -> if (options.watermark.problem == null) summary.pages else return null
                     else -> return null
                 }
                 total = (total ?: 0) + count
@@ -154,6 +192,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         if (kind.takesOne && uris.isNotEmpty()) {
             items.clear()
             arrangement = null
+            forgetPassword()
         }
         uris.forEach(::add)
     }
@@ -167,7 +206,11 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 update(item.id) { it.copy(name = name) }
                 val file = withContext(Dispatchers.IO) { workspace.bringIn(uri, name) }
                 val state = withContext(Dispatchers.IO) {
-                    if (kind.takesPdfs) State.Pdf(PdfFiles.inspect(file)) else State.Photo(ImageFiles.inspect(file))
+                    when {
+                        kind == ToolKind.UNLOCK -> State.Pdf(PdfLocks.inspect(file))
+                        kind.takesPdfs -> State.Pdf(PdfFiles.inspect(file).also { if (kind == ToolKind.PROTECT && it.isEncrypted) throw PdfProblem(PdfProblem.Kind.PROTECTED) })
+                        else -> State.Photo(ImageFiles.inspect(file))
+                    }
                 }
                 update(item.id) { it.copy(file = file, state = state) }
                 if (kind == ToolKind.ORGANIZE && state is State.Pdf && items.any { it.id == item.id }) {
@@ -195,6 +238,13 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     fun remove(id: String) {
         items.removeAll { it.id == id }
         if (items.isEmpty()) arrangement = null
+        forgetPassword()
+    }
+
+    private fun forgetPassword() {
+        if (kind != ToolKind.UNLOCK) return
+        options = options.copy(password = "")
+        isWrongPassword = false
     }
 
     fun cancel() { running?.cancel() }
@@ -210,6 +260,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         part = 0f
         items.indices.forEach { items[it] = items[it].copy(trouble = null) }
         val chosen = options
+        // Only this run still has the password, and it is gone when the run is over.
+        forgetPassword()
         running = scope.launch {
             try {
                 if (kind.joins) join(chosen) else each(chosen, extracting)
@@ -256,6 +308,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             } catch (e: ImageProblem) {
                 update(item.id) { it.copy(trouble = describe(e)) }
             } catch (e: PdfProblem) {
+                if (e.kind == PdfProblem.Kind.WRONG_PASSWORD) { isWrongPassword = true; return }
                 update(item.id) { it.copy(trouble = describe(e)) }
             } catch (_: IOException) {
                 update(item.id) { it.copy(trouble = R.string.cant_save) }
@@ -272,8 +325,12 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     ): List<Output> {
         val summary = (item.state as State.Pdf).summary
         fun place(name: String) = FileName.unique(name, "pdf", taken).let { taken += it; workspace.newFile(it) }
-        fun output(file: File, summary: PdfSummary, @StringRes note: Int? = null) =
-            Output(file, ToolKind.PDF, runCatching { PdfFiles.firstPage(file, PREVIEW) }.getOrNull(), pages = summary.pages, note = note)
+        fun output(made: File, summary: PdfSummary, @StringRes note: Int? = null, isSigned: Boolean = false, password: String? = null) = Output(
+            // A protected one can't be drawn everywhere, but it looks the same.
+            made, ToolKind.PDF, runCatching { PdfFiles.firstPage(if (password == null) made else file, PREVIEW) }.getOrNull(),
+            pages = summary.pages, note = note, warning = if (isSigned) R.string.broken_signature else null, password = password,
+        )
+
         return when (kind) {
             ToolKind.SPLIT -> {
                 val made = PdfFiles.split(
@@ -296,6 +353,26 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val arranged = arrangement ?: throw PdfProblem(PdfProblem.Kind.EMPTY)
                 val to = place(FileName.adding(if (extracting) "extracted" else "organized", item.name))
                 listOf(output(to, PdfFiles.organize(file, if (extracting) arranged.selected else arranged.pages, to, goOn)))
+            }
+            ToolKind.NUMBERS -> {
+                val numbers = options.numbering ?: error("no first number")
+                val to = place(FileName.adding("numbered", item.name))
+                val made = numbers.add(file, to) { goOn(); part = it }
+                listOf(output(to, made.summary, if (numbers.pages(summary.pages).isEmpty()) R.string.none_numbered else null, made.brokeSignature))
+            }
+            ToolKind.WATERMARK -> {
+                val to = place(FileName.adding("watermark", item.name))
+                val made = options.watermark.add(file, to) { goOn(); part = it }
+                listOf(output(to, made.summary, isSigned = made.brokeSignature))
+            }
+            ToolKind.PROTECT -> {
+                val to = place(FileName.adding("protected", item.name))
+                listOf(output(to, PdfLocks.protect(file, options.password, to), password = options.password))
+            }
+            ToolKind.UNLOCK -> {
+                val to = place(FileName.adding("unlocked", item.name))
+                val made = PdfLocks.unlock(file, options.password, to)
+                listOf(output(to, made.summary, if (made.hadLimits) R.string.had_limits else null, made.brokeSignature))
             }
             ToolKind.PDF_TO_IMAGES -> {
                 val pages = options.pictured(summary.pages)
@@ -395,8 +472,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     }
 
     private fun describe(e: PdfProblem) = when (e.kind) {
-        PdfProblem.Kind.UNREADABLE -> R.string.cant_read
+        PdfProblem.Kind.UNREADABLE -> if (kind == ToolKind.NUMBERS || kind == ToolKind.WATERMARK) R.string.pdf_damaged else R.string.cant_read
         PdfProblem.Kind.PROTECTED -> R.string.pdf_protected
+        PdfProblem.Kind.UNKNOWN_LOCK -> R.string.no_password
+        PdfProblem.Kind.WRONG_PASSWORD -> R.string.wrong_password
         PdfProblem.Kind.EMPTY -> R.string.pdf_empty
         PdfProblem.Kind.TOO_BIG -> when {
             kind != ToolKind.PDF_TO_IMAGES -> R.string.pdf_too_big

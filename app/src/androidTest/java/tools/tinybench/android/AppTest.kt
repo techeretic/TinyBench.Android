@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -69,7 +70,7 @@ class AppTest {
     }
 
     @Test fun opensAToolFromHomeAndGoesBack() {
-        screen.onNodeWithTag("tool-image-compressor").performClick()
+        screen.onNodeWithTag("tool-image-compressor").performScrollTo().performClick()
         screen.onNodeWithTag("run").assertIsNotEnabled()
         screen.onNodeWithContentDescription("Back").performClick()
         screen.onNodeWithText("Your toolbox").assertIsDisplayed()
@@ -271,4 +272,50 @@ class AppTest {
     @Test fun cannotUseTheNetwork() = assertEquals(
         PackageManager.PERMISSION_DENIED, screen.activity.checkSelfPermission(Manifest.permission.INTERNET),
     )
+
+    @Test fun numbersPagesAndSaysWhenTheFirstNumberIsWrong() {
+        open(Samples.pdf(folder, "Plan.pdf", 3), kind = ToolKind.NUMBERS)
+        editor("first-number").performTextReplacement("x")
+        editor("outcome").assertTextContains("whole number", substring = true)
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("first-number").performTextReplacement("7")
+        editor("outcome").assertTextContains("Numbers 3 pages.")
+        run()
+        assertEquals("Plan, numbered.pdf", model.job!!.outputs.single().file.name)
+    }
+
+    @Test fun marksEveryFileAndSaysWhenThereIsNoText() {
+        open(Samples.pdf(folder, "A.pdf", 2), Samples.pdf(folder, "B.pdf", 1), kind = ToolKind.WATERMARK)
+        editor("watermark-text").performTextReplacement(" ")
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("watermark-text").performTextReplacement("DRAFT")
+        editor("outcome").assertTextContains("Goes on 3 pages.")
+        run()
+        assertEquals(listOf("A, watermark.pdf", "B, watermark.pdf"), model.job!!.outputs.map { it.file.name })
+    }
+
+    @Test fun protectsAPdfAndShowsIt() {
+        open(Samples.pdf(folder, "Plan.pdf", 1), kind = ToolKind.PROTECT)
+        editor("password").performTextReplacement("secret")
+        editor("password-again").performTextReplacement("other")
+        editor("password-hint").assertTextContains("aren’t the same", substring = true)
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("password-again").performTextReplacement("secret")
+        run()
+        result("view-result").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-count").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun unlocksWithTheRightPasswordOnly() {
+        open(Samples.lockedPdf(folder, "Locked.pdf", "secret"), kind = ToolKind.UNLOCK)
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("password").performTextReplacement("wrong")
+        screen.onNodeWithTag("run").performClick()
+        screen.waitUntil(10_000) { model.job!!.isWrongPassword }
+        editor("password-hint").assertTextContains("isn’t right", substring = true)
+        editor("password").performTextReplacement("secret")
+        run()
+        assertEquals("Locked, unlocked.pdf", model.job!!.outputs.single().file.name)
+        assertEquals("the password must be gone", "", model.job!!.options.password)
+    }
 }

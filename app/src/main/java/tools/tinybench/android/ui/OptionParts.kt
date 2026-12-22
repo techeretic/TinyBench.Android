@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
@@ -42,11 +43,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import tools.tinybench.android.R
 import tools.tinybench.android.core.RangeProblem
@@ -56,40 +60,56 @@ import tools.tinybench.android.job.ToolJob
 @Composable
 fun TextBox(
     text: String, change: (String) -> Unit, modifier: Modifier = Modifier, example: String? = null,
-    keyboard: KeyboardType = KeyboardType.Text, done: () -> Unit,
+    keyboard: KeyboardType = KeyboardType.Text,
+    isHidden: Boolean = false, end: (@Composable () -> Unit)? = null, hasNext: Boolean = false,
+    done: () -> Unit,
 ) = BasicTextField(
     text, { change(it.replace("\n", "")) }, modifier.fillMaxWidth(),
     textStyle = Theme.body.copy(color = Theme.ink), cursorBrush = SolidColor(Theme.ink), singleLine = true,
-    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = keyboard, imeAction = ImeAction.Done),
+    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = keyboard, imeAction = if (hasNext) ImeAction.Next else ImeAction.Done),
     keyboardActions = KeyboardActions { done() },
+    visualTransformation = if (isHidden) PasswordVisualTransformation() else VisualTransformation.None,
     decorationBox = { field ->
-        Box(
-            Modifier.background(Theme.surface).border(Theme.rule, Theme.ink).defaultMinSize(minHeight = 48.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            Alignment.CenterStart,
+        Row(
+            Modifier.background(Theme.surface).border(Theme.rule, Theme.ink).defaultMinSize(minHeight = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (text.isEmpty() && example != null) Text(example, style = Theme.body, color = Theme.muted)
-            field()
+            Box(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp), Alignment.CenterStart) {
+                if (text.isEmpty() && example != null) Text(example, style = Theme.body, color = Theme.muted)
+                field()
+            }
+            end?.invoke()
         }
     },
+
 )
 
-/** For typing pages, such as "1-3, 5". What comes of it is right below, and stays in view above the keyboard. */
+/** For typing pages, such as "1-3, 5". */
 @Composable
-fun PagesField(typed: String, change: (String) -> Unit, outcome: @Composable () -> Unit) {
-    val label = stringResource(R.string.pages_label)
+fun PagesField(typed: String, change: (String) -> Unit, outcome: @Composable () -> Unit) =
+    TypedField(stringResource(R.string.pages_label), "pages-typed", typed, change, "1-3, 5, 8-10", outcome = outcome)
+
+/** Something to type, with its name above. What comes of it is right below, and stays in view above the keyboard. */
+@Composable
+fun TypedField(
+    label: String, tag: String, typed: String, change: (String) -> Unit, example: String? = null, keyboard: KeyboardType = KeyboardType.Text,
+    isHidden: Boolean = false, end: (@Composable () -> Unit)? = null, hasNext: Boolean = false, done: () -> Unit = {}, outcome: @Composable () -> Unit = {},
+) {
     val focus = LocalFocusManager.current
     val inView = remember { BringIntoViewRequester() }
     var isTyping by remember { mutableStateOf(false) }
-    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current)
-    LaunchedEffect(typed, isTyping, keyboard) { if (isTyping) inView.bringIntoView() }
+    val bottom = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(typed, isTyping, bottom) { if (isTyping) inView.bringIntoView() }
     Column(Modifier.bringIntoViewRequester(inView).padding(bottom = 12.dp), Arrangement.spacedBy(6.dp)) {
-        Text(label, style = Theme.smallStrong, color = Theme.ink)
+        // The box itself says it to people who can't see it.
+        Text(label, Modifier.clearAndSetSemantics { }, style = Theme.smallStrong, color = Theme.ink)
         TextBox(
-            typed, change,
-            Modifier.testTag("pages-typed").semantics { contentDescription = label }.onFocusChanged { isTyping = it.isFocused },
-            "1-3, 5, 8-10",
-        ) { focus.clearFocus() }
+            typed, change, Modifier.testTag(tag).semantics { contentDescription = label }.onFocusChanged { isTyping = it.isFocused },
+            example, keyboard, isHidden, end, hasNext,
+        ) {
+            if (hasNext) focus.moveFocus(FocusDirection.Down) else focus.clearFocus()
+            done()
+        }
         outcome()
     }
 }

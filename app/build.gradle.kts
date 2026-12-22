@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    testOptions { animationsDisabled = true }
     namespace = "tools.tinybench.android"
     compileSdk = 36
     buildToolsVersion = "36.1.0"
