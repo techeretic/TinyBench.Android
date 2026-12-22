@@ -55,4 +55,16 @@ class CoreTest {
         assertEquals(listOf(listOf(1), listOf(2, 3)), tileRows(listOf(1, 2, 3), 2))
         assertEquals(listOf(listOf(1, 2), listOf(3, 4, 5)), tileRows(listOf(1, 2, 3, 4, 5), 3))
     }
+
+    @Test fun addsAWordToAName() {
+        assertEquals("Lease, merged", FileName.adding("merged", "Lease.pdf"))
+        assertTrue(FileName.adding("merged", "é".repeat(300) + ".pdf").encodeToByteArray().size <= 200)
+    }
+
+    @Test fun offersOnlyToolsThatFitTheFiles() {
+        assertEquals(listOf(ToolKind.MERGE), ToolKind.fitting(listOf("application/pdf", "application/pdf")))
+        assertEquals(listOf(ToolKind.COMPRESS), ToolKind.fitting(listOf("image/png", "image/jpeg")))
+        assertEquals(emptyList<ToolKind>(), ToolKind.fitting(listOf("image/png", "application/pdf")))
+        assertEquals(emptyList<ToolKind>(), ToolKind.fitting(listOf(null)))
+    }
 }

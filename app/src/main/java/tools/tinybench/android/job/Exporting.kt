@@ -16,9 +16,9 @@ import java.io.IOException
 object Exporting {
     fun share(context: Context, outputs: List<ToolJob.Output>) {
         val uris = outputs.map { FileProvider.getUriForFile(context, "${context.packageName}.files", it.file) }
-        val types = outputs.map { it.format.mime }.distinct()
+        val types = outputs.map { it.mime }.distinct()
         val send = Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {
-            type = types.singleOrNull() ?: "image/*"
+            type = types.singleOrNull() ?: "*/*"
             if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris[0]) else putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
             clipData = ClipData.newRawUri(null, uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -31,7 +31,7 @@ object Exporting {
         val resolver = context.contentResolver
         val details = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, output.file.name)
-            put(MediaStore.MediaColumns.MIME_TYPE, output.format.mime)
+            put(MediaStore.MediaColumns.MIME_TYPE, output.mime)
             put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/TinyBench")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
@@ -49,7 +49,7 @@ object Exporting {
     fun saveToFolder(context: Context, outputs: List<ToolJob.Output>, tree: Uri) {
         val folder = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         for (output in outputs) {
-            val uri = DocumentsContract.createDocument(context.contentResolver, folder, output.format.mime, output.file.name)
+            val uri = DocumentsContract.createDocument(context.contentResolver, folder, output.mime, output.file.name)
                 ?: throw IOException("can't make the file")
             write(context, output.file, uri)
         }

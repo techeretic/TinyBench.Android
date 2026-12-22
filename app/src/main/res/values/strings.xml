@@ -7,6 +7,8 @@
     <plurals name="tools_here"><item quantity="one">%d tool. Nothing leaves this device.</item><item quantity="other">%d tools. Nothing leaves this device.</item></plurals>
     <plurals name="tools"><item quantity="one">%d tool</item><item quantity="other">%d tools</item></plurals>
     <plurals name="photos"><item quantity="one">%d photo</item><item quantity="other">%d photos</item></plurals>
+    <plurals name="files"><item quantity="one">%d file</item><item quantity="other">%d files</item></plurals>
+    <plurals name="pages"><item quantity="one">%d page</item><item quantity="other">%d pages</item></plurals>
     <plurals name="files_ready"><item quantity="one">%d file ready.</item><item quantity="other">%d files ready.</item></plurals>
     <string name="category_images">Images</string>
     <string name="category_pdf">PDF</string>
@@ -14,7 +16,7 @@
     <string name="start_with_a_file">Start with\na file</string>
     <string name="choose_first">Choose it first, then see which tools work with it.</string>
     <string name="files">Files</string>
-    <string name="files_detail">Choose photos from any folder</string>
+    <string name="files_detail">Choose PDFs or photos from any folder</string>
     <string name="photos_title">Photos</string>
     <string name="photos_detail">Pick from your library</string>
     <string name="whats_next">What’s next?</string>
@@ -23,6 +25,7 @@
     <string name="promise_long">Every tool works on this device. The app sends nothing: no uploads, no account, no analytics.</string>
     <string name="promise_copies">It works on copies, and deletes them when you finish. Your originals are never changed.</string>
     <string name="fonts">Fonts</string>
+    <string name="libraries">Open-source code</string>
     <string name="version">Version %1$s (%2$d)</string>
     <string name="promise">Nothing is uploaded. Your files stay on this device.</string>
 
@@ -35,6 +38,28 @@
     <string name="working">Working… Tap to cancel</string>
     <string name="hint_photos">Tap a photo to view it.</string>
     <string name="size_and_pixels">%1$s · %2$d × %3$d</string>
+
+    <string name="hint_one_more">Add at least one more file. Tap a file to view it.</string>
+    <string name="hint_order">Tap a file to view it. The arrows change the order.</string>
+    <string name="add_files">Add files</string>
+    <string name="move_up">Move %s up</string>
+    <string name="move_down">Move %s down</string>
+    <string name="pages_and_size">%1$s · %2$s</string>
+    <string name="no_tool">No tool here works with these files together. Choose only PDFs or only photos.</string>
+
+    <string name="merge_headline">Merge\nPDF</string>
+    <string name="merge_summary">Combine several PDFs into one, in any order.</string>
+    <string name="merge_tagline">Join several PDFs into one</string>
+    <plurals name="merge_pdfs"><item quantity="one">Merge PDFs</item><item quantity="other">Merge %d PDFs</item></plurals>
+    <string name="view_pdf">View PDF</string>
+    <string name="cant_show_pdf">This PDF can’t be shown.</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="page_number">Page %d</string>
+    <string name="all_pages">All pages</string>
+    <string name="back_to_page">Back to the page</string>
+    <string name="pdf_protected">This PDF is protected. Save a copy without a password in another app, and add that one here.</string>
+    <string name="pdf_empty">This PDF has no pages. Remove it from the list to continue.</string>
+    <string name="pdf_too_big">These files are too big for this device to do at once. Close other apps, or try fewer at a time.</string>
 
     <string name="compressor_headline">Image\nCompressor</string>
     <string name="compressor_summary">Make photos smaller, at the quality you choose.</string>

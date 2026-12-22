@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
         take(intent)
     }
 
-    /** Photos shared from another app. Only content addresses: a file one could point into this app's own folder. */
+    /** Files shared from another app. Only content addresses: a file one could point into this app's own folder. */
     private fun take(intent: Intent) {
         val shared = when (intent.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))

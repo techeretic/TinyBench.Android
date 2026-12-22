@@ -1,0 +1,20 @@
+# Why PdfBox-Android
+
+Android can draw PDFs but not change them. Tried on 2026-12-21, on an Android 16 emulator. The code is on the local branch
+`evaluate-pdfbox`. Each result was opened again with Android's own reader, which shares no code with PdfBox.
+
+**Good**
+- Merging, splitting, rotating, AES-256 passwords, unlocking (RC4 and AES), stamping, forms, text and shrinking pictures work.
+- Merging keeps links and bookmarks. Splitting doesn't drag the rest of the file along.
+- With its temporary files on disk, 63 MB of scans took at most 59 MB of the 201 MB Java heap, and 3 seconds.
+- Apache 2.0 licence. Adds about 2.3 MB to the download, before Android's own splitting.
+
+**Not good**
+- No release since January 2023, and no real change since. Fixes in Apache PDFBox after 2.0.27 aren't in it. PDFs come from
+  strangers, so this matters. The app has no internet permission, which limits what a bad file could do.
+- It asks for Bouncy Castle 1.72, which has known holes, so the build uses a newer one. Check for updates now and then.
+- Forms can't be filled in with letters that the form's font lacks, such as Japanese. iOS can.
+- It can't read JPEG 2000 pictures, and people report slow or missing text in some files.
+
+**So:** use it, but only in `core/PdfFiles.kt`. Nothing else may import `com.tom_roush`, so our own code can replace it one
+tool at a time. The iOS app has such code for Compress, Redact, Unlock and Forms (`TinyBenchCore`), and is the place to start.

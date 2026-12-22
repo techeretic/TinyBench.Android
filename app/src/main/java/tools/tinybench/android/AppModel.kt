@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.Workspace
 import tools.tinybench.android.job.ToolJob
 import tools.tinybench.android.job.ToolKind
@@ -22,7 +23,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Files waiting for a tool to be chosen. */
     var picked by mutableStateOf<List<Uri>>(emptyList())
 
-    init { Workspace.removeLeftovers(app) }
+    init {
+        Workspace.removeLeftovers(app)
+        PdfFiles.start(app)
+    }
 
     fun open(kind: ToolKind, files: List<Uri> = emptyList()) {
         job?.close()

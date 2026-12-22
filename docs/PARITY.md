@@ -11,10 +11,11 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Background Remover | Ready | To do | Needs a decision: Android has none of its own |
 | Images to PDF | Ready | To do | |
 | PDF to Images | Ready | To do | |
-| Merge, Split, Rotate, Organize PDF Pages | Ready | To do | Needs a decision: Android can draw PDFs, but not edit them |
+| Merge PDF | Ready | **Ready** | Keeps bookmarks, which iOS drops |
+| Split, Rotate, Organize PDF Pages | Ready | To do | With PdfBox, see [PDF.md](PDF.md) |
 | Add Page Numbers, Watermark, Sign & Fill, Redact PDF | Ready | To do | Same |
 | Compress, Protect, Unlock PDF | Ready | To do | Same |
-| PDF to Text | Ready | To do | Same |
+| PDF to Text | Ready | To do | Same. Scans need text recognition too |
 
 ## The app around the tools
 
@@ -22,12 +23,14 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 |---|---|---|
 | Three tabs, tool screen, results, viewer | Ready | |
 | Light and dark | Ready | |
-| Share sheet | Ready | Opens the app itself, as Android apps do. Images only until there are PDF tools |
+| Share sheet | Ready | Opens the app itself, as Android apps do |
 | Names of picked photos | Different | Android's photo picker gives a number ("24.webp") and hides the real name. Files and sharing give the name |
+| Reorder files | Different | Arrows in the row, where iOS drags |
+| PDF reader | Ready | Scroll, zoom, all pages. Text can't be selected yet, and links don't open |
 | Remove a file | Different | A button in the row, where iOS swipes |
 | Use in another tool | To do | Comes with the second image tool |
 | Scan paper | To do | Comes with the PDF tools |
 | Tablet layout with two panes | To do | Tools and Files get wider tiles, but a tool stays one column |
 | Drag and drop | To do | |
-| Large text | Partly checked | Home, a tool and its results at 200%. Not yet Files, Settings and the viewer |
+| Large text | Partly checked | Home, both tools and their results at 200%. Not yet Files, Settings and the viewers |
 | TalkBack | Not checked | Buttons have names, but nobody has tried it yet |

@@ -3,13 +3,16 @@ package tools.tinybench.android
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -18,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
@@ -38,8 +43,8 @@ class AppTest {
 
     @After fun clean() { folder.deleteRecursively() }
 
-    private fun open(vararg files: File) {
-        screen.runOnUiThread { model.open(ToolKind.COMPRESS, files.map(Uri::fromFile)) }
+    private fun open(vararg files: File, kind: ToolKind = ToolKind.COMPRESS) {
+        screen.runOnUiThread { model.open(kind, files.map(Uri::fromFile)) }
         screen.waitUntil(10_000) { model.job!!.items.none { it.state == tools.tinybench.android.job.ToolJob.State.Reading } }
     }
 
@@ -95,6 +100,42 @@ class AppTest {
         screen.onNodeWithContentDescription("Remove bad.jpg").performClick()
         run()
         assertEquals(1, model.job!!.outputs.size)
+    }
+
+    @Test fun mergesPdfsInTheChosenOrderAndShowsThem() {
+        open(Samples.pdf(folder, "Lease.pdf", 2), Samples.pdf(folder, "Plan.pdf", 3), kind = ToolKind.MERGE)
+        screen.onNodeWithContentDescription("Move Plan.pdf up").performClick()
+        run()
+        assertEquals("Plan, merged.pdf", model.job!!.outputs.single().file.name)
+        result("result-facts").assertTextContains("5 pages", substring = true)
+        assertTrue(screen.onAllNodesWithTag("save-to-photos").fetchSemanticsNodes().isEmpty())
+        result("view-result").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-count").fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithTag("page-count").assertTextContains("Page 1 of 5")
+        screen.onNodeWithTag("all-pages").performClick()
+        screen.onNodeWithTag("page-4").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithText("Page 4 of 5").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun zoomsAPdfWithTwoFingersAndADoubleTap() {
+        open(Samples.pdf(folder, "Lease.pdf", 2), kind = ToolKind.MERGE)
+        screen.onNodeWithText("Lease.pdf").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithContentDescription("Page 1").fetchSemanticsNodes().isNotEmpty() }
+        fun width() = screen.onNodeWithContentDescription("Page 1").fetchSemanticsNode().size.width
+        val normal = width()
+        screen.onNodeWithTag("pages").performTouchInput { doubleClick(center) }
+        screen.waitUntil(5_000) { width() > normal * 2 }
+        screen.onNodeWithTag("pages").performTouchInput { doubleClick(center) }
+        screen.waitUntil(5_000) { width() == normal }
+        screen.onNodeWithTag("pages").performTouchInput {
+            pinch(center - Offset(50f, 0f), center - Offset(150f, 0f), center + Offset(50f, 0f), center + Offset(150f, 0f))
+        }
+        screen.waitUntil(5_000) { width() > normal * 2 }
+    }
+
+    @Test fun needsTwoPdfsToMerge() {
+        open(Samples.pdf(folder, "Lease.pdf", 2), kind = ToolKind.MERGE)
+        screen.onNodeWithTag("run").assertIsNotEnabled()
     }
 
     @Test fun deletesItsCopiesWhenTheJobEnds() {

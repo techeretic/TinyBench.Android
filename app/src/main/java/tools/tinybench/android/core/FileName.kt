@@ -9,11 +9,20 @@ object FileName {
         var name = typed.map { if (it in "/:\\*?\"<>|" || it.isISOControl()) '-' else it }.joinToString("")
             .dropWhile { it == '.' || it.isWhitespace() }.trimEnd()
         if (name.endsWith(".$extension", ignoreCase = true)) name = name.dropLast(extension.length + 1)
-        while (name.encodeToByteArray().size > LONGEST) {
-            name = name.dropLast(if (name.length > 1 && name.last().isLowSurrogate()) 2 else 1)
-        }
-        return name.ifBlank { "Untitled" }
+        return cut(name, LONGEST).ifBlank { "Untitled" }
     }
+
+    /** Never cuts an emoji in half. */
+    private fun cut(name: String, most: Int): String {
+        var short = name
+        while (short.encodeToByteArray().size > most) {
+            short = short.dropLast(if (short.length > 1 && short.last().isLowSurrogate()) 2 else 1)
+        }
+        return short.trimEnd()
+    }
+
+    /** "Lease.pdf" with "merged" gives "Lease, merged". */
+    fun adding(word: String, to: String) = "${cut(clean(withoutExtension(to), "pdf"), LONGEST - word.length - 2)}, $word"
 
     fun withoutExtension(name: String) = if (name.lastIndexOf('.') > 0) name.substringBeforeLast('.') else name
 

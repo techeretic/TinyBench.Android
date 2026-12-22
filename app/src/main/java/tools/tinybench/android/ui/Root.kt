@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -40,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -47,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -56,10 +59,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import tools.tinybench.android.AppModel
 import tools.tinybench.android.BuildConfig
 import tools.tinybench.android.Place
 import tools.tinybench.android.R
+import tools.tinybench.android.core.Workspace
 import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.ToolKind
 
@@ -100,7 +106,7 @@ fun Root(model: AppModel) {
     }
     if (model.picked.isNotEmpty()) {
         ModalBottomSheet({ model.picked = emptyList() }, shape = RectangleShape, containerColor = Theme.background) {
-            ToolChooser(model.picked.size) { model.open(it, model.picked) }
+            ToolChooser(model.picked) { model.open(it, model.picked) }
         }
     }
 }
@@ -184,7 +190,7 @@ private fun ToolTile(kind: ToolKind, modifier: Modifier, open: () -> Unit) {
 /** The other way in: choose files first, then see which tools take them. */
 @Composable
 private fun FilesPage(picked: (List<Uri>) -> Unit) = Page { isWide ->
-    val pickers = rememberPickers(picked)
+    val pickers = rememberPickers(listOf("image/*", ToolKind.PDF), picked)
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val title = stringResource(R.string.start_with_a_file)
@@ -218,21 +224,33 @@ class Pickers(val photos: () -> Unit, val files: () -> Unit)
 
 /** Android's own pickers. The app only gets what someone picks, so it needs no permission. */
 @Composable
-fun rememberPickers(picked: (List<Uri>) -> Unit): Pickers {
+fun rememberPickers(types: List<String>, picked: (List<Uri>) -> Unit): Pickers {
     val photos = rememberLauncherForActivityResult(PickMultipleVisualMedia()) { if (it.isNotEmpty()) picked(it) }
     val files = rememberLauncherForActivityResult(OpenMultipleDocuments()) { if (it.isNotEmpty()) picked(it) }
-    return Pickers({ photos.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { files.launch(arrayOf("image/*")) })
+    return Pickers({ photos.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { files.launch(types.toTypedArray()) })
 }
 
 /** "What do you want to do?" with the files someone picked or shared. */
 @Composable
-private fun ToolChooser(count: Int, choose: (ToolKind) -> Unit) = Column(Modifier.verticalScroll(rememberScrollState())) {
+private fun ToolChooser(files: List<Uri>, choose: (ToolKind) -> Unit) = Column(Modifier.verticalScroll(rememberScrollState())) {
+    val context = LocalContext.current
+    val count = files.size
+    // Null while the apps that own the files are being asked.
+    val kinds by produceState<List<ToolKind>?>(null, files) {
+        value = withContext(Dispatchers.IO) { ToolKind.fitting(files.map { Workspace.typeOf(context, it) }) }
+    }
     Column(Modifier.padding(20.dp), Arrangement.spacedBy(8.dp)) {
         Headline(stringResource(R.string.whats_next), size = 40)
         Text(pluralStringResource(R.plurals.files_ready, count, count), style = Theme.body, color = Theme.muted)
     }
     Rule()
-    for (kind in ToolKind.entries) {
+    if (kinds?.isEmpty() == true) {
+        Text(
+            stringResource(R.string.no_tool), Modifier.testTag("no-tool").padding(20.dp).navigationBarsPadding(),
+            style = Theme.body, color = Theme.ink,
+        )
+    }
+    for (kind in kinds.orEmpty()) {
         Row(
             Modifier.testTag("choose-${kind.slug}").fillMaxWidth().clickable(role = Role.Button) { choose(kind) }
                 .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -262,6 +280,9 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
     SectionLabel(R.string.fonts)
     License("Inter", R.raw.inter_license)
     License("Space Grotesk", R.raw.spacegrotesk_license)
+    SectionLabel(R.string.libraries)
+    License("PdfBox-Android", R.raw.pdfbox_license)
+    License("Bouncy Castle", R.raw.bouncycastle_license)
     Text(
         stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), Modifier.padding(20.dp),
         style = Theme.small, color = Theme.muted,
