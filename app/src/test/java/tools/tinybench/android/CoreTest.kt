@@ -5,7 +5,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tools.tinybench.android.core.PageNumbers
+import tools.tinybench.android.core.LineOrder
+import tools.tinybench.android.core.PageText
 import tools.tinybench.android.core.PdfLocks
+import tools.tinybench.android.core.PdfText
+import tools.tinybench.android.core.TextSummary
 import tools.tinybench.android.core.FileName
 import tools.tinybench.android.core.ImageCompressor
 import tools.tinybench.android.core.ImageFiles
@@ -87,5 +91,43 @@ class CoreTest {
             listOf(true, true, false, false, false, false),
             listOf("a", "p@ss word~", "", "é", "密码", "a".repeat(128)).map(PdfLocks::accepts),
         )
+    }
+
+    @Test fun tidiesWhatPdfsDoToText() {
+        assertEquals("office fire\n\nnext", PageText.tidy("o\uFB03ce \uFB01re  \r\n\n\n\nnext\u0000\uFFFC\n\n"))
+        assertEquals("مرحبا", PageText.tidy("\uFEE3\uFEAE\uFEA3\uFE92\uFE8E"))
+        // Turned brackets are put right only where that makes them fit.
+        assertEquals("שורה (עם סוגריים).", PageText.tidy("שורה )עם סוגריים(."))
+        assertEquals("שורה (עם סוגריים).", PageText.tidy("שורה (עם סוגריים)."))
+        assertEquals("a) one", PageText.tidy("a) one"))
+        assertEquals(")a(", PageText.tidy(")a("))
+        // A font that doesn't say what its shapes are.
+        assertEquals("", PageText.tidy("\uE001\uE002 \uFFFDa"))
+        assertEquals("", PageText.tidy(" \n "))
+    }
+
+    @Test fun sumsUpATextAndPutsPageNumbersIn() {
+        assertEquals(3, TextSummary.of("Two words, 3.").words)
+        assertEquals("", TextSummary.of("").beginning)
+        val long = TextSummary.of("word ".repeat(500)).beginning
+        assertTrue(long, long.endsWith("word…") && long.length <= 601)
+        assertTrue(TextSummary.of((1..40).joinToString("\n") { "Line $it" }).beginning.endsWith("Line 12…"))
+        assertEquals("3, 5-7, 9", PdfText.words(listOf(3, 5, 6, 7, 9)))
+        assertEquals("1, 3, 5…", PdfText.words(listOf(1, 3, 5, 7), most = 3))
+        val text = PdfText(listOf(PdfText.Page(1, "Café", PdfText.Source.FILE), PdfText.Page(2, "", PdfText.Source.SCAN), PdfText.Page(3, "End", PdfText.Source.FILE)))
+        assertEquals("Café\n\nEnd", text.joined(false))
+        assertEquals("--- Page 1 ---\nCafé\n\n--- Page 2 ---\n\n--- Page 3 ---\nEnd", text.joined(true))
+        assertEquals(listOf(2), text.scans)
+    }
+
+    @Test fun readsTheWordsOfALineTheWayPeopleDo() {
+        fun read(vararg words: String) = LineOrder.read(words.mapIndexed { index, word -> LineOrder.Word(word, index * 10f) }).joinToString(" ")
+        assertEquals("one two 3", read("one", "two", "3"))
+        assertEquals("שלום עולם ועוד", read("ועוד", "עולם", "שלום"))
+        assertEquals("שלום Tiny Bench 5 עולם", read("עולם", "5", "Tiny", "Bench", "שלום"))
+        assertEquals("the words שלום עולם are here", read("the", "words", "עולם", "שלום", "are", "here"))
+        // Written in reading order already.
+        assertEquals("שלום עולם", LineOrder.read(listOf(LineOrder.Word("שלום", 50f), LineOrder.Word("עולם", 10f))).joinToString(" "))
+        assertEquals("日", PageText.tidy("\u2F47"))
     }
 }

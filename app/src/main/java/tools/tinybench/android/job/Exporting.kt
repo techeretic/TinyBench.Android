@@ -1,6 +1,7 @@
 package tools.tinybench.android.job
 
 import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -54,6 +55,10 @@ object Exporting {
             write(context, output.file, uri)
         }
     }
+
+    /** Android can't pass on very long texts, and throws then. */
+    fun copy(context: Context, file: File) =
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(file.name, file.readText()))
 
     fun write(context: Context, file: File, to: Uri) {
         val out = context.contentResolver.openOutputStream(to, "wt") ?: throw IOException("can't open the place to save")

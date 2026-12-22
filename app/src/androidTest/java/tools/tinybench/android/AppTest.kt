@@ -325,4 +325,15 @@ class AppTest {
         assertEquals("Plan.pdf", model.job!!.outputs.single().file.name)
         screen.onNodeWithText("Try Smallest.", substring = true).assertIsDisplayed()
     }
+
+    @Test fun getsTheTextOfAPdfAndCopiesIt() {
+        open(Samples.pdf(folder, "Plan.pdf", 2, "Plan"), kind = ToolKind.PDF_TO_TEXT)
+        run()
+        result("found-text").assertTextContains("Plan 1\n\nPlan 2")
+        result("copy").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithText("Copied").fetchSemanticsNodes().isNotEmpty() }
+        result("view-result").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithText("Plan 2").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("Plan.txt", model.job!!.outputs.single().file.name)
+    }
 }

@@ -27,3 +27,6 @@ A page that leaves its drawing state open is wrapped first, or it would move or 
 
 `PdfCompressor` only touches pictures. It never converts their numbers, compares how pages look before and after, and leaves a kind of
 picture alone if that differs. Android cannot write grey JPEGs, so `GrayJpeg` does.
+
+`PdfText` reads with PdfBox, which gets letters right but not the order of right-to-left words, nor Korean spaces. `LineOrder.kt` does
+those. Scans are recognised as pages that a picture covers, and are named in the result.

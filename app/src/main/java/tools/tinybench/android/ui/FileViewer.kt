@@ -42,6 +42,10 @@ fun FileViewer(file: ViewedFile, close: () -> Unit) {
             }
         }
         Rule()
-        if (file.isPdf) PdfReader(file) else PhotoReader(file)
+        when {
+            file.isPdf -> PdfReader(file)
+            file.isText -> TextReader(file)
+            else -> PhotoReader(file)
+        }
     }
 }

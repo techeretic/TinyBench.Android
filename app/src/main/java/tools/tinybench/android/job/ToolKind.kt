@@ -30,6 +30,7 @@ enum class ToolKind(
     val joins: Boolean = false,
     /** Works on one file at a time. */
     val takesOne: Boolean = false,
+    val makesText: Boolean = false,
 ) {
     MERGE(
         "merge-pdf", R.string.merge_headline, R.string.merge_summary, R.string.merge_tagline, R.plurals.merge_pdfs,
@@ -73,6 +74,10 @@ enum class ToolKind(
     PDF_TO_IMAGES(
         "pdf-to-images", R.string.pdf_to_images_headline, R.string.pdf_to_images_summary, R.string.pdf_to_images_tagline,
         R.plurals.convert_pdfs, takesPdfs = true, makesPdfs = false,
+    ),
+    PDF_TO_TEXT(
+        "pdf-to-text", R.string.pdf_to_text_headline, R.string.pdf_to_text_summary, R.string.pdf_to_text_tagline, R.plurals.get_text,
+        takesPdfs = true, makesPdfs = false, takesOne = true, makesText = true,
     ),
     COMPRESS(
         "image-compressor", R.string.compressor_headline, R.string.compressor_summary, R.string.compressor_tagline,
@@ -150,6 +155,7 @@ data class ToolOptions(
     val firstNumber: String = "1",
     val watermark: Watermark = Watermark(),
     val level: PdfCompressor.Level = PdfCompressor.Level.BALANCED,
+    val marksPages: Boolean = false,
     val password: String = "",
     val repeated: String = "",
 ) {

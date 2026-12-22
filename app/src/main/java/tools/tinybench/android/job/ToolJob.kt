@@ -41,14 +41,17 @@ import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfLocks
 import tools.tinybench.android.core.PdfProblem
 import tools.tinybench.android.core.PdfSummary
+import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.RangeProblem
+import tools.tinybench.android.core.TextSummary
 import tools.tinybench.android.core.Workspace
 
 /** A file to look at: something that was added, or a result with the photo it was made from. */
 data class ViewedFile(
     val file: File, val name: String, val original: File? = null, val isPdf: Boolean = false, val page: Int = 0,
+    val isText: Boolean = false,
     /** Starts with what the photo says about itself. */
     val showsDetails: Boolean = false,
     /** Opens it, if it was just protected. */
@@ -86,6 +89,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         val source: File? = null,
         val pages: Int? = null,
         val image: ImageSummary? = null,
+        val text: TextSummary? = null,
+        /** The numbers of pages that are only pictures, so their text is missing. */
+        val scans: List<Int> = emptyList(),
         @param:StringRes val note: Int? = null,
         /** Something to know before the original goes. */
         @param:StringRes val warning: Int? = null,
@@ -390,6 +396,13 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val made = PdfLocks.unlock(file, options.password, to)
                 listOf(output(to, made.summary, if (made.hadLimits) R.string.had_limits else null, made.brokeSignature))
             }
+            ToolKind.PDF_TO_TEXT -> {
+                val found = PdfText.read(file, scratch = workspace.newFile("scratch")) { goOn(); part = it }
+                if (found.isEmpty) throw PdfProblem(PdfProblem.Kind.NO_TEXT)
+                val to = FileName.unique(FileName.clean(FileName.withoutExtension(item.name), "txt"), "txt", taken).let { taken += it; workspace.newFile(it) }
+                val text = PdfText.write(found.joined(options.marksPages), to)
+                listOf(Output(to, "text/plain", null, text = text, scans = found.scans))
+            }
             ToolKind.PDF_TO_IMAGES -> {
                 val pages = options.pictured(summary.pages)
                 val made = PdfToImages.write(
@@ -492,6 +505,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         PdfProblem.Kind.PROTECTED -> R.string.pdf_protected
         PdfProblem.Kind.UNKNOWN_LOCK -> R.string.no_password
         PdfProblem.Kind.WRONG_PASSWORD -> R.string.wrong_password
+        PdfProblem.Kind.NO_TEXT -> R.string.no_text
         PdfProblem.Kind.EMPTY -> R.string.pdf_empty
         PdfProblem.Kind.TOO_BIG -> when {
             kind == ToolKind.COMPRESS_PDF -> R.string.pdf_too_big_compress

@@ -20,11 +20,14 @@ class PicturePlaces(document: PDDocument, private val goOn: () -> Unit) {
     class Place(val width: Float, val height: Float, val page: Int)
 
     val found = HashMap<COSBase, Place>()
+    /** How much of each page is covered by pictures, from 0 to 1, by its index. A scan can be in strips, so they add up. */
+    val covered = HashMap<Int, Float>()
     /** Pages and other drawings that were followed. Pictures used elsewhere, such as in patterns, can be any size. */
     val followed = HashSet<COSBase>()
     /** A file can hide billions of drawings in a few bytes. Then sizes aren't known. */
     var gaveUp = false
         private set
+    private var paper = 1f
     private var stepsLeft = 2_000_000
 
     init {
@@ -32,7 +35,9 @@ class PicturePlaces(document: PDDocument, private val goOn: () -> Unit) {
             goOn()
             followed += page.cosObject
             // People zoom in on a small page, such as a business card, so it counts as one as tall as paper is wide.
+            paper = page.cropBox.run { width * height }.coerceAtLeast(1f)
             val scale = maxOf(page.userUnit, 595 / maxOf(page.cropBox.width, page.cropBox.height, 1f), 1f)
+            paper *= scale * scale
             follow(page, page.resources?.cosObject, Matrix.getScaleInstance(scale, scale), index, 0)
         }
     }
@@ -73,6 +78,7 @@ class PicturePlaces(document: PDDocument, private val goOn: () -> Unit) {
                 // A picture fills a square of 1 by 1.
                 val width = hypot(matrix.scaleX, matrix.shearY)
                 val height = hypot(matrix.shearX, matrix.scaleY)
+                covered.merge(page, width * height / paper, Float::plus)
                 val old = found[drawn]
                 found[drawn] = Place(maxOf(width, old?.width ?: 0f), maxOf(height, old?.height ?: 0f), old?.page ?: page)
             }

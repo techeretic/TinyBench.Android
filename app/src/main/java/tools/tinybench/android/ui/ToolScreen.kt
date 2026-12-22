@@ -73,6 +73,7 @@ import tools.tinybench.android.core.ImageFormat
 import tools.tinybench.android.core.ImagesToPdf.Paper
 import tools.tinybench.android.core.PdfCompressor.Level
 import tools.tinybench.android.core.PdfFiles
+import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.job.Exporting
 import tools.tinybench.android.job.Shrink
@@ -347,6 +348,10 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             }
             Note(R.string.only_pictures)
         }
+        ToolKind.PDF_TO_TEXT -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Toggle(stringResource(R.string.page_numbers), options.marksPages) { set(options.copy(marksPages = it)) }
+            Note(R.string.page_numbers_note)
+        }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
         ToolKind.MERGE, ToolKind.ORGANIZE -> Unit
@@ -442,9 +447,11 @@ private fun change(before: Long, now: Long): String {
 private fun facts(outputs: List<ToolJob.Output>): String {
     val bytes = outputs.sumOf { it.bytes }
     val image = outputs.singleOrNull()?.image
+    val text = outputs.singleOrNull()?.text
     return when {
         outputs.all { it.sourceBytes != null } -> change(outputs.sumOf { it.sourceBytes ?: 0 }, bytes)
         outputs.all { it.pages != null } -> pagesAndSize(outputs.sumOf { it.pages ?: 0 }, bytes)
+        text != null -> stringResource(R.string.words_and_size, pluralStringResource(R.plurals.words, text.words, text.words), size(bytes))
         image != null -> stringResource(R.string.size_and_pixels, size(bytes), image.width, image.height)
         else -> size(bytes)
     }
@@ -459,6 +466,7 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
     var name by remember(single?.id) { mutableStateOf(single?.let { FileName.withoutExtension(it.file.name) }.orEmpty()) }
     var isInPhotos by remember { mutableStateOf(false) }
     var isInFiles by remember { mutableStateOf(false) }
+    var isCopied by remember { mutableStateOf(false) }
     fun commitName() { if (single != null) job.rename(single.id, name)?.let { name = it } }
     fun save(@StringRes problem: Int, saved: () -> Unit, work: () -> Unit) {
         scope.launch {
@@ -482,7 +490,16 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
     }
     LazyColumn(Modifier.testTag("result")) {
         item {
-            if (single != null) {
+            val text = single?.text
+            if (text != null) {
+                ToolBand(job.kind, 0)
+                Text(
+                    text.beginning,
+                    Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp).fillMaxWidth().background(Theme.surface).border(Theme.rule, Theme.ink)
+                        .clickable(role = Role.Button) { commitName(); view(viewed(job.outputs[0], job.kind)) }.padding(12.dp).testTag("found-text"),
+                    style = Theme.body, color = Theme.ink,
+                )
+            } else if (single != null) {
                 Column(Modifier.background(Theme.fill(job.kind.category)).clickable(single.canBeViewed) { commitName(); view(viewed(job.outputs[0], job.kind)) }) {
                     Rule()
                     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 32.dp), Alignment.Center) {
@@ -523,13 +540,25 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
                     Text(stringResource(R.string.zero_sent), style = Theme.bodyStrong, color = Theme.success)
                 }
                 single?.note?.let { Note(it) }
+                single?.scans?.takeIf { it.isNotEmpty() }?.let { scans ->
+                    Text(
+                        pluralStringResource(R.plurals.scans_missing, scans.size, PdfText.words(scans)), Modifier.testTag("scans"),
+                        style = Theme.bodyStrong, color = Theme.danger,
+                    )
+                }
                 single?.warning?.let { Note(it) }
                 if (single?.canBeViewed == true) {
-                    BlockButton(stringResource(if (single.pages != null) R.string.view_pdf else R.string.view_photo), Modifier.testTag("view-result"), R.drawable.ic_eye, primary = true) {
+                    BlockButton(stringResource(if (single.text != null) R.string.view_text else if (single.pages != null) R.string.view_pdf else R.string.view_photo), Modifier.testTag("view-result"), R.drawable.ic_eye, primary = true) {
                         commitName(); view(viewed(job.outputs[0], job.kind))
                     }
                 }
-                if (!job.kind.makesPdfs) {
+                if (single?.text != null) {
+                    BlockButton(
+                        stringResource(if (isCopied) R.string.copied else R.string.copy_text), Modifier.testTag("copy"),
+                        if (isCopied) R.drawable.ic_check else R.drawable.ic_copy,
+                    ) { save(R.string.cant_copy, { isCopied = true }) { Exporting.copy(context, job.outputs[0].file) } }
+                } else if (!job.kind.makesPdfs) {
+
                     BlockButton(
                         stringResource(if (isInPhotos) R.string.saved_to_photos else R.string.save_to_photos), Modifier.testTag("save-to-photos"),
                         if (isInPhotos) R.drawable.ic_check else R.drawable.ic_save, primary = single == null, enabled = !isInPhotos,
@@ -566,7 +595,7 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
 }
 
 private fun viewed(output: ToolJob.Output, kind: ToolKind) =
-    ViewedFile(output.file, output.file.name, output.source, output.pages != null, showsDetails = kind == ToolKind.DETAILS, password = output.password)
+    ViewedFile(output.file, output.file.name, output.source, output.pages != null, isText = output.text != null, showsDetails = kind == ToolKind.DETAILS, password = output.password)
 
 @Composable
 private fun NameField(name: String, change: (String) -> Unit, commit: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

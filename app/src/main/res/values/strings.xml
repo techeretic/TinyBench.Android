@@ -323,6 +323,22 @@
     <string name="pdf_already_small">Already as small as it gets. This is the original.</string>
     <string name="pdf_not_smaller">This level doesn’t make it smaller, so this is the original. Try Smallest.</string>
     <string name="pdf_too_big_compress">This device doesn’t have enough memory free for this PDF. Close other apps, or try Smallest.</string>
+
+    <string name="pdf_to_text_headline">PDF\nto Text</string>
+    <string name="pdf_to_text_summary">Copy the text out of a PDF, or save it as a file.</string>
+    <string name="pdf_to_text_tagline">Copy the words, or save them</string>
+    <plurals name="get_text"><item quantity="one">Get the text</item><item quantity="other">Get the text</item></plurals>
+    <string name="page_numbers">Page numbers</string>
+    <string name="page_numbers_note">Puts a line like “--- Page 2 ---” above the text of each page.</string>
+    <plurals name="words"><item quantity="one">%d word</item><item quantity="other">%d words</item></plurals>
+    <string name="words_and_size">%1$s · %2$s</string>
+    <string name="view_text">View text</string>
+    <string name="copy_text">Copy text</string>
+    <string name="copied">Copied</string>
+    <string name="cant_copy">This text is too long to copy. Save it to Files instead.</string>
+    <string name="no_text">No text was found. Its pages may be scans, which are pictures. This app can’t read those yet.</string>
+    <plurals name="scans_missing"><item quantity="one">Page %s is a scan, so its text is missing. This app can’t read scans yet.</item><item quantity="other">Pages %s are scans, so their text is missing. This app can’t read scans yet.</item></plurals>
 </resources>
+
 
 
