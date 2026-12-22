@@ -568,4 +568,17 @@ class AppTest {
         screen.onNodeWithTag("problem").assertIsDisplayed()
         assertEquals(R.string.no_text_in_photo, model.job!!.problem!!.text)
     }
+
+    @Test fun removesABackground() {
+        val file = File(folder, "Me.jpg")
+        InstrumentationRegistry.getInstrumentation().context.assets.open("portrait.jpg").use { from -> file.outputStream().use { from.copyTo(it) } }
+        open(file, kind = ToolKind.CUT_OUT)
+        run()
+        assertEquals("image/png", model.job!!.outputs.single().mime)
+        assertEquals("Me.png", model.job!!.outputs.single().file.name)
+        result("edit-again").performClick()
+        screen.onNodeWithText("White").performScrollTo().performClick()
+        run()
+        assertEquals("image/jpeg", model.job!!.outputs.single().mime)
+    }
 }

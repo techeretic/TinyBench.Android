@@ -8,7 +8,7 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | EXIF Viewer & Remover | Ready | **Ready** | JPEG, PNG and WebP aren't compressed again. Other kinds become JPEG or PNG, also HEIC, which iOS keeps. Also says when a file hides more than it can list. Captions in IPTC count as that |
 | HEIC & RAW Converter | Ready | **Ready** | To JPEG, PNG or WebP, where iOS has HEIC and AVIF. Which RAW files open differs per phone |
 | Image to Text | Ready | **Ready** | Tesseract, in English, French, German and Spanish. iOS knows more languages, and keeps tables. More is in [an issue](issues/larger-models.md) |
-| Background Remover | Ready | To do | Needs a decision: Android has none of its own |
+| Background Remover | Ready | **Ready** | A small model (U2-NetP), so rougher than iOS with groups and fine edges. A larger one is in [an issue](issues/larger-models.md). Blue as the fourth background, where iOS has a color picker. ONNX Runtime stays at 1.28.0: later ones report usage and ask for internet permission |
 | Images to PDF | Ready | **Ready** | No paper scanner yet |
 | PDF to Images | Ready | **Ready** | |
 | Merge PDF | Ready | **Ready** | Keeps bookmarks, which iOS drops |

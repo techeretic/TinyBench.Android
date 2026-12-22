@@ -1,5 +1,6 @@
 package tools.tinybench.android.job
 
+import android.graphics.Color
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import tools.tinybench.android.R
@@ -101,6 +102,9 @@ enum class ToolKind(
     READ_TEXT(
         "image-to-text", R.string.read_headline, R.string.read_summary, R.string.read_tagline, R.plurals.read_text,
         takesOne = true, makesText = true,
+    ),
+    CUT_OUT(
+        "background-remover", R.string.cut_headline, R.string.cut_summary, R.string.cut_tagline, R.plurals.remove_backgrounds,
     );
 
     val tool: SiteTool = Catalog.tools.first { it.slug == slug }
@@ -142,6 +146,11 @@ enum class Turning(@param:StringRes val title: Int) {
     ALL(R.string.every_page), SIDEWAYS(R.string.sideways_ones), CHOSEN(R.string.chosen_pages)
 }
 
+/** What comes behind a subject that was cut out. Null is see-through. */
+enum class Backdrop(val color: Int?, @param:StringRes val title: Int) {
+    NONE(null, R.string.none), WHITE(Color.WHITE, R.string.white), BLACK(Color.BLACK, R.string.black), BLUE(Color.rgb(67, 142, 219), R.string.blue)
+}
+
 /** What someone chose on the tool's screen. Each tool uses its own part. */
 data class ToolOptions(
     val shrink: Shrink = Shrink.BALANCED,
@@ -163,6 +172,7 @@ data class ToolOptions(
     val onlySomePages: Boolean = false,
     val removal: Removal = Removal.EVERYTHING,
     val convertTo: ImageFormat = ImageFormat.JPEG,
+    val backdrop: Backdrop = Backdrop.NONE,
     val numbers: PageNumbers = PageNumbers(),
     /** As someone typed it. */
     val firstNumber: String = "1",

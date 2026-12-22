@@ -350,6 +350,15 @@
     <plurals name="read_text"><item quantity="one">Read the text</item><item quantity="other">Read the text</item></plurals>
     <string name="read_note">Sharp, straight photos in even light work best. Handwriting usually can’t be read.</string>
     <string name="language">Language of the text</string>
+    <string name="cut_headline">Background\nRemover</string>
+    <string name="cut_summary">Remove the background from photos. Transparent PNG or a new background.</string>
+    <string name="cut_tagline">Cut out people and things</string>
+    <plurals name="remove_backgrounds"><item quantity="one">Remove background</item><item quantity="other">Remove %d backgrounds</item></plurals>
+    <string name="new_background">New background</string>
+    <string name="cut_note">Works best with one clear subject. In groups, or with hair and fine edges, look the result over before you use it.</string>
+    <string name="none">None</string>
+    <string name="white">White</string>
+    <string name="no_subject">Nothing stands out from the background. Try a photo with a clear subject.</string>
     <string name="language_note">Only needed for scans, which are read as pictures. Check their text for mistakes.</string>
     <string name="no_text_in_photo">No text was found. Check the language, or try a sharper and straighter photo.</string>
     <string name="not_safe">The new PDF couldn’t be checked completely, so it wasn’t saved. The original is unchanged.</string>

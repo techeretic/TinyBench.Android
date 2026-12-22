@@ -41,6 +41,8 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+    // From 1.29 on it reports usage and asks for internet permission. See docs/PARITY.md.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     // PdfBox asks for 1.72, which has known holes.
     constraints {
         for (part in listOf("bcprov", "bcpkix", "bcutil")) implementation("org.bouncycastle:$part-jdk15to18:1.87")

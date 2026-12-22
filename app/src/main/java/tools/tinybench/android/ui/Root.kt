@@ -288,6 +288,8 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
     License("Bouncy Castle", R.raw.bouncycastle_license)
     License("Tesseract", R.raw.tesseract_license)
     License("Leptonica", R.raw.leptonica_license)
+    License("ONNX Runtime", R.raw.onnxruntime_license)
+    License("U2-Net", R.raw.u2net_license)
     Text(
         stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), Modifier.padding(20.dp),
         style = Theme.small, color = Theme.muted,

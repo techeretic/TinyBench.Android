@@ -29,6 +29,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
+import tools.tinybench.android.core.BackgroundRemover
 import tools.tinybench.android.core.FileName
 import tools.tinybench.android.core.FormField
 import tools.tinybench.android.core.ImageCompressor
@@ -357,6 +358,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             } catch (_: IOException) {
                 problem = Problem(R.string.cant_save)
             } finally {
+                started?.close()
+                started = null
                 isWorking = false
             }
         }
@@ -515,6 +518,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         }
     }
 
+    // Starting it takes longer than using it, so it stays for the next photo.
+    private var started: BackgroundRemover? = null
+    private fun remover() = started ?: BackgroundRemover(context).also { started = it }
+
     private fun words(item: Item, file: File, options: ToolOptions, goOn: (Float) -> Unit): Output {
         if (!ImageFiles.fits((item.state as State.Photo).summary, PhotoText.LONGEST, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
         val text = PhotoText(context, options.language, goOn).use { it.read(ImageFiles.picture(file, PhotoText.LONGEST)) }
@@ -545,6 +552,16 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 format = options.convertTo
                 made = place(format.extension)
                 ImageFiles.convert(file, made, format, 92)
+            }
+            ToolKind.CUT_OUT -> {
+                if (!ImageFiles.fits(image, BackgroundRemover.LONGEST, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                format = if (options.backdrop.color == null) ImageFormat.PNG else ImageFormat.JPEG
+                val photo = ImageFiles.picture(file, BackgroundRemover.LONGEST)
+                val cut = remover().remove(photo, options.backdrop.color)
+                photo.recycle()
+                made = place(format.extension)
+                ImageFiles.save(cut, file, made, format, 92)
+                cut.recycle()
             }
             ToolKind.DETAILS -> {
                 val result = ImageDetails.remove(options.removal, file, ::fits, place)
@@ -600,6 +617,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ImageProblem.Kind.TOO_BIG -> if (kind == ToolKind.COMPRESS) R.string.photo_too_big else R.string.photo_too_big_whole
         ImageProblem.Kind.COULD_NOT_SAVE -> R.string.cant_save
         ImageProblem.Kind.NO_TEXT -> R.string.no_text_in_photo
+        ImageProblem.Kind.NO_SUBJECT -> R.string.no_subject
     }
 
     private fun describe(e: PdfProblem) = when (e.kind) {

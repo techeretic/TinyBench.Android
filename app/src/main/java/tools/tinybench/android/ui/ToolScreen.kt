@@ -85,6 +85,7 @@ import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.job.Exporting
 import tools.tinybench.android.core.PhotoText
+import tools.tinybench.android.job.Backdrop
 import tools.tinybench.android.job.Shrink
 import tools.tinybench.android.job.SplitBy
 import tools.tinybench.android.job.ToolJob
@@ -399,6 +400,10 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
                 )
             }
             Note(R.string.only_pictures)
+        }
+        ToolKind.CUT_OUT -> {
+            Choices(stringResource(R.string.new_background), Backdrop.entries, options.backdrop, { stringResource(it.title) }) { set(options.copy(backdrop = it)) }
+            Note(R.string.cut_note)
         }
         ToolKind.READ_TEXT -> {
             LanguageChoices(options.language) { set(options.copy(language = it)) }

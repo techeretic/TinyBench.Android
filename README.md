@@ -30,3 +30,9 @@ In `app/src/main/java/tools/tinybench/android`:
 | `job/` | One job from files to results (`ToolJob`), the list of tools (`ToolKind`), saving and sharing |
 | `ui/` | The look (`Theme`), the three tabs (`Root`), a tool's screen and the viewer |
 | `generated/` | Names, icons and colours from the iOS app, made by `scripts/sync-from-ios.ps1` |
+
+## Size
+
+Tesseract and ONNX Runtime have code for each kind of processor, so one APK for all of them is about 160 MB. Release the App Bundle
+instead (`gradlew bundleRelease`): a phone then downloads only its own part, about 26 MB. Larger models are for later, see
+[docs/issues/larger-models.md](docs/issues/larger-models.md).
