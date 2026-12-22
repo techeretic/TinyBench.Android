@@ -35,4 +35,4 @@ In `app/src/main/java/tools/tinybench/android`:
 
 Tesseract and ONNX Runtime have code for each kind of processor, so one APK for all of them is about 160 MB. Release the App Bundle
 instead (`gradlew bundleRelease`): a phone then downloads only its own part, about 26 MB. Larger models are for later, see
-[docs/issues/larger-models.md](docs/issues/larger-models.md).
+[the issue about larger models](https://github.com/techeretic/TinyBench.Android/issues/1).
