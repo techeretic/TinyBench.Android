@@ -338,7 +338,57 @@
     <string name="cant_copy">This text is too long to copy. Save it to Files instead.</string>
     <string name="no_text">No text was found. Its pages may be scans, which are pictures. This app can’t read those yet.</string>
     <plurals name="scans_missing"><item quantity="one">Page %s is a scan, so its text is missing. This app can’t read scans yet.</item><item quantity="other">Pages %s are scans, so their text is missing. This app can’t read scans yet.</item></plurals>
+    <string name="not_safe">The new PDF couldn’t be checked completely, so it wasn’t saved. The original is unchanged.</string>
+
+    <string name="redact_headline">Redact\nPDF</string>
+    <string name="redact_summary">Black out text and pictures so they are really gone.</string>
+    <string name="redact_tagline">Black boxes with nothing under them</string>
+    <string name="page_before">Page before</string>
+    <string name="page_after">Next page</string>
+    <string name="black_box">Black box %d</string>
+    <string name="box_place">%1$d%% across and %2$d%% down the page</string>
+    <string name="draw">Draw</string>
+    <string name="stop_drawing">Stop drawing</string>
+    <string name="add_box">Add box</string>
+    <string name="search">Search</string>
+    <string name="boxes">Boxes</string>
+    <string name="size_menu">Size</string>
+    <string name="remove_box">Remove</string>
+    <string name="up">Up</string>
+    <string name="down">Down</string>
+    <string name="wider">Wider</string>
+    <string name="narrower">Narrower</string>
+    <string name="taller">Taller</string>
+    <string name="less_tall">Less tall</string>
+    <string name="draw_hint">Drag to draw a box. Scroll with two fingers.</string>
+    <string name="no_draw_hint">Tap Draw to draw a box with one finger.</string>
+    <string name="tap_box_hint">Tap a box to change it.</string>
+    <string name="box_hint">Drag to move it, or pull its corner.</string>
+    <plurals name="check_boxes"><item quantity="one">Check your boxes. %d page to go.</item><item quantity="other">Check your boxes. %d pages to go.</item></plurals>
+    <string name="pages_with_boxes">Pages with boxes</string>
+    <string name="boxes_note">In the new file, each page with a box is a picture with solid black boxes. Its other text can’t be selected. The title, author, bookmarks and attachments are left out too.</string>
+    <plurals name="box_count"><item quantity="one">%d box</item><item quantity="other">%d boxes</item></plurals>
+    <string name="looked_at">Looked at</string>
+    <string name="not_looked_at">Not looked at yet</string>
+    <string name="search_example">A name, number or address</string>
+    <string name="box_matches">Box every match</string>
+    <string name="searching">Searching… %d%% Tap to cancel</string>
+    <string name="search_limits">Search can’t see words in scans and pictures. Look for those yourself, and draw boxes on them.</string>
+    <string name="cant_search">The PDF couldn’t be searched. Draw the boxes yourself.</string>
+    <string name="not_found">“%s” wasn’t found.</string>
+    <plurals name="boxed_matches"><item quantity="one">Boxed %1$d match. Page: %2$s.</item><item quantity="other">Boxed %1$d matches. Pages: %2$s.</item></plurals>
+    <string name="check_each">Check each one before you save.</string>
+    <string name="hidden_matches">Some are where nobody sees them, so there is a small box in the corner. Pages: %s.</string>
+    <string name="silent_pages">These pages have no text to search: %s.</string>
+    <plurals name="still_there"><item quantity="one">“%1$s” is still on page %2$s, which has no box.</item><item quantity="other">“%1$s” is still on pages %2$s, which have no box.</item></plurals>
+    <plurals name="more_left"><item quantity="one">So is %d more text that you boxed elsewhere.</item><item quantity="other">So are %d more texts that you boxed elsewhere.</item></plurals>
+    <string name="name_says">The name of the file says “%s”. Change that too.</string>
+    <plurals name="are_pictures"><item quantity="one">The page with a box is a picture now, so none of its text can be selected.</item><item quantity="other">The %d pages with a box are pictures now, so none of their text can be selected.</item></plurals>
+    <string name="look_through">Look through all pages before you share this.</string>
+    <string name="lost_fields">Form fields that are on a boxed page too are gone from these pages: %s.</string>
+    <string name="lost_media">Files, sounds and videos attached to pages were left out.</string>
 </resources>
+
 
 
 

@@ -55,6 +55,10 @@ enum class ToolKind(
         "watermark-pdf", R.string.watermark_headline, R.string.watermark_summary, R.string.watermark_tagline, R.plurals.watermark_pdfs,
         takesPdfs = true,
     ),
+    REDACT(
+        "redact-pdf", R.string.redact_headline, R.string.redact_summary, R.string.redact_tagline, R.plurals.save_pdf,
+        takesPdfs = true, takesOne = true,
+    ),
     COMPRESS_PDF(
         "compress-pdf", R.string.compress_pdf_headline, R.string.compress_pdf_summary, R.string.compress_pdf_tagline,
         R.plurals.compress_pdfs, takesPdfs = true,

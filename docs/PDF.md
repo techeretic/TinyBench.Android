@@ -30,3 +30,7 @@ picture alone if that differs. Android cannot write grey JPEGs, so `GrayJpeg` do
 
 `PdfText` reads with PdfBox, which gets letters right but not the order of right-to-left words, nor Korean spaces. `LineOrder.kt` does
 those. Scans are recognised as pages that a picture covers, and are named in the result.
+
+`PdfRedactor` never edits a file to hide something. It writes a new one: a page with a box becomes a picture, and `PageKeeper` and `KeptNotes`
+copy the others from lists of what may come along. Then `RedactionCheck` reads the new file, and if anything isn't certain nobody gets it.
+When you add something to those lists, add a place to `SecretSample` in the tests too.

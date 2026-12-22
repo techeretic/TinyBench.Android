@@ -121,13 +121,13 @@ class CoreTest {
     }
 
     @Test fun readsTheWordsOfALineTheWayPeopleDo() {
-        fun read(vararg words: String) = LineOrder.read(words.mapIndexed { index, word -> LineOrder.Word(word, index * 10f) }).joinToString(" ")
+        fun read(vararg words: String) = LineOrder.read(words.mapIndexed { index, word -> LineOrder.Word(word, index * 10f) }).joinToString(" ") { it.text }
         assertEquals("one two 3", read("one", "two", "3"))
         assertEquals("שלום עולם ועוד", read("ועוד", "עולם", "שלום"))
         assertEquals("שלום Tiny Bench 5 עולם", read("עולם", "5", "Tiny", "Bench", "שלום"))
         assertEquals("the words שלום עולם are here", read("the", "words", "עולם", "שלום", "are", "here"))
         // Written in reading order already.
-        assertEquals("שלום עולם", LineOrder.read(listOf(LineOrder.Word("שלום", 50f), LineOrder.Word("עולם", 10f))).joinToString(" "))
+        assertEquals("שלום עולם", LineOrder.read(listOf(LineOrder.Word("שלום", 50f), LineOrder.Word("עולם", 10f))).joinToString(" ") { it.text })
         assertEquals("日", PageText.tidy("\u2F47"))
     }
 }

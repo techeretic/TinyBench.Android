@@ -5,13 +5,13 @@ import com.tom_roush.pdfbox.text.TextPosition
 
 /** Puts the words of a line in the order people read them. PdfBox does that for letters only. */
 object LineOrder {
-    class Word(val text: String, val left: Float)
+    class Word(val text: String, val left: Float, val positions: List<TextPosition> = emptyList())
 
     /** [words] are of one line. Lines without right-to-left words stay as they are. */
-    fun read(words: List<Word>): List<String> {
+    fun read(words: List<Word>): List<Word> {
         val ways = words.map { way(it.text) }
         val rightToLeft = ways.count { it == RIGHT_TO_LEFT }
-        if (rightToLeft == 0) return words.map { it.text }
+        if (rightToLeft == 0) return words
         val main = if (rightToLeft >= ways.count { it == LEFT_TO_RIGHT }) RIGHT_TO_LEFT else LEFT_TO_RIGHT
         val order = words.indices.sortedBy { if (main == RIGHT_TO_LEFT) -words[it].left else words[it].left }
         // Words that go the other way are read the other way, with numbers between them.
@@ -27,7 +27,7 @@ object LineOrder {
             result += order.subList(index, end + 1).reversed()
             index = end + 1
         }
-        return result.map { words[it].text }
+        return result.map { words[it] }
     }
 
     private const val LEFT_TO_RIGHT = 1
@@ -44,13 +44,18 @@ object LineOrder {
 }
 
 /** PdfBox's reader of text, with the words of each line in reading order. */
-class PageReader(page: Int) : PDFTextStripper() {
+open class PageReader(page: Int) : PDFTextStripper() {
     private val line = mutableListOf<LineOrder.Word>()
 
-    init { startPage = page; endPage = page }
+    init {
+        startPage = page
+        endPage = page
+        // Areas for articles, which some files have, would cut words in two at their edges.
+        setShouldSeparateByBeads(false)
+    }
 
     override fun writeString(text: String, positions: List<TextPosition>) {
-        line += LineOrder.Word(spaced(text, positions), positions.minOfOrNull { it.xDirAdj } ?: 0f)
+        line += LineOrder.Word(spaced(text, positions), positions.minOfOrNull { it.xDirAdj } ?: 0f, positions)
     }
 
     /** Korean has spaces, but its letters are so wide that PdfBox takes them for nothing. Many files only leave a gap there. */
@@ -74,9 +79,14 @@ class PageReader(page: Int) : PDFTextStripper() {
     override fun writeParagraphEnd() { writeLine(); super.writeParagraphEnd() }
     override fun writePageEnd() { writeLine(); super.writePageEnd() }
 
+    /** Told about each line, for those who need to know where it is. */
+    protected open fun onLine(words: List<LineOrder.Word>) = Unit
+
     private fun writeLine() {
         if (line.isEmpty()) return
-        output.write(LineOrder.read(line).joinToString(wordSeparator))
+        val words = LineOrder.read(line)
+        output.write(words.joinToString(wordSeparator) { it.text })
+        onLine(words)
         line.clear()
     }
 }

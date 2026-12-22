@@ -100,6 +100,8 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit) {
         if (job.isFinished) {
             BackHandler { job.editAgain() }
             Result(job) { job.viewing = it }
+        } else if (job.redacting != null) {
+            Redactor(job)
         } else if (job.arrangement != null) {
             PageOrganizer(job) { job.viewing = it }
         } else {
@@ -189,7 +191,7 @@ private fun Editor(job: ToolJob, view: (ViewedFile) -> Unit) {
                         }
                         Note(hint(job))
                     }
-                    if (job.items.isNotEmpty() && job.kind !in listOf(ToolKind.MERGE, ToolKind.ORGANIZE)) Options(job)
+                    if (job.items.isNotEmpty() && job.kind !in listOf(ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.REDACT)) Options(job)
                 }
             }
         }
@@ -354,7 +356,7 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
         }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
-        ToolKind.MERGE, ToolKind.ORGANIZE -> Unit
+        ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.REDACT -> Unit
     }
 }
 
@@ -546,6 +548,7 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
                         style = Theme.bodyStrong, color = Theme.danger,
                     )
                 }
+                single?.redaction?.let { RedactionNotes(it) }
                 single?.warning?.let { Note(it) }
                 if (single?.canBeViewed == true) {
                     BlockButton(stringResource(if (single.text != null) R.string.view_text else if (single.pages != null) R.string.view_pdf else R.string.view_photo), Modifier.testTag("view-result"), R.drawable.ic_eye, primary = true) {

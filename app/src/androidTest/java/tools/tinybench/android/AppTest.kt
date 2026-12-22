@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -335,5 +336,39 @@ class AppTest {
         result("view-result").performClick()
         screen.waitUntil(5_000) { screen.onAllNodesWithText("Plan 2").fetchSemanticsNodes().isNotEmpty() }
         assertEquals("Plan.txt", model.job!!.outputs.single().file.name)
+    }
+
+    @Test fun drawsMovesAndSearchesBoxesThenRedacts() {
+        open(Samples.pdf(folder, "Lease.pdf", 3, "Tenant Smith"), kind = ToolKind.REDACT)
+        screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-canvas").fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        screen.onNodeWithTag("page-canvas").performTouchInput { down(percentOffset(0.3f, 0.2f)); moveTo(percentOffset(0.5f, 0.3f)); moveTo(percentOffset(0.7f, 0.35f)); up() }
+        val drawn = model.job!!.redacting!!.items.all.single()
+        screen.onNodeWithTag("page-canvas").performTouchInput { click(percentOffset(0.5f, 0.28f)) }
+        assertEquals(drawn.id, model.job!!.redacting!!.selected?.id)
+        screen.onNodeWithTag("page-canvas").performTouchInput { down(percentOffset(0.5f, 0.28f)); moveBy(percentOffset(0f, 0.1f)); moveBy(percentOffset(0f, 0.1f)); up() }
+        assertTrue(model.job!!.redacting!!.items.all.single().frame.top > drawn.frame.top + 20)
+        screen.onNodeWithContentDescription("Undo").performClick()
+        assertEquals(drawn.frame, model.job!!.redacting!!.items.all.single().frame)
+        screen.onNodeWithTag("deselect").performClick()
+        screen.onNodeWithTag("page-canvas").performTouchInput { pinch(center, center + Offset(0f, 60f), center, center + Offset(0f, 400f)) }
+        assertEquals("two fingers draw nothing", 1, model.job!!.redacting!!.items.all.size)
+
+        screen.onNodeWithTag("action-search").performClick()
+        screen.onNodeWithTag("box-search").performTextReplacement("smith")
+        screen.onNodeWithTag("box-matches").performClick()
+        screen.waitUntil(10_000) { screen.onAllNodesWithTag("search-outcome").fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithTag("search-outcome").assertTextContains("Boxed 3 matches", substring = true)
+        screen.onNodeWithTag("close-sheet").performClick()
+        screen.onNodeWithTag("redact-hint").assertTextContains("2 pages to go", substring = true)
+        screen.onNodeWithTag("action-boxes").performClick()
+        screen.onNodeWithTag("boxed-3").performClick()
+        screen.onNodeWithTag("page-of").assertTextContains("Page 3 of 3")
+        run()
+        val made = model.job!!.outputs.single()
+        assertEquals("Lease, redacted.pdf", made.file.name)
+        assertEquals(listOf(1, 2, 3), made.redaction!!.pictures)
+        assertEquals(emptyList<String>(), SecretSample.find(made.file, "Smith"))
+        result("redaction-notes").assertIsDisplayed()
     }
 }

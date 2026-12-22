@@ -63,6 +63,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -257,22 +259,23 @@ private fun Actions(job: ToolJob, pages: PageArrangement, change: (PageArrangeme
     }
 
 @Composable
-private fun RowScope.ActionTile(
-    @StringRes name: Int, @DrawableRes symbol: Int, enabled: Boolean, menu: @Composable () -> Unit = {}, onClick: () -> Unit,
-) = Box(Modifier.weight(1f).fillMaxHeight().background(Theme.surface).border(Theme.rule, Theme.ink)) {
+fun RowScope.ActionTile(
+    @StringRes name: Int, @DrawableRes symbol: Int, enabled: Boolean, menu: @Composable () -> Unit = {}, isOn: Boolean? = null, onClick: () -> Unit,
+) = Box(Modifier.weight(1f).fillMaxHeight().background(if (isOn == true) Theme.ink else Theme.surface).border(Theme.rule, Theme.ink)) {
+    val ink = if (isOn == true) Theme.background else Theme.ink
     Column(
         Modifier.fillMaxWidth().testTag("action-${LocalResources.current.getResourceEntryName(name)}")
-            .clickable(enabled, role = Role.Button, onClick = onClick).padding(vertical = 8.dp).alpha(if (enabled) 1f else 0.4f),
+            .clickable(enabled, role = if (isOn == null) Role.Button else Role.Switch, onClick = onClick).semantics { if (isOn != null) toggleableState = ToggleableState(isOn) }.padding(vertical = 8.dp).alpha(if (enabled) 1f else 0.4f),
         Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally,
     ) {
-        Icon(painterResource(symbol), null, tint = Theme.ink)
-        Text(stringResource(name), style = Theme.smallStrong, color = Theme.ink)
+        Icon(painterResource(symbol), null, tint = ink)
+        Text(stringResource(name), style = Theme.smallStrong, color = ink)
     }
     menu()
 }
 
 @Composable
-private fun MenuLine(@StringRes text: Int, enabled: Boolean = true, onClick: () -> Unit) =
+fun MenuLine(@StringRes text: Int, enabled: Boolean = true, onClick: () -> Unit) =
     DropdownMenuItem({ Text(stringResource(text), style = Theme.bodyStrong) }, onClick, enabled = enabled)
 
 @Composable

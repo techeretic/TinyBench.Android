@@ -20,7 +20,8 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Compress PDF | Ready | **Ready** | Pictures in CMYK stay as they are, as Android can't write those |
 | Protect PDF | Ready | **Ready** | Before Android 15 the result can't be viewed in the app, as Android can't open it |
 | Unlock PDF | Ready | **Ready** | Damaged files with a password aren't put together again |
-| Sign & Fill, Redact PDF | Ready | To do | With PdfBox, see [PDF.md](PDF.md) |
+| Redact PDF | Ready | **Ready** | Damaged files are repaired by PdfBox without saying so |
+| Sign & Fill PDF | Ready | To do | With PdfBox, see [PDF.md](PDF.md) |
 | PDF to Text | Ready | **Ready, without scans** | Says which pages are scans. Reading those needs text recognition. Columns come in the order they were written, which iOS puts right |
 
 ## The app around the tools

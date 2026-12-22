@@ -40,6 +40,8 @@ import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfLocks
 import tools.tinybench.android.core.PdfProblem
+import tools.tinybench.android.core.PdfRedactor
+import tools.tinybench.android.core.PdfSearch
 import tools.tinybench.android.core.PdfSummary
 import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages
@@ -95,6 +97,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         @param:StringRes val note: Int? = null,
         /** Something to know before the original goes. */
         @param:StringRes val warning: Int? = null,
+        /** What is gone, and what is still there. */
+        val redaction: PdfRedactor.Result? = null,
         val password: String? = null,
         val id: String = UUID.randomUUID().toString(),
     ) {
@@ -132,6 +136,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     val canRun get() = !isWorking && items.size >= kind.fewest && items.all { it.isReady } && when (kind) {
         ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES, ToolKind.NUMBERS, ToolKind.WATERMARK -> (plan as? Plan.Count)?.let { it.count > 0 } == true
         ToolKind.ORGANIZE -> arrangement != null
+        ToolKind.REDACT -> redacting?.items?.all?.isNotEmpty() == true
         ToolKind.PROTECT -> PdfLocks.accepts(options.password) && options.password == options.repeated
         ToolKind.UNLOCK -> lock == Lock.LIMITS || (lock == Lock.PASSWORD && options.password.isNotEmpty())
         else -> true
@@ -162,6 +167,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** The pages of the one file, while someone rearranges them. */
     var arrangement by mutableStateOf<PageArrangement?>(null)
+
+    /** The boxes on the pages of the one file. */
+    var redacting by mutableStateOf<Redacting?>(null)
 
     /** How many files or pages these choices come to, or what is wrong with them. Null before any file is read. */
     val plan: Plan? get() {
@@ -199,6 +207,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         if (kind.takesOne && uris.isNotEmpty()) {
             items.clear()
             arrangement = null
+            redacting = null
             forgetPassword()
         }
         uris.forEach(::add)
@@ -223,6 +232,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 if (kind == ToolKind.ORGANIZE && state is State.Pdf && items.any { it.id == item.id }) {
                     arrangement = PageArrangement(state.summary.pages)
                 }
+                if (kind == ToolKind.REDACT && state is State.Pdf && items.any { it.id == item.id }) redacting = Redacting(state.summary.pages)
                 val small = withContext(Dispatchers.Default) {
                     runCatching { if (kind.takesPdfs) PdfFiles.firstPage(file, THUMBNAIL) else ImageFiles.picture(file, THUMBNAIL) }.getOrNull()
                 }
@@ -237,6 +247,16 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         }
     }
 
+    /** Boxes a word everywhere in the PDF. Null if it can't be searched. */
+    suspend fun search(words: String, part: (Float) -> Unit): PdfSearch.Found? {
+        val file = items.firstOrNull()?.file ?: return null
+        return try {
+            val found = withContext(Dispatchers.Default) { PdfSearch.find(words, file, workspace.newFile("search")) { ensureActive(); part(it) } }
+            redacting = redacting?.add(found, words)
+            found
+        } catch (_: PdfProblem) { null }
+    }
+
     fun move(id: String, by: Int) {
         val from = items.indexOfFirst { it.id == id }
         if (!isWorking && from >= 0 && from + by in items.indices) items.add(from + by, items.removeAt(from))
@@ -244,7 +264,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     fun remove(id: String) {
         items.removeAll { it.id == id }
-        if (items.isEmpty()) arrangement = null
+        if (items.isEmpty()) { arrangement = null; redacting = null }
         forgetPassword()
     }
 
@@ -387,6 +407,12 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 }
                 listOf(output(to, made.summary, note, made.brokeSignature).copy(source = file))
             }
+            ToolKind.REDACT -> {
+                val marks = redacting ?: throw PdfProblem(PdfProblem.Kind.EMPTY)
+                val to = place(FileName.adding("redacted", item.name))
+                val made = PdfRedactor.save(file, marks.items.all, marks.words, to, ::memory) { goOn(); part = it }
+                listOf(output(to, made.summary, isSigned = made.brokeSignature).copy(redaction = made))
+            }
             ToolKind.PROTECT -> {
                 val to = place(FileName.adding("protected", item.name))
                 listOf(output(to, PdfLocks.protect(file, options.password, to), password = options.password))
@@ -501,11 +527,12 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     }
 
     private fun describe(e: PdfProblem) = when (e.kind) {
-        PdfProblem.Kind.UNREADABLE -> if (kind == ToolKind.NUMBERS || kind == ToolKind.WATERMARK) R.string.pdf_damaged else R.string.cant_read
+        PdfProblem.Kind.UNREADABLE -> if (kind == ToolKind.NUMBERS || kind == ToolKind.WATERMARK || (kind == ToolKind.REDACT && isWorking)) R.string.pdf_damaged else R.string.cant_read
         PdfProblem.Kind.PROTECTED -> R.string.pdf_protected
         PdfProblem.Kind.UNKNOWN_LOCK -> R.string.no_password
         PdfProblem.Kind.WRONG_PASSWORD -> R.string.wrong_password
         PdfProblem.Kind.NO_TEXT -> R.string.no_text
+        PdfProblem.Kind.NOT_SAFE -> R.string.not_safe
         PdfProblem.Kind.EMPTY -> R.string.pdf_empty
         PdfProblem.Kind.TOO_BIG -> when {
             kind == ToolKind.COMPRESS_PDF -> R.string.pdf_too_big_compress
