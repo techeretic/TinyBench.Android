@@ -1,0 +1,58 @@
+package tools.tinybench.android
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import tools.tinybench.android.core.FileName
+import tools.tinybench.android.core.ImageCompressor
+import tools.tinybench.android.core.ImageFiles
+import tools.tinybench.android.core.ImageFormat
+import tools.tinybench.android.core.ImageSummary
+import tools.tinybench.android.job.ToolKind
+import tools.tinybench.android.ui.tileRows
+
+class CoreTest {
+    @Test fun `makes typed names safe`() {
+        assertEquals("a-b-c", FileName.clean("a/b:c", "jpg"))
+        assertEquals("photo", FileName.clean("photo.JPG", "jpg"))
+        assertEquals("hidden", FileName.clean("..hidden", "jpg"))
+        assertEquals("-etc-passwd", FileName.clean("../etc/passwd", "jpg"))
+        assertEquals("Untitled", FileName.clean("   ", "jpg"))
+        assertEquals("Untitled", FileName.clean(".jpg".repeat(1).drop(4), "jpg"))
+    }
+
+    @Test fun `shortens long names without breaking a letter`() {
+        val name = FileName.clean("😀".repeat(100), "jpg")
+        assertEquals(200, name.encodeToByteArray().size)
+        assertEquals(name, name.encodeToByteArray().decodeToString())
+    }
+
+    @Test fun `numbers names that are taken`() {
+        assertEquals("a.jpg", FileName.unique("a", "jpg", emptySet()))
+        assertEquals("a 3.jpg", FileName.unique("a", "jpg", setOf("A.jpg", "a 2.jpg")))
+    }
+
+    @Test fun `picks a format that suits the file`() {
+        assertEquals(ImageFormat.JPEG, ImageCompressor.automaticFormat("image/jpeg", false))
+        assertEquals(ImageFormat.WEBP, ImageCompressor.automaticFormat("image/webp", false))
+        assertEquals(ImageFormat.JPEG, ImageCompressor.automaticFormat("image/png", false))
+        assertEquals(ImageFormat.WEBP, ImageCompressor.automaticFormat("image/png", true))
+        assertEquals(ImageFormat.JPEG, ImageCompressor.automaticFormat("image/heif", false))
+    }
+
+    @Test fun `refuses work that would run out of memory`() {
+        val photo = ImageSummary(4000, 3000, 1, "image/jpeg")
+        assertTrue(ImageFiles.fits(photo, null, 200_000_000))
+        assertFalse(ImageFiles.fits(photo, null, 100_000_000))
+        assertTrue(ImageFiles.fits(photo, 1200, 100_000_000))
+    }
+
+    @Test fun `every tool is in the site's list`() = ToolKind.entries.forEach { assertEquals(it.slug, it.tool.slug) }
+
+    @Test fun `tiles always fill a whole block`() {
+        assertEquals(listOf(listOf(1)), tileRows(listOf(1), 2))
+        assertEquals(listOf(listOf(1), listOf(2, 3)), tileRows(listOf(1, 2, 3), 2))
+        assertEquals(listOf(listOf(1, 2), listOf(3, 4, 5)), tileRows(listOf(1, 2, 3, 4, 5), 3))
+    }
+}

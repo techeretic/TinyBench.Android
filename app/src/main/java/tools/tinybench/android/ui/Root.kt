@@ -1,0 +1,294 @@
+package tools.tinybench.android.ui
+
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
+import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import tools.tinybench.android.AppModel
+import tools.tinybench.android.BuildConfig
+import tools.tinybench.android.Place
+import tools.tinybench.android.R
+import tools.tinybench.android.job.ToolCategory
+import tools.tinybench.android.job.ToolKind
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Root(model: AppModel) {
+    val job = model.job
+    if (job != null) {
+        BackHandler { model.closeJob() }
+        key(job) { ToolScreen(job, back = model::closeJob, startOver = { model.open(job.kind) }) }
+    } else {
+        BackHandler(model.place != Place.TOOLS) { model.place = Place.TOOLS }
+        Scaffold(
+            containerColor = Theme.background,
+            bottomBar = {
+                Column {
+                    Rule()
+                    NavigationBar(containerColor = Theme.background) {
+                        for ((place, name, symbol) in TABS) {
+                            NavigationBarItem(
+                                selected = model.place == place, onClick = { model.place = place },
+                                icon = { Icon(painterResource(symbol), null) },
+                                label = { Text(stringResource(name), style = Theme.smallStrong) },
+                            )
+                        }
+                    }
+                }
+            },
+        ) { inside ->
+            Box(Modifier.padding(inside).fillMaxSize(), Alignment.TopCenter) {
+                when (model.place) {
+                    Place.TOOLS -> ToolsPage { model.open(it) }
+                    Place.FILES -> FilesPage { model.picked = it }
+                    Place.SETTINGS -> SettingsPage()
+                }
+            }
+        }
+    }
+    if (model.picked.isNotEmpty()) {
+        ModalBottomSheet({ model.picked = emptyList() }, shape = RectangleShape, containerColor = Theme.background) {
+            ToolChooser(model.picked.size) { model.open(it, model.picked) }
+        }
+    }
+}
+
+private val TABS = listOf(
+    Triple(Place.TOOLS, R.string.tab_tools, R.drawable.ic_tools),
+    Triple(Place.FILES, R.string.tab_files, R.drawable.ic_folder),
+    Triple(Place.SETTINGS, R.string.tab_settings, R.drawable.ic_settings),
+)
+
+@Composable
+private fun Page(content: @Composable ColumnScope.(isWide: Boolean) -> Unit) = BoxWithConstraints(contentAlignment = Alignment.TopCenter) {
+    val isWide = maxWidth >= 600.dp
+    Column(
+        Modifier.verticalScroll(rememberScrollState()).widthIn(max = 1100.dp).fillMaxWidth()
+            .padding(horizontal = if (isWide) 32.dp else 20.dp).padding(top = 14.dp, bottom = 24.dp),
+    ) { content(isWide) }
+}
+
+/** Tiles always fill a whole block: when they don't divide evenly, the first rows have fewer, wider ones. */
+fun <T> tileRows(tiles: List<T>, columns: Int): List<List<T>> {
+    val rows = mutableListOf<List<T>>()
+    var left = tiles
+    while (left.isNotEmpty()) {
+        val size = left.size / ((left.size + columns - 1) / columns)
+        rows += left.take(size)
+        left = left.drop(size)
+    }
+    return rows
+}
+
+@Composable
+private fun ToolsPage(open: (ToolKind) -> Unit) = Page { isWide ->
+    val columns = if (isLargeText) 1 else if (isWide) 3 else 2
+    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Wordmark()
+            Headline(stringResource(R.string.your_toolbox), size = if (isWide) 60 else 50)
+            val count = ToolKind.entries.size
+            Text(pluralStringResource(R.plurals.tools_here, count, count), style = Theme.body, color = Theme.muted)
+        }
+        for (category in ToolCategory.entries.filter { it.tools.isNotEmpty() }) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                    Text(
+                        stringResource(category.title), Modifier.alignByBaseline().semantics { heading() },
+                        style = Theme.display(26), color = Theme.ink,
+                    )
+                    val count = category.tools.size
+                    Text(
+                        pluralStringResource(R.plurals.tools, count, count), Modifier.alignByBaseline(),
+                        style = Theme.smallStrong, color = Theme.muted,
+                    )
+                }
+                Rule()
+                for (row in tileRows(category.tools, columns)) {
+                    Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+                        for (kind in row) ToolTile(kind, Modifier.weight(1f).fillMaxHeight()) { open(kind) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolTile(kind: ToolKind, modifier: Modifier, open: () -> Unit) {
+    val ink = Theme.fillInk(kind.category)
+    Column(
+        modifier.testTag("tool-${kind.slug}").defaultMinSize(minHeight = 112.dp).background(Theme.fill(kind.category))
+            .clickable(role = Role.Button, onClick = open).padding(14.dp),
+        Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(painterResource(kind.tool.icon), null, tint = ink)
+        Spacer(Modifier.weight(1f).defaultMinSize(minHeight = 10.dp))
+        Text(kind.tool.name, style = Theme.display(20), color = ink)
+        Text(stringResource(kind.tagline), style = Theme.smallStrong, color = ink)
+    }
+}
+
+/** The other way in: choose files first, then see which tools take them. */
+@Composable
+private fun FilesPage(picked: (List<Uri>) -> Unit) = Page { isWide ->
+    val pickers = rememberPickers(picked)
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val title = stringResource(R.string.start_with_a_file)
+            Headline(if (isWide) title.replace('\n', ' ') else title, size = if (isWide) 60 else 50)
+            Text(stringResource(R.string.choose_first), style = Theme.body, color = Theme.muted)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FileBlock(R.string.files, R.string.files_detail, R.drawable.ic_folder, Theme.fill("pdf"), Theme.fillInk("pdf"), pickers.files)
+            FileBlock(
+                R.string.photos_title, R.string.photos_detail, R.drawable.ic_photo, Theme.fill("images"), Theme.fillInk("images"),
+                pickers.photos,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FileBlock(@StringRes title: Int, @StringRes detail: Int, @DrawableRes symbol: Int, fill: Color, ink: Color, open: () -> Unit) =
+    Column(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).defaultMinSize(minHeight = 140.dp).background(fill)
+            .clickable(role = Role.Button, onClick = open).padding(16.dp),
+        Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(painterResource(symbol), null, Modifier.size(28.dp), ink)
+        Spacer(Modifier.weight(1f).defaultMinSize(minHeight = 8.dp))
+        Text(stringResource(title), style = Theme.display(32), color = ink)
+        Text(stringResource(detail), style = Theme.smallStrong, color = ink)
+    }
+
+class Pickers(val photos: () -> Unit, val files: () -> Unit)
+
+/** Android's own pickers. The app only gets what someone picks, so it needs no permission. */
+@Composable
+fun rememberPickers(picked: (List<Uri>) -> Unit): Pickers {
+    val photos = rememberLauncherForActivityResult(PickMultipleVisualMedia()) { if (it.isNotEmpty()) picked(it) }
+    val files = rememberLauncherForActivityResult(OpenMultipleDocuments()) { if (it.isNotEmpty()) picked(it) }
+    return Pickers({ photos.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { files.launch(arrayOf("image/*")) })
+}
+
+/** "What do you want to do?" with the files someone picked or shared. */
+@Composable
+private fun ToolChooser(count: Int, choose: (ToolKind) -> Unit) = Column(Modifier.verticalScroll(rememberScrollState())) {
+    Column(Modifier.padding(20.dp), Arrangement.spacedBy(8.dp)) {
+        Headline(stringResource(R.string.whats_next), size = 40)
+        Text(pluralStringResource(R.plurals.files_ready, count, count), style = Theme.body, color = Theme.muted)
+    }
+    Rule()
+    for (kind in ToolKind.entries) {
+        Row(
+            Modifier.testTag("choose-${kind.slug}").fillMaxWidth().clickable(role = Role.Button) { choose(kind) }
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(44.dp).background(Theme.fill(kind.category)), Alignment.Center) {
+                Icon(painterResource(kind.tool.icon), null, tint = Theme.fillInk(kind.category))
+            }
+            Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+                Text(kind.tool.name, style = Theme.bodyStrong, color = Theme.ink)
+                Text(stringResource(kind.summary), style = Theme.small, color = Theme.muted)
+            }
+            Icon(painterResource(R.drawable.ic_next), null, tint = Theme.ink)
+        }
+        Rule(1.dp, Theme.row)
+    }
+}
+
+@Composable
+private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).verticalScroll(rememberScrollState())) {
+    Headline(stringResource(R.string.tab_settings), Modifier.padding(20.dp), 52)
+    SectionLabel(R.string.your_files)
+    Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.promise_long), style = Theme.body, color = Theme.ink)
+        Text(stringResource(R.string.promise_copies), style = Theme.body, color = Theme.ink)
+    }
+    SectionLabel(R.string.fonts)
+    License("Inter", R.raw.inter_license)
+    License("Space Grotesk", R.raw.spacegrotesk_license)
+    Text(
+        stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), Modifier.padding(20.dp),
+        style = Theme.small, color = Theme.muted,
+    )
+}
+
+@Composable
+private fun SectionLabel(@StringRes text: Int) = Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+    Text(
+        stringResource(text).uppercase(), Modifier.padding(horizontal = 20.dp).semantics { heading() },
+        style = Theme.eyebrow, color = Theme.ink,
+    )
+    Rule()
+}
+
+@Composable
+private fun License(name: String, file: Int) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val resources = LocalResources.current
+    Text(
+        name, Modifier.fillMaxWidth().clickable(role = Role.Button) { isOpen = !isOpen }.padding(horizontal = 20.dp, vertical = 14.dp),
+        style = Theme.bodyStrong, color = Theme.ink,
+    )
+    if (isOpen) {
+        val text = remember(file) {
+            resources.openRawResource(file).bufferedReader().use { it.readText() }
+        }
+        Text(text, Modifier.padding(horizontal = 20.dp), style = Theme.small, color = Theme.ink)
+    }
+}

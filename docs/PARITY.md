@@ -1,0 +1,33 @@
+# iOS and Android side by side
+
+Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2026-12-21.
+
+| Tool | iOS | Android | Notes |
+|---|---|---|---|
+| Image Compressor | Ready | **Ready** | WebP where iOS has HEIC and AVIF: Android can't write HEIC everywhere |
+| EXIF Viewer & Remover | Ready | To do | |
+| HEIC & RAW Converter | Ready | To do | Which RAW files open differs per phone |
+| Image to Text | Ready | To do | Needs a decision: Android has no text recognition of its own |
+| Background Remover | Ready | To do | Needs a decision: Android has none of its own |
+| Images to PDF | Ready | To do | |
+| PDF to Images | Ready | To do | |
+| Merge, Split, Rotate, Organize PDF Pages | Ready | To do | Needs a decision: Android can draw PDFs, but not edit them |
+| Add Page Numbers, Watermark, Sign & Fill, Redact PDF | Ready | To do | Same |
+| Compress, Protect, Unlock PDF | Ready | To do | Same |
+| PDF to Text | Ready | To do | Same |
+
+## The app around the tools
+
+| Part | Android | Notes |
+|---|---|---|
+| Three tabs, tool screen, results, viewer | Ready | |
+| Light and dark | Ready | |
+| Share sheet | Ready | Opens the app itself, as Android apps do. Images only until there are PDF tools |
+| Names of picked photos | Different | Android's photo picker gives a number ("24.webp") and hides the real name. Files and sharing give the name |
+| Remove a file | Different | A button in the row, where iOS swipes |
+| Use in another tool | To do | Comes with the second image tool |
+| Scan paper | To do | Comes with the PDF tools |
+| Tablet layout with two panes | To do | Tools and Files get wider tiles, but a tool stays one column |
+| Drag and drop | To do | |
+| Large text | Partly checked | Home, a tool and its results at 200%. Not yet Files, Settings and the viewer |
+| TalkBack | Not checked | Buttons have names, but nobody has tried it yet |
