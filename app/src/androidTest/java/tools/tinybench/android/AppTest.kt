@@ -2,7 +2,13 @@ package tools.tinybench.android
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.ClipData
+import android.content.ClipDescription
 import android.net.Uri
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -29,6 +35,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.test.StandardTestDispatcher
+import androidx.core.content.FileProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -470,5 +478,72 @@ class AppTest {
         screen.waitUntil(10_000) { model.job!!.items.single().isReady }
         run()
         assertEquals("Beach", model.job!!.outputs.single().file.name.substringBefore(',').substringBefore('.'))
+    }
+
+    @Test fun showsFilesNextToTheToolOnATablet() {
+        fun shell(command: String) = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+            .use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
+        try {
+            shell("wm size 1600x2560")
+            shell("wm density 320")
+            screen.waitUntil(10_000) { screen.activity.resources.configuration.screenWidthDp >= 700 }
+            open(Samples.photo(folder, "one.jpg"), Samples.photo(folder, "two.jpg"))
+            screen.onNodeWithTag("viewer").assertIsDisplayed()
+            screen.onNodeWithTag("close-viewer").assertDoesNotExist()
+            assertEquals("one.jpg", model.job!!.viewedOrFirst!!.name)
+            screen.onNodeWithText("two.jpg").performClick()
+            assertEquals("two.jpg", model.job!!.viewedOrFirst!!.name)
+            // The one that is shown goes, so the other one is.
+            screen.onNodeWithContentDescription("Remove two.jpg").performClick()
+            assertEquals("one.jpg", model.job!!.viewedOrFirst!!.name)
+            run()
+            assertEquals(model.job!!.outputs[0].file, model.job!!.viewedOrFirst!!.file)
+            screen.onNodeWithTag("viewer").assertIsDisplayed()
+            screen.onNodeWithTag("view-result").assertDoesNotExist()
+        } finally {
+            shell("wm size reset")
+            shell("wm density reset")
+        }
+    }
+
+    /** A real drag, from this app to itself. */
+    private fun drag(file: File, type: String) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val start = SystemClock.uptimeMillis()
+        fun touch(action: Int, y: Float) = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, 500f, y, 0).let {
+            it.source = InputDevice.SOURCE_TOUCHSCREEN
+            automation.injectInputEvent(it, true)
+            it.recycle()
+        }
+        screen.waitUntil(10_000) { screen.activity.hasWindowFocus() }
+        automation.waitForIdle(300, 5_000)
+        touch(MotionEvent.ACTION_DOWN, 1500f)
+        try {
+            Thread.sleep(100)
+            var isDragging = false
+            screen.runOnUiThread {
+                val view = screen.activity.window.decorView
+                val uri = FileProvider.getUriForFile(view.context, "${view.context.packageName}.files", file)
+                val clip = ClipData(ClipDescription("file", arrayOf(type)), ClipData.Item(uri))
+                isDragging = view.startDragAndDrop(clip, View.DragShadowBuilder(view), null, View.DRAG_FLAG_GLOBAL or View.DRAG_FLAG_GLOBAL_URI_READ)
+            }
+            assertTrue(isDragging)
+            for (y in 1450 downTo 1000 step 50) { touch(MotionEvent.ACTION_MOVE, y.toFloat()); Thread.sleep(20) }
+        } finally {
+            // Or the next test finds a finger on the screen.
+            touch(MotionEvent.ACTION_UP, 1000f)
+        }
+        Thread.sleep(800)
+        screen.waitForIdle()
+    }
+
+    @Test fun takesFilesThatAreDroppedOnIt() {
+        val shared = File(screen.activity.cacheDir, "workspaces/drag").apply { mkdirs() }
+        open(kind = ToolKind.COMPRESS)
+        drag(FormSample.write(shared, name = "Lease.pdf"), "application/pdf")
+        assertTrue("A PDF is not a photo", model.job!!.items.isEmpty())
+        drag(Samples.photo(shared, "holiday.jpg"), "image/jpeg")
+        screen.waitUntil(10_000) { model.job!!.items.singleOrNull()?.isReady == true }
+        assertEquals("holiday.jpg", model.job!!.items.single().name)
     }
 }

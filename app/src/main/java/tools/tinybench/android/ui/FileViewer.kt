@@ -25,19 +25,19 @@ import androidx.compose.ui.unit.dp
 import tools.tinybench.android.R
 import tools.tinybench.android.job.ViewedFile
 
-/** Shows a file full screen. */
+/** Shows a file full screen, or next to the tool. Then there is nothing to close. */
 @Composable
-fun FileViewer(file: ViewedFile, close: () -> Unit) {
+fun FileViewer(file: ViewedFile, modifier: Modifier = Modifier, close: (() -> Unit)?) {
     Column(
         // Touches that nothing here uses must not reach the screen underneath.
-        Modifier.fillMaxSize().background(Theme.background).pointerInput(Unit) { detectTapGestures { } }
+        modifier.fillMaxSize().background(Theme.background).pointerInput(Unit) { detectTapGestures { } }
             .windowInsetsPadding(WindowInsets.safeDrawing).testTag("viewer"),
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Text(
-                file.name, Modifier.weight(1f), style = Theme.bodyStrong, color = Theme.ink, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                file.name, Modifier.weight(1f).then(if (close == null) Modifier.padding(vertical = 14.dp) else Modifier), style = Theme.bodyStrong, color = Theme.ink, maxLines = 3, overflow = TextOverflow.Ellipsis,
             )
-            TextButton(close, Modifier.testTag("close-viewer"), shape = RectangleShape) {
+            if (close != null) TextButton(close, Modifier.testTag("close-viewer"), shape = RectangleShape) {
                 Text(stringResource(R.string.done), style = Theme.action, color = Theme.ink)
             }
         }

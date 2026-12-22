@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
+import android.view.DragAndDropPermissions
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -24,6 +25,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
@@ -128,6 +130,24 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     var problem by mutableStateOf<Problem?>(null)
     /** Kept here and not on the screen, which Android makes again when the phone turns. */
     var viewing by mutableStateOf<ViewedFile?>(null)
+    /** What was opened, unless it is gone or done with. */
+    val viewed get() = viewing?.takeIf { shown -> if (isFinished) outputs.any { it.file == shown.file } else items.any { it.file == shown.file } }
+    /** On a wide screen something is always shown. */
+    val viewedOrFirst get() = viewed ?: if (isFinished) outputs.firstOrNull { it.canBeViewed }?.let(::viewed) else items.firstNotNullOfOrNull(::viewed)
+
+    fun viewed(output: Output) = ViewedFile(
+        output.file, output.file.name, output.source, output.pages != null, isText = output.text != null, showsDetails = kind == ToolKind.DETAILS, password = output.password,
+    )
+
+    /** Null if it can't be shown. */
+    fun viewed(item: Item) = item.file?.takeIf { item.isReady && !item.isLocked }
+        ?.let { ViewedFile(it, item.name, isPdf = item.state is State.Pdf, showsDetails = kind == ToolKind.DETAILS) }
+
+    /** Files that were dragged here. The right to read them ends once they are copied. */
+    fun drop(uris: List<Uri>, permissions: DragAndDropPermissions?) {
+        val copies = add(if (kind.takesOne) uris.take(1) else uris)
+        scope.launch { try { copies.joinAll() } finally { permissions?.release() } }
+    }
     var isWorking by mutableStateOf(false)
         private set
     var done by mutableIntStateOf(0)

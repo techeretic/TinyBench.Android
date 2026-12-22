@@ -36,6 +36,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,31 +95,25 @@ import tools.tinybench.android.job.ViewedFile
 /** One tool: its files and options, then the result. */
 @Composable
 fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit, use: (ToolKind) -> Unit) {
-    Column(Modifier.fillMaxSize().background(Theme.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            IconButton(back) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Theme.ink) }
-            if (job.items.isNotEmpty()) {
-                TextButton(startOver, shape = RectangleShape) {
-                    SymbolText(stringResource(R.string.start_over), R.drawable.ic_again, Theme.ink)
-                }
+    BoxWithConstraints(
+        Modifier.background(Theme.background).takesDrops(if (job.kind.takesPdfs) ToolKind.PDF else "image/*", !job.isWorking && !job.isFinished, job::drop),
+    ) {
+        // A page that is being worked on needs all the room, and a phone on its side is too low.
+        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null)
+        val isWide = !isEditing && maxWidth >= 700.dp && maxHeight >= 480.dp
+        val side = minOf(460.dp, maxWidth * 0.46f)
+        Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            Controls(job, isWide, if (isWide) Modifier.width(side) else Modifier.weight(1f), back, startOver, use)
+            if (isWide) {
+                Box(Modifier.width(Theme.rule).fillMaxHeight().background(Theme.ink))
+                val file = job.viewedOrFirst
+                if (file != null) key(file) { FileViewer(file, Modifier.weight(1f), close = null) } else Placeholder(job, Modifier.weight(1f))
             }
         }
-        if (job.isFinished) {
-            BackHandler { job.editAgain() }
-            Result(job, use) { job.viewing = it }
-        } else if (job.signing != null) {
-            Signer(job)
-        } else if (job.redacting != null) {
-            Redactor(job)
-        } else if (job.arrangement != null) {
-            PageOrganizer(job) { job.viewing = it }
-        } else {
-            Editor(job) { job.viewing = it }
+        if (!isWide) job.viewed?.let { file ->
+            BackHandler { job.viewing = null }
+            FileViewer(file) { job.viewing = null }
         }
-    }
-    job.viewing?.let { file ->
-        BackHandler { job.viewing = null }
-        FileViewer(file) { job.viewing = null }
     }
     job.problem?.let { problem ->
         AlertDialog(
@@ -127,6 +126,44 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit, use: (Tool
             },
         )
     }
+}
+
+@Composable
+private fun Controls(job: ToolJob, isWide: Boolean, modifier: Modifier, back: () -> Unit, startOver: () -> Unit, use: (ToolKind) -> Unit) = Column(modifier) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        IconButton(back) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Theme.ink) }
+        if (job.items.isNotEmpty()) {
+            TextButton(startOver, shape = RectangleShape) {
+                SymbolText(stringResource(R.string.start_over), R.drawable.ic_again, Theme.ink)
+            }
+        }
+    }
+    if (job.isFinished) {
+        BackHandler { job.editAgain() }
+        Result(job, isWide, use) { job.viewing = it }
+    } else if (job.signing != null) {
+        Signer(job)
+    } else if (job.redacting != null) {
+        Redactor(job)
+    } else if (job.arrangement != null) {
+        PageOrganizer(job) { job.viewing = it }
+    } else {
+        Editor(job, isWide) { job.viewing = it }
+    }
+}
+
+/** What is next to an empty tool on a wide screen. */
+@Composable
+private fun Placeholder(job: ToolJob, modifier: Modifier) = Column(
+    modifier.fillMaxHeight().background(Theme.sunken).padding(32.dp), Arrangement.spacedBy(14.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+) {
+    val isLocked = job.lock == ToolJob.Lock.PASSWORD
+    Icon(painterResource(if (isLocked) R.drawable.tool_lock else R.drawable.ic_save), null, Modifier.size(44.dp), Theme.ink)
+    Text(
+        stringResource(if (isLocked) R.string.locked else if (job.kind.takesPdfs) R.string.drop_pdfs else R.string.drop_photos),
+        style = Theme.display(28), color = Theme.ink, textAlign = TextAlign.Center,
+    )
+    Text(stringResource(if (isLocked) R.string.locked_detail else R.string.drop_detail), style = Theme.body, color = Theme.muted, textAlign = TextAlign.Center)
 }
 
 /** The coloured heading of a tool. */
@@ -163,12 +200,12 @@ fun ToolBand(kind: ToolKind, count: Int, pages: Int = 0, isResult: Boolean = fal
 }
 
 @Composable
-private fun Editor(job: ToolJob, view: (ViewedFile) -> Unit) {
+private fun Editor(job: ToolJob, isWide: Boolean, view: (ViewedFile) -> Unit) {
     val pickers = rememberPickers(listOf(if (job.kind.takesPdfs) ToolKind.PDF else "image/*"), job.kind.takesOne) { job.add(it) }
     Column {
         LazyColumn(Modifier.weight(1f).testTag("editor")) {
             item { ToolBand(job.kind, job.items.size, job.pages) }
-            items(job.items, { it.id }) { item -> JobRow(job, item, view) }
+            items(job.items, { it.id }) { item -> JobRow(job, item, isWide && item.file != null && job.viewedOrFirst?.file == item.file, view) }
             item {
                 Column(Modifier.padding(20.dp), Arrangement.spacedBy(20.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -379,8 +416,8 @@ private fun LazyThumbnail(file: File, isPdf: Boolean) {
 }
 
 @Composable
-fun JobRow(job: ToolJob, item: ToolJob.Item, view: (ViewedFile) -> Unit) = Column(Modifier.background(Theme.surface)) {
-    val file = item.file
+fun JobRow(job: ToolJob, item: ToolJob.Item, isShown: Boolean, view: (ViewedFile) -> Unit) = Column(Modifier.background(Theme.surface).marked(isShown)) {
+    val file = job.viewed(item)
     val buttons: @Composable () -> Unit = {
         Row(Modifier.padding(end = 8.dp)) {
             if (job.kind.joins && job.items.size > 1) {
@@ -395,9 +432,7 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, view: (ViewedFile) -> Unit) = Colum
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).clickable(item.isReady && !item.isLocked && file != null, role = Role.Button) {
-                if (file != null) view(ViewedFile(file, item.name, isPdf = item.state is ToolJob.State.Pdf, showsDetails = job.kind == ToolKind.DETAILS))
-            }.padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
+            Modifier.weight(1f).clickable(file != null, role = Role.Button) { if (file != null) view(file) }.padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
             Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
         ) {
             Thumbnail(item.thumbnail)
@@ -465,7 +500,7 @@ private fun facts(outputs: List<ToolJob.Output>): String {
 
 /** What came out: look at it, then share it or save it. */
 @Composable
-private fun Result(job: ToolJob, use: (ToolKind) -> Unit, view: (ViewedFile) -> Unit) {
+private fun Result(job: ToolJob, isWide: Boolean, use: (ToolKind) -> Unit, view: (ViewedFile) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val single = job.outputs.singleOrNull()
@@ -497,16 +532,18 @@ private fun Result(job: ToolJob, use: (ToolKind) -> Unit, view: (ViewedFile) -> 
     LazyColumn(Modifier.testTag("result")) {
         item {
             val text = single?.text
-            if (text != null) {
+            if (isWide) {
+                ToolBand(job.kind, job.outputs.size, job.outputs.sumOf { it.pages ?: 0 }, isResult = true)
+            } else if (text != null) {
                 ToolBand(job.kind, 0)
                 Text(
                     text.beginning,
                     Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp).fillMaxWidth().background(Theme.surface).border(Theme.rule, Theme.ink)
-                        .clickable(role = Role.Button) { commitName(); view(viewed(job.outputs[0], job.kind)) }.padding(12.dp).testTag("found-text"),
+                        .clickable(role = Role.Button) { commitName(); view(job.viewed(job.outputs[0])) }.padding(12.dp).testTag("found-text"),
                     style = Theme.body, color = Theme.ink,
                 )
             } else if (single != null) {
-                Column(Modifier.background(Theme.fill(job.kind.category)).clickable(single.canBeViewed) { commitName(); view(viewed(job.outputs[0], job.kind)) }) {
+                Column(Modifier.background(Theme.fill(job.kind.category)).clickable(single.canBeViewed) { commitName(); view(job.viewed(job.outputs[0])) }) {
                     Rule()
                     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 32.dp), Alignment.Center) {
                         single.thumbnail?.let {
@@ -521,7 +558,7 @@ private fun Result(job: ToolJob, use: (ToolKind) -> Unit, view: (ViewedFile) -> 
         }
         if (single == null) {
             items(job.outputs, { it.id }) { output ->
-                Column(Modifier.background(Theme.surface).clickable(output.canBeViewed, role = Role.Button) { view(viewed(output, job.kind)) }) {
+                Column(Modifier.background(Theme.surface).marked(isWide && job.viewedOrFirst?.file == output.file).clickable(output.canBeViewed, role = Role.Button) { view(job.viewed(output)) }) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                         if (output.thumbnail != null) Thumbnail(output.thumbnail) else LazyThumbnail(output.file, output.pages != null)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -554,9 +591,9 @@ private fun Result(job: ToolJob, use: (ToolKind) -> Unit, view: (ViewedFile) -> 
                 }
                 single?.redaction?.let { RedactionNotes(it) }
                 single?.warning?.let { Note(it) }
-                if (single?.canBeViewed == true) {
+                if (!isWide && single?.canBeViewed == true) {
                     BlockButton(stringResource(if (single.text != null) R.string.view_text else if (single.pages != null) R.string.view_pdf else R.string.view_photo), Modifier.testTag("view-result"), R.drawable.ic_eye, primary = true) {
-                        commitName(); view(viewed(job.outputs[0], job.kind))
+                        commitName(); view(job.viewed(job.outputs[0]))
                     }
                 }
                 if (single?.text != null) {
@@ -612,8 +649,12 @@ private fun Result(job: ToolJob, use: (ToolKind) -> Unit, view: (ViewedFile) -> 
     }
 }
 
-private fun viewed(output: ToolJob.Output, kind: ToolKind) =
-    ViewedFile(output.file, output.file.name, output.source, output.pages != null, isText = output.text != null, showsDetails = kind == ToolKind.DETAILS, password = output.password)
+/** On a wide screen, the row of the file that is next to it. */
+@Composable
+private fun Modifier.marked(isShown: Boolean): Modifier {
+    val ink = Theme.ink
+    return if (isShown) drawWithContent { drawContent(); drawRect(ink, size = size.copy(width = 6.dp.toPx())) } else this
+}
 
 @Composable
 private fun NameField(name: String, change: (String) -> Unit, commit: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

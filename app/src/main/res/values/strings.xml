@@ -145,6 +145,11 @@
     <string name="share">Share</string>
     <string name="save_to_files">Save to Files</string>
     <string name="saved_to_files">Saved to Files</string>
+    <string name="drop_pdfs">Drop PDFs here</string>
+    <string name="drop_photos">Drop photos here</string>
+    <string name="drop_detail">Or add them on the left. They show up here.</string>
+    <string name="locked">Locked</string>
+    <string name="locked_detail">Type its password on the left. The unlocked copy shows up here.</string>
     <string name="use_elsewhere">Use in another tool</string>
     <string name="change_options">Change the files or options</string>
     <string name="size_change">%1$s → %2$s</string>

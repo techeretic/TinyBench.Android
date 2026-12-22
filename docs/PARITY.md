@@ -38,7 +38,7 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Remove a file | Different | A button in the row, where iOS swipes |
 | Use in another tool | Ready | |
 | Scan paper | To do | Comes with the PDF tools |
-| Tablet layout with two panes | To do | Tools and Files get wider tiles, but a tool stays one column |
-| Drag and drop | To do | |
+| Tablet layout with two panes | Ready | From 700 dp wide, like iOS. Organize, Sign and Redact use the whole width instead of two panes |
+| Drag and drop | Ready | Onto a tool. Tested with drags that start in the app itself, not yet by hand from another app |
 | Large text | Partly checked | Home, Image Compressor, Merge and Organize at 200%. Not yet Files, Settings and the viewers |
 | TalkBack | Not checked | Buttons have names, but nobody has tried it yet |

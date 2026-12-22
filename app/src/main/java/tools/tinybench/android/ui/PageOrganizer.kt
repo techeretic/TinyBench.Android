@@ -136,7 +136,7 @@ private fun Grid(
         item("heading", { GridItemSpan(maxLineSpan) }) {
             Column(Modifier.background(Theme.background)) {
                 ToolBand(job.kind, job.items.size, job.pages)
-                job.items.forEach { JobRow(job, it, view) }
+                job.items.forEach { JobRow(job, it, isShown = false, view) }
             }
         }
         item("hint", { GridItemSpan(maxLineSpan) }) {
