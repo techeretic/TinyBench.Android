@@ -1,16 +1,75 @@
-# TinyBench for Android
+<p align="center"><img src="docs/images/hero.png" alt="TinyBench.Tools for Android. Your files stay home. 19 PDF and image tools that run on your phone. No account, no ads, no uploads. 0 bytes sent."></p>
+<p align="center"><img src="docs/images/badges.png" alt="Android 10 and up. 19 tools. 0 permissions. Kotlin and Compose. 0 bytes sent."></p>
 
-TinyBench's tools as a native Android app: Kotlin and Jetpack Compose, no web views. It follows
-[TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools. [docs/PARITY.md](docs/PARITY.md)
-lists what is built.
+<p align="center">
+  <a href="https://tinybench.tools"><b>Website</b></a> ·
+  <a href="#-the-toolbox"><b>Tools</b></a> ·
+  <a href="#-0-bytes-sent"><b>Privacy</b></a> ·
+  <a href="#-run-it"><b>Run it</b></a> ·
+  <a href="docs/PARITY.md"><b>iOS and Android compared</b></a>
+</p>
 
-**0 bytes sent.** The app doesn't ask for the internet permission, so Android itself stops it from sending anything. It has
-no analytics and no account, and asks for no other permissions. Tools work on copies in a private folder, which is deleted
-when the job is over.
+TinyBench's tools as a native Android app, with no web views. It follows
+[TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
-## Run it
+> [!NOTE]
+> **Version 0.1.0, not released yet.** All 19 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
-Needs JDK 21 and the Android SDK (platform 36, build tools 36.1.0). Android 10 is the oldest version it runs on.
+## 🟥 The toolbox
+
+<p align="center"><img src="docs/images/tools.png" alt="The 14 PDF tools in red and the 5 image tools in green, all listed below."></p>
+
+<details>
+<summary><b>What each tool does</b></summary>
+
+| 🟥 PDF | |
+|---|---|
+| **Merge PDF** | Joins several PDFs into one |
+| **Split PDF** | Makes several PDFs out of one |
+| **Rotate PDF** | Turns pages the right way up |
+| **Organize PDF Pages** | Moves, turns, extracts and deletes pages |
+| **Add Page Numbers** | Puts a number on every page |
+| **Watermark PDF** | Puts DRAFT, or any text, across pages |
+| **Sign & Fill PDF** | Fills in forms, and adds your signature, a date or text |
+| **Redact PDF** | Turns pages with black boxes into pictures, so nothing is left underneath |
+| **Compress PDF** | Makes the pictures in a PDF smaller |
+| **Protect PDF** | Adds a password |
+| **Unlock PDF** | Takes off a password you know |
+| **Images to PDF** | Puts photos and scans in one PDF |
+| **PDF to Images** | Saves every page as a picture |
+| **PDF to Text** | Copies or saves the words, also from scans |
+
+| 🟩 Images | |
+|---|---|
+| **Image Compressor** | Makes photos smaller |
+| **EXIF Viewer & Remover** | Shows and removes the location and camera data |
+| **HEIC & RAW Converter** | Converts to JPEG, PNG or WebP |
+| **Image to Text** | Reads English, French, German and Spanish |
+| **Background Remover** | Cuts out people and things |
+
+</details>
+
+## 🟨 How it looks
+
+<p align="center"><img src="docs/images/screens.png" alt="Four screens: the toolbox, the image tools, Organize PDF Pages with a grid of pages, and Redact PDF in dark mode with a box over a word."></p>
+
+Light and dark, phones and tablets. Start from a tool, from a file, or from the share sheet of another app, and send a result
+straight on to the next tool.
+
+## 🟩 0 bytes sent
+
+| | |
+|---|---|
+| 🚫 **No internet permission** | Android itself stops the app from sending anything |
+| 🔒 **No permissions at all** | It only sees the files you choose |
+| 🙈 **No account, ads or analytics** | Nobody knows what you use it for |
+| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over |
+
+`scripts/check-permissions.ps1` fails if a permission ever gets in.
+
+## 🟦 Run it
+
+Needs JDK 21 and the Android SDK (platform 36, build tools 36.1.0).
 
 ```powershell
 . .\scripts\env.ps1                              # finds Java and the SDK, for this shell
@@ -20,7 +79,14 @@ $env:ANDROID_SERIAL = 'emulator-5554'            # so tests never run on a phone
 powershell -File scripts\check-permissions.ps1
 ```
 
-## Where things are
+## 🟪 Under the hood
+
+| Part | Made with |
+|---|---|
+| Screens | Kotlin and Jetpack Compose |
+| PDFs | [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android), and Android's own reader. [Why, and what is weak](docs/PDF.md) |
+| Text in photos | [Tesseract](https://github.com/tesseract-ocr/tesseract), on the phone |
+| Backgrounds | [U2-Net](https://github.com/xuebinqin/U-2-Net) (the small model) with [ONNX Runtime](https://github.com/microsoft/onnxruntime), on the phone |
 
 In `app/src/main/java/tools/tinybench/android`:
 
@@ -31,8 +97,13 @@ In `app/src/main/java/tools/tinybench/android`:
 | `ui/` | The look (`Theme`), the three tabs (`Root`), a tool's screen and the viewer |
 | `generated/` | Names, icons and colours from the iOS app, made by `scripts/sync-from-ios.ps1` |
 
-## Size
+The pictures on this page come from `docs/art/art.html`. Run `scripts/make-art.ps1` after changing it.
 
-Tesseract and ONNX Runtime have code for each kind of processor, so one APK for all of them is about 160 MB. Release the App Bundle
-instead (`gradlew bundleRelease`): a phone then downloads only its own part, about 26 MB. Larger models are for later, see
+## 🟧 Size
+
+> [!TIP]
+> Release the App Bundle (`gradlew bundleRelease`), not the APK. A phone then downloads only its own part, about **26 MB** by
+> estimate. One APK for every kind of processor is about 160 MB, because of Tesseract and ONNX Runtime.
+
+Larger models are for later, as an optional download: see
 [the issue about larger models](https://github.com/techeretic/TinyBench.Android/issues/1).
