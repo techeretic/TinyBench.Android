@@ -40,6 +40,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     // PdfBox asks for 1.72, which has known holes.
     constraints {
         for (part in listOf("bcprov", "bcpkix", "bcutil")) implementation("org.bouncycastle:$part-jdk15to18:1.87")

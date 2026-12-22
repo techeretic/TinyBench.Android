@@ -4,6 +4,10 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.content.ClipData
 import android.content.ClipDescription
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.net.Uri
 import android.os.SystemClock
 import android.view.InputDevice
@@ -36,6 +40,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.test.StandardTestDispatcher
 import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -545,5 +550,22 @@ class AppTest {
         drag(Samples.photo(shared, "holiday.jpg"), "image/jpeg")
         screen.waitUntil(10_000) { model.job!!.items.singleOrNull()?.isReady == true }
         assertEquals("holiday.jpg", model.job!!.items.single().name)
+    }
+
+    @Test fun readsTheTextInAPhoto() {
+        val picture = createBitmap(1200, 600)
+        Canvas(picture).apply { drawColor(Color.WHITE); drawText("Gate 14 opens at noon", 80f, 300f, Paint().apply { textSize = 60f }) }
+        val file = File(folder, "Sign.png").also { to -> to.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        open(file, kind = ToolKind.READ_TEXT)
+        screen.onNodeWithText("English").assertIsDisplayed()
+        run()
+        assertEquals("Gate 14 opens at noon", model.job!!.outputs.single().file.readText())
+        assertEquals("Sign.txt", model.job!!.outputs.single().file.name)
+        result("copy").assertIsDisplayed()
+
+        open(Samples.photo(folder, "empty.jpg"), kind = ToolKind.READ_TEXT)
+        run()
+        screen.onNodeWithTag("problem").assertIsDisplayed()
+        assertEquals(R.string.no_text_in_photo, model.job!!.problem!!.text)
     }
 }

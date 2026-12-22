@@ -227,9 +227,10 @@ class Pickers(val photos: () -> Unit, val files: () -> Unit)
 @Composable
 fun rememberPickers(types: List<String>, one: Boolean = false, picked: (List<Uri>) -> Unit): Pickers {
     val photos = rememberLauncherForActivityResult(PickMultipleVisualMedia()) { if (it.isNotEmpty()) picked(it) }
+    val photo = rememberLauncherForActivityResult(PickVisualMedia()) { if (it != null) picked(listOf(it)) }
     val files = rememberLauncherForActivityResult(OpenMultipleDocuments()) { if (it.isNotEmpty()) picked(it) }
     val file = rememberLauncherForActivityResult(OpenDocument()) { if (it != null) picked(listOf(it)) }
-    return Pickers({ photos.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { (if (one) file else files).launch(types.toTypedArray()) })
+    return Pickers({ (if (one) photo else photos).launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { (if (one) file else files).launch(types.toTypedArray()) })
 }
 
 /** "What do you want to do?" with the files someone picked or shared. */
@@ -285,6 +286,8 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
     SectionLabel(R.string.libraries)
     License("PdfBox-Android", R.raw.pdfbox_license)
     License("Bouncy Castle", R.raw.bouncycastle_license)
+    License("Tesseract", R.raw.tesseract_license)
+    License("Leptonica", R.raw.leptonica_license)
     Text(
         stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), Modifier.padding(20.dp),
         style = Theme.small, color = Theme.muted,

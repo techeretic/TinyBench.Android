@@ -10,6 +10,7 @@ import tools.tinybench.android.core.PageNumbers
 import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
+import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.core.Watermark
@@ -96,6 +97,10 @@ enum class ToolKind(
     ),
     CONVERT(
         "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
+    ),
+    READ_TEXT(
+        "image-to-text", R.string.read_headline, R.string.read_summary, R.string.read_tagline, R.plurals.read_text,
+        takesOne = true, makesText = true,
     );
 
     val tool: SiteTool = Catalog.tools.first { it.slug == slug }
@@ -164,6 +169,8 @@ data class ToolOptions(
     val watermark: Watermark = Watermark(),
     val level: PdfCompressor.Level = PdfCompressor.Level.BALANCED,
     val marksPages: Boolean = false,
+    /** Of the text in a photo or scan. */
+    val language: PhotoText.Language = PhotoText.Language.usual,
     val password: String = "",
     val repeated: String = "",
 ) {

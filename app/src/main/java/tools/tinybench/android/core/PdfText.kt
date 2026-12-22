@@ -1,5 +1,6 @@
 package tools.tinybench.android.core
 
+import android.graphics.Bitmap
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import java.io.File
 import java.io.IOException
@@ -19,12 +20,29 @@ data class PdfText(val pages: List<Page>) {
     val isEmpty get() = pages.all { it.text.isEmpty() }
     val scans get() = pages.filter { it.source == Source.SCAN }.map { it.number }
 
+    /** Reads the scans too, one by one. Those without any text stay scans. */
+    fun readingScans(file: File, goOn: (Float) -> Unit, read: (Bitmap) -> String): PdfText {
+        val count = scans.size
+        var done = 0
+        return PdfText(
+            pages.map { page ->
+                if (page.source != Source.SCAN) return@map page
+                goOn(done.toFloat() / count)
+                val text = read(PdfPages(file).use { it.draw(page.number - 1, SCAN_WIDTH) })
+                done++
+                if (text.isEmpty()) page else page.copy(text = text, source = Source.FILE)
+            },
+        )
+    }
+
     /** All text, with an empty line between pages. [marked]: with a line above each page that says its number. */
     fun joined(marked: Boolean): String = pages.filter { marked || it.text.isNotEmpty() }.joinToString("\n\n") { page ->
         if (marked) "--- Page ${page.number} ---" + (if (page.text.isEmpty()) "" else "\n${page.text}") else page.text
     }
 
     companion object {
+        /** About 270 dots per inch on A4, which small print needs. */
+        private const val SCAN_WIDTH = 2200
         /** Below this, a page that is one big picture counts as a scan with a line added to it. */
         private const val LITTLE_TEXT = 200
 

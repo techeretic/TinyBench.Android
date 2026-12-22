@@ -52,6 +52,7 @@ import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.RangeProblem
+import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.core.TextSummary
 import tools.tinybench.android.core.Workspace
@@ -145,7 +146,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** Files that were dragged here. The right to read them ends once they are copied. */
     fun drop(uris: List<Uri>, permissions: DragAndDropPermissions?) {
-        val copies = add(if (kind.takesOne) uris.take(1) else uris)
+        val copies = add(uris)
         scope.launch { try { copies.joinAll() } finally { permissions?.release() } }
     }
     var isWorking by mutableStateOf(false)
@@ -241,7 +242,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             signing = null
             forgetPassword()
         }
-        return uris.map(::add)
+        return (if (kind.takesOne) uris.take(1) else uris).map(::add)
     }
 
     private fun add(uri: Uri): Job {
@@ -387,7 +388,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             try {
                 val taken = made.mapTo(HashSet()) { it.file.name }
                 made += withContext(Dispatchers.Default) {
-                    if (kind.takesPdfs) pdfs(item, file, chosen, extracting, taken) { ensureActive() } else listOf(photo(item, file, chosen, taken))
+                    if (kind.takesPdfs) pdfs(item, file, chosen, extracting, taken) { ensureActive() } else listOf(if (kind == ToolKind.READ_TEXT) words(item, file, chosen) { ensureActive(); part = it } else photo(item, file, chosen, taken))
                 }
             } catch (e: ImageProblem) {
                 update(item.id) { it.copy(trouble = describe(e)) }
@@ -486,7 +487,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 listOf(output(to, made.summary, if (made.hadLimits) R.string.had_limits else null, made.brokeSignature))
             }
             ToolKind.PDF_TO_TEXT -> {
-                val found = PdfText.read(file, scratch = workspace.newFile("scratch")) { goOn(); part = it }
+                val first = PdfText.read(file, scratch = workspace.newFile("scratch")) { goOn(); part = it }
+                val found = if (first.scans.isEmpty()) first else PhotoText(context, options.language) { goOn() }.use { reader ->
+                    first.readingScans(file, { goOn(); part = it }, reader::read)
+                }
                 if (found.isEmpty) throw PdfProblem(PdfProblem.Kind.NO_TEXT)
                 val to = FileName.unique(FileName.clean(FileName.withoutExtension(item.name), "txt"), "txt", taken).let { taken += it; workspace.newFile(it) }
                 val text = PdfText.write(found.joined(options.marksPages), to)
@@ -509,6 +513,14 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             }
             else -> error("not made one PDF at a time")
         }
+    }
+
+    private fun words(item: Item, file: File, options: ToolOptions, goOn: (Float) -> Unit): Output {
+        if (!ImageFiles.fits((item.state as State.Photo).summary, PhotoText.LONGEST, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+        val text = PhotoText(context, options.language, goOn).use { it.read(ImageFiles.picture(file, PhotoText.LONGEST)) }
+        if (text.isEmpty()) throw ImageProblem(ImageProblem.Kind.NO_TEXT)
+        val to = workspace.newFile("${FileName.clean(FileName.withoutExtension(item.name), "txt")}.txt")
+        return Output(to, "text/plain", null, text = PdfText.write(text, to))
     }
 
     private fun photo(item: Item, file: File, options: ToolOptions, taken: Set<String>): Output {
@@ -587,6 +599,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ImageProblem.Kind.UNREADABLE -> R.string.cant_read_short
         ImageProblem.Kind.TOO_BIG -> if (kind == ToolKind.COMPRESS) R.string.photo_too_big else R.string.photo_too_big_whole
         ImageProblem.Kind.COULD_NOT_SAVE -> R.string.cant_save
+        ImageProblem.Kind.NO_TEXT -> R.string.no_text_in_photo
     }
 
     private fun describe(e: PdfProblem) = when (e.kind) {

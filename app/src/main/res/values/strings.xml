@@ -342,8 +342,16 @@
     <string name="copy_text">Copy text</string>
     <string name="copied">Copied</string>
     <string name="cant_copy">This text is too long to copy. Save it to Files instead.</string>
-    <string name="no_text">No text was found. Its pages may be scans, which are pictures. This app can’t read those yet.</string>
-    <plurals name="scans_missing"><item quantity="one">Page %s is a scan, so its text is missing. This app can’t read scans yet.</item><item quantity="other">Pages %s are scans, so their text is missing. This app can’t read scans yet.</item></plurals>
+    <string name="no_text">No text was found in this PDF. If its pages are scans, check the language, or try a sharper scan.</string>
+    <plurals name="scans_missing"><item quantity="one">Page %s is a picture in which no text was found.</item><item quantity="other">Pages %s are pictures in which no text was found.</item></plurals>
+    <string name="read_headline">Image\nto Text</string>
+    <string name="read_summary">Copy the text out of screenshots, photos and scans.</string>
+    <string name="read_tagline">Copy text out of a photo</string>
+    <plurals name="read_text"><item quantity="one">Read the text</item><item quantity="other">Read the text</item></plurals>
+    <string name="read_note">Sharp, straight photos in even light work best. Handwriting usually can’t be read.</string>
+    <string name="language">Language of the text</string>
+    <string name="language_note">Only needed for scans, which are read as pictures. Check their text for mistakes.</string>
+    <string name="no_text_in_photo">No text was found. Check the language, or try a sharper and straighter photo.</string>
     <string name="not_safe">The new PDF couldn’t be checked completely, so it wasn’t saved. The original is unchanged.</string>
 
     <string name="sign_headline">Sign &amp; Fill\nPDF</string>

@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.io.File
 import java.io.IOException
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,6 +84,7 @@ import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.job.Exporting
+import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.job.Shrink
 import tools.tinybench.android.job.SplitBy
 import tools.tinybench.android.job.ToolJob
@@ -282,6 +284,13 @@ private fun hint(job: ToolJob) = when {
 private fun Note(@StringRes text: Int) = Text(stringResource(text), style = Theme.small, color = Theme.muted)
 
 @Composable
+private fun LanguageChoices(language: PhotoText.Language, choose: (PhotoText.Language) -> Unit) = Choices(
+    stringResource(R.string.language), PhotoText.Language.entries, language,
+    // Each in its own words, as in Android's settings.
+    { language -> Locale.forLanguageTag(language.tag).let { it.getDisplayLanguage(it).replaceFirstChar(Char::uppercase) } }, choose,
+)
+
+@Composable
 private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
     val options = job.options
     // What is chosen can't change while it is being used.
@@ -391,9 +400,19 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             }
             Note(R.string.only_pictures)
         }
-        ToolKind.PDF_TO_TEXT -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ToolKind.READ_TEXT -> {
+            LanguageChoices(options.language) { set(options.copy(language = it)) }
+            Note(R.string.read_note)
+        }
+        ToolKind.PDF_TO_TEXT -> {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Toggle(stringResource(R.string.page_numbers), options.marksPages) { set(options.copy(marksPages = it)) }
             Note(R.string.page_numbers_note)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LanguageChoices(options.language) { set(options.copy(language = it)) }
+                Note(R.string.language_note)
+            }
         }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
@@ -543,7 +562,7 @@ private fun Result(job: ToolJob, isWide: Boolean, use: (ToolKind) -> Unit, view:
                     style = Theme.body, color = Theme.ink,
                 )
             } else if (single != null) {
-                Column(Modifier.background(Theme.fill(job.kind.category)).clickable(single.canBeViewed) { commitName(); view(job.viewed(job.outputs[0])) }) {
+                Column(Modifier.background(Theme.fill(job.kind.category)).clickable(single.canBeViewed, onClickLabel = stringResource(R.string.view_photo.takeIf { single.pages == null } ?: R.string.view_pdf), role = Role.Button) { commitName(); view(job.viewed(job.outputs[0])) }) {
                     Rule()
                     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 32.dp), Alignment.Center) {
                         single.thumbnail?.let {

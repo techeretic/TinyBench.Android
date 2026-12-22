@@ -7,7 +7,7 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Image Compressor | Ready | **Ready** | WebP where iOS has HEIC and AVIF: Android can't write HEIC everywhere |
 | EXIF Viewer & Remover | Ready | **Ready** | JPEG, PNG and WebP aren't compressed again. Other kinds become JPEG or PNG, also HEIC, which iOS keeps. Also says when a file hides more than it can list. Captions in IPTC count as that |
 | HEIC & RAW Converter | Ready | **Ready** | To JPEG, PNG or WebP, where iOS has HEIC and AVIF. Which RAW files open differs per phone |
-| Image to Text | Ready | To do | Needs a decision: Android has no text recognition of its own |
+| Image to Text | Ready | **Ready** | Tesseract, in English, French, German and Spanish. iOS knows more languages, and keeps tables. More is in [an issue](issues/larger-models.md) |
 | Background Remover | Ready | To do | Needs a decision: Android has none of its own |
 | Images to PDF | Ready | **Ready** | No paper scanner yet |
 | PDF to Images | Ready | **Ready** | |
@@ -22,7 +22,7 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Unlock PDF | Ready | **Ready** | Damaged files with a password aren't put together again |
 | Redact PDF | Ready | **Ready** | Damaged files are repaired by PdfBox without saying so |
 | Sign & Fill PDF | Ready | **Ready** | Damaged files are repaired by PdfBox without saying so. Handwriting is Android's own font. With permanent answers, empty fields that the file has no picture for lose their box |
-| PDF to Text | Ready | **Ready, without scans** | Says which pages are scans. Reading those needs text recognition. Columns come in the order they were written, which iOS puts right |
+| PDF to Text | Ready | **Ready** | Scans are read right away, where iOS asks first. Columns come in the order they were written, which iOS puts right |
 
 ## The app around the tools
 
