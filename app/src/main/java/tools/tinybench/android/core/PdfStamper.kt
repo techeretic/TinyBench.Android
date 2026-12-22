@@ -98,7 +98,7 @@ object PdfStamper {
         }
 
         fun add(drawing: PDFormXObject, document: PDDocument) {
-            if (!isTidy(page)) wrap(document)
+            tidy(page, document)
             PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true, true).use { content ->
                 content.beginMarkedContent(COSName.ARTIFACT)
                 content.saveGraphicsState()
@@ -109,17 +109,18 @@ object PdfStamper {
                 content.endMarkedContent()
             }
         }
+    }
 
-        /** What a page draws can leave everything after it moved, clipped or hidden. As a drawing of its own, it can't. */
-        private fun wrap(document: PDDocument) {
-            val whole = PDFormXObject(document)
-            whole.stream.createOutputStream(COSName.FLATE_DECODE).use { out -> page.contents?.use { it.copyTo(out) } }
-            whole.resources = page.resources ?: PDResources()
-            whole.bBox = page.mediaBox
-            page.resources = PDResources()
-            page.setContents(PDStream(document))
-            PDPageContentStream(document, page, PDPageContentStream.AppendMode.OVERWRITE, true).use { it.drawForm(whole) }
-        }
+    /** What a page draws can leave everything after it moved, clipped or hidden. As a drawing of its own, it can't. */
+    fun tidy(page: PDPage, document: PDDocument) {
+        if (isTidy(page)) return
+        val whole = PDFormXObject(document)
+        whole.stream.createOutputStream(COSName.FLATE_DECODE).use { out -> page.contents?.use { it.copyTo(out) } }
+        whole.resources = page.resources ?: PDResources()
+        whole.bBox = page.mediaBox
+        page.resources = PDResources()
+        page.setContents(PDStream(document))
+        PDPageContentStream(document, page, PDPageContentStream.AppendMode.OVERWRITE, true).use { it.drawForm(whole) }
     }
 
     /** Whether a page closes everything it opens, and nothing else. */

@@ -17,7 +17,6 @@ import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOut
 import java.util.IdentityHashMap
 
 private fun name(text: String) = COSName.getPDFName(text)
-private fun COSDictionary.dictionary(key: String) = getDictionaryObject(name(key)) as? COSDictionary
 
 /**
  * Copies some pages of [source] into a new PDF. Anything in a PDF can point at a page, and a page that is pointed at gets

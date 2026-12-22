@@ -60,6 +60,9 @@ class PageShape(
     val draw: DrawScope.(Offset, Size) -> Unit,
 )
 
+/** A place on the page to tap, such as a form field. [isOpen] if there is nothing in it yet. */
+class PageSpot(val id: String, val frame: Frame, val name: String, val value: String, val isOpen: Boolean)
+
 /** What someone does on the page. */
 sealed interface PageGesture {
     data class Select(val id: Int?) : PageGesture
@@ -104,6 +107,9 @@ fun PageCanvas(
     act: (PageGesture) -> Unit, modifier: Modifier = Modifier,
     /** With this, one finger draws an area. Without, it scrolls. */
     draw: ((Frame) -> Unit)? = null,
+    spots: List<PageSpot> = emptyList(), tapSpot: (String) -> Unit = {},
+    /** The one that is selected was tapped again. */
+    openShape: (Int) -> Unit = {},
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     val density = LocalDensity.current
     val margin = with(density) { 14.dp.toPx() }
@@ -111,6 +117,9 @@ fun PageCanvas(
     val now by rememberUpdatedState(shapes to selection)
     val perform by rememberUpdatedState(act)
     val drawing by rememberUpdatedState(draw)
+    val places by rememberUpdatedState(spots)
+    val tapped by rememberUpdatedState(tapSpot)
+    val opened by rememberUpdatedState(openShape)
     var drawn by remember(size) { mutableStateOf<Pair<Offset, Offset>?>(null) }
     LaunchedEffect(name) { window.reset() }
     val scale = window.scale(size, margin)
@@ -167,7 +176,12 @@ fun PageCanvas(
                     val area = drawn
                     drawn = null
                     if (isZooming) return@awaitEachGesture
-                    if (!hasMoved) perform(PageGesture.Select(now.first.lastOrNull { it.frame.grown(6 / by).contains(start.x, start.y) }?.id))
+                    if (!hasMoved) {
+                        val hit = now.first.lastOrNull { it.frame.grown(6 / by).contains(start.x, start.y) }
+                        val near = places.filter { it.frame.grown(reach / 2 / by).contains(start.x, start.y) }
+                        val spot = near.find { it.frame.contains(start.x, start.y) } ?: near.minByOrNull { (Offset(it.frame.middleX, it.frame.middleY) - start).getDistance() }
+                        if (hit != null && hit.id == chosen) opened(hit.id) else if (hit != null || chosen != null || spot == null) perform(PageGesture.Select(hit?.id)) else tapped(spot.id)
+                    }
                     else if (isCorner || isHeld) perform(PageGesture.EndDrag)
                     else if (area != null) drawing?.invoke(frame(area.first, area.second))
                 }
@@ -180,6 +194,9 @@ fun PageCanvas(
                 dstSize = IntSize((size.width * scale).roundToInt().coerceAtLeast(1), (size.height * scale).roundToInt().coerceAtLeast(1)),
             )
             drawRect(ink, corner, Size(size.width * scale, size.height * scale), style = Stroke(1.5.dp.toPx()))
+            for (spot in spots) {
+                drawRect(Color(0xFF1463FF).copy(alpha = if (spot.isOpen) 0.16f else 0.06f), at(spot.frame.left, spot.frame.top), Size(spot.frame.width * scale, spot.frame.height * scale))
+            }
             for (shape in shapes) {
                 val area = Size(shape.frame.width * scale, shape.frame.height * scale)
                 val place = at(shape.frame.left, shape.frame.top)
@@ -200,11 +217,21 @@ fun PageCanvas(
             }
         }
         // Only for people who can't see the page. Touches go through these.
+        fun place(frame: Frame) = Modifier.offset { IntOffset((corner.x + frame.left * scale).roundToInt(), (corner.y + frame.top * scale).roundToInt()) }
+            .size(with(density) { (frame.width * scale).toDp() }, with(density) { (frame.height * scale).toDp() })
+        for (spot in spots) {
+            Box(
+                place(spot.frame).testTag("spot-${spot.name}").semantics {
+                    contentDescription = spot.name
+                    stateDescription = spot.value
+                    role = Role.Button
+                    onClick { tapSpot(spot.id); true }
+                },
+            )
+        }
         for (shape in shapes) {
             Box(
-                Modifier.offset { IntOffset((corner.x + shape.frame.left * scale).roundToInt(), (corner.y + shape.frame.top * scale).roundToInt()) }
-                    .size(with(density) { (shape.frame.width * scale).toDp() }, with(density) { (shape.frame.height * scale).toDp() })
-                    .testTag("shape-${shape.id}").semantics {
+                place(shape.frame).testTag("shape-${shape.id}").semantics {
                         contentDescription = shape.name
                         stateDescription = shape.place
                         role = Role.Button

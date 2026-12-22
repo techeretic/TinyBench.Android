@@ -100,6 +100,8 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit) {
         if (job.isFinished) {
             BackHandler { job.editAgain() }
             Result(job) { job.viewing = it }
+        } else if (job.signing != null) {
+            Signer(job)
         } else if (job.redacting != null) {
             Redactor(job)
         } else if (job.arrangement != null) {
@@ -191,7 +193,7 @@ private fun Editor(job: ToolJob, view: (ViewedFile) -> Unit) {
                         }
                         Note(hint(job))
                     }
-                    if (job.items.isNotEmpty() && job.kind !in listOf(ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.REDACT)) Options(job)
+                    if (job.items.isNotEmpty() && job.kind !in listOf(ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.SIGN, ToolKind.REDACT)) Options(job)
                 }
             }
         }
@@ -356,7 +358,7 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
         }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
-        ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.REDACT -> Unit
+        ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.SIGN, ToolKind.REDACT -> Unit
     }
 }
 

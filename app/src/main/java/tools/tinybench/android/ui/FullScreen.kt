@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,7 +33,7 @@ import tools.tinybench.android.R
 
 /** Something that needs the whole screen for a moment. [end] says what the button at the top does. */
 @Composable
-fun FullScreen(@StringRes title: Int, close: () -> Unit, @StringRes end: Int = R.string.done, content: @Composable () -> Unit) =
+fun FullScreen(@StringRes title: Int, close: () -> Unit, @StringRes end: Int = R.string.done, content: @Composable ColumnScope.() -> Unit) =
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // It is a window of its own, which doesn't know that the clock is on a light background.
         val view = LocalView.current

@@ -4,6 +4,8 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.text.TextPosition
+import com.tom_roush.pdfbox.util.Matrix
+import kotlin.math.abs
 
 /** A page the way people see it, turned and cropped, whatever it is like in the file. */
 class PageSpace(page: PDPage) {
@@ -23,6 +25,23 @@ class PageSpace(page: PDPage) {
     fun shown(own: PDRectangle) = around(
         listOf(own.lowerLeftX to own.lowerLeftY, own.upperRightX to own.upperRightY).map { cropped(it.first - box.lowerLeftX, it.second - box.lowerLeftY) },
     )
+
+    /** From the page as people see it, counted from the bottom left, to the page's own coordinates. */
+    val toPage = when (turn) {
+        90 -> Matrix(0f, 1f, -1f, 0f, box.upperRightX, box.lowerLeftY)
+        180 -> Matrix(-1f, 0f, 0f, -1f, box.upperRightX, box.upperRightY)
+        270 -> Matrix(0f, -1f, 1f, 0f, box.lowerLeftX, box.upperRightY)
+        else -> Matrix(1f, 0f, 0f, 1f, box.lowerLeftX, box.lowerLeftY)
+    }
+    /** Only how it is turned. */
+    val turned get() = Matrix(toPage.scaleX, toPage.shearY, toPage.shearX, toPage.scaleY, 0f, 0f)
+
+    /** The page's own coordinates of a place that people see. */
+    fun own(shown: Frame): PDRectangle {
+        val from = toPage.transformPoint(shown.left, size.height - shown.bottom)
+        val to = toPage.transformPoint(shown.right, size.height - shown.top)
+        return PDRectangle(minOf(from.x, to.x), minOf(from.y, to.y), abs(to.x - from.x), abs(to.y - from.y))
+    }
 
     /** Where a letter is, with room for what sticks out. */
     fun shown(letter: TextPosition): Frame {

@@ -213,6 +213,13 @@ private fun Page(pages: PdfPages, number: Int, width: Int, modifier: Modifier = 
     }
 }
 
+/** All pages, to go to one. [page] starts at 1. */
+@Composable
+fun PageChooser(file: File, page: Int, choose: (Int) -> Unit) {
+    val opened by openedPdf(file)
+    (opened as? OpenedPdf.Pages)?.let { AllPages(it.pages, page - 1) { number -> choose(number + 1) } }
+}
+
 @Composable
 private fun AllPages(pages: PdfPages, page: Int, choose: (Int) -> Unit) = LazyVerticalGrid(
     GridCells.Adaptive(100.dp), Modifier.fillMaxSize().testTag("page-grid"), rememberLazyGridState(page), PaddingValues(16.dp),

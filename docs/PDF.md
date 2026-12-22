@@ -13,7 +13,7 @@ Android can draw PDFs but not change them. Tried on 2026-12-21, on an Android 16
 - No release since January 2023, and no real change since. Fixes in Apache PDFBox after 2.0.27 aren't in it. PDFs come from
   strangers, so this matters. The app has no internet permission, which limits what a bad file could do.
 - It asks for Bouncy Castle 1.72, which has known holes, so the build uses a newer one. Check for updates now and then.
-- Forms can't be filled in with letters that the form's font lacks, such as Japanese. iOS can.
+- Its own code can't fill in forms with letters that the form's font lacks, such as Japanese. `FormFilling` does that instead, see below.
 - It can't read JPEG 2000 pictures, and people report slow or missing text in some files.
 
 **So:** use it, but only in `core/`. Nothing else may import `com.tom_roush`, so our own code can replace it one tool at a time. The iOS app has such code for Compress, Redact, Unlock and Forms (`TinyBenchCore`), and is the place to start.
@@ -34,3 +34,7 @@ those. Scans are recognised as pages that a picture covers, and are named in the
 `PdfRedactor` never edits a file to hide something. It writes a new one: a page with a box becomes a picture, and `PageKeeper` and `KeptNotes`
 copy the others from lists of what may come along. Then `RedactionCheck` reads the new file, and if anything isn't certain nobody gets it.
 When you add something to those lists, add a place to `SecretSample` in the tests too.
+
+`PdfForm` reads forms and `FormFilling` fills them in, not PdfBox's own form code. Android draws each value (`FieldPaint`, `Drawings`),
+so any language works. Android's reader shows form fields but no other notes, so a signature that is put on a field is saved as a button
+that does nothing. Otherwise it would be hidden behind the field.

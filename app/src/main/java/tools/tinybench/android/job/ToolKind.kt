@@ -55,6 +55,10 @@ enum class ToolKind(
         "watermark-pdf", R.string.watermark_headline, R.string.watermark_summary, R.string.watermark_tagline, R.plurals.watermark_pdfs,
         takesPdfs = true,
     ),
+    SIGN(
+        "sign-pdf", R.string.sign_headline, R.string.sign_summary, R.string.sign_tagline, R.plurals.save_pdf,
+        takesPdfs = true, takesOne = true,
+    ),
     REDACT(
         "redact-pdf", R.string.redact_headline, R.string.redact_summary, R.string.redact_tagline, R.plurals.save_pdf,
         takesPdfs = true, takesOne = true,

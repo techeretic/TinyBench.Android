@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
 import tools.tinybench.android.core.FileName
+import tools.tinybench.android.core.FormField
 import tools.tinybench.android.core.ImageCompressor
 import tools.tinybench.android.core.ImageDetails
 import tools.tinybench.android.core.ImageFiles
@@ -36,9 +37,11 @@ import tools.tinybench.android.core.ImageProblem
 import tools.tinybench.android.core.ImageSummary
 import tools.tinybench.android.core.ImagesToPdf
 import tools.tinybench.android.core.PageArrangement
+import tools.tinybench.android.core.PageSize
 import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfLocks
+import tools.tinybench.android.core.PdfPages
 import tools.tinybench.android.core.PdfProblem
 import tools.tinybench.android.core.PdfRedactor
 import tools.tinybench.android.core.PdfSearch
@@ -47,6 +50,7 @@ import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.RangeProblem
+import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.core.TextSummary
 import tools.tinybench.android.core.Workspace
 
@@ -137,6 +141,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES, ToolKind.NUMBERS, ToolKind.WATERMARK -> (plan as? Plan.Count)?.let { it.count > 0 } == true
         ToolKind.ORGANIZE -> arrangement != null
         ToolKind.REDACT -> redacting?.items?.all?.isNotEmpty() == true
+        ToolKind.SIGN -> signing?.let { it.isChanged && it.undrawable == null } == true
         ToolKind.PROTECT -> PdfLocks.accepts(options.password) && options.password == options.repeated
         ToolKind.UNLOCK -> lock == Lock.LIMITS || (lock == Lock.PASSWORD && options.password.isNotEmpty())
         else -> true
@@ -170,6 +175,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** The boxes on the pages of the one file. */
     var redacting by mutableStateOf<Redacting?>(null)
+
+    /** What is put on the pages of the one file, and in its form. */
+    var signing by mutableStateOf<Signing?>(null)
 
     /** How many files or pages these choices come to, or what is wrong with them. Null before any file is read. */
     val plan: Plan? get() {
@@ -208,6 +216,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             items.clear()
             arrangement = null
             redacting = null
+            signing = null
             forgetPassword()
         }
         uris.forEach(::add)
@@ -228,7 +237,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                         else -> State.Photo(ImageFiles.inspect(file))
                     }
                 }
+                val opened = if (kind == ToolKind.SIGN) withContext(Dispatchers.IO) { SignablePdf.open(file) } else null
                 update(item.id) { it.copy(file = file, state = state) }
+                if (opened != null && items.any { it.id == item.id }) signing = Signing(opened)
                 if (kind == ToolKind.ORGANIZE && state is State.Pdf && items.any { it.id == item.id }) {
                     arrangement = PageArrangement(state.summary.pages)
                 }
@@ -245,6 +256,30 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 update(item.id) { it.copy(state = State.Failed(R.string.cant_read)) }
             }
         }
+    }
+
+    /** A page with what its form says now, and its size. Null if it can't be shown. */
+    suspend fun filledPage(page: Int, values: Map<Int, FormField.Value>, hasFields: Boolean): Pair<PageSize, Bitmap>? {
+        val document = signing?.document ?: return null
+        return withContext(Dispatchers.Default) {
+            val alone = if (hasFields) workspace.newFile("page.pdf") else null
+            try {
+                val isMade = alone != null && runCatching { document.preview(page, values, alone) }.isSuccess
+                runCatching {
+                    PdfPages(if (isMade) alone else document.file).use { pages ->
+                        val number = if (isMade) 0 else page - 1
+                        pages.size(number).let { PageSize(it.first, it.second) } to pages.draw(number, 1600)
+                    }
+                }.getOrNull()
+            } finally {
+                alone?.parentFile?.deleteRecursively()
+            }
+        }
+    }
+
+    /** Copies in a photo that isn't one of the job's own files. */
+    suspend fun bringIn(uri: Uri): File? = withContext(Dispatchers.IO) { runCatching { workspace.bringIn(uri, workspace.nameOf(uri)) }.getOrNull() }.also {
+        if (it == null) problem = Problem(R.string.cant_read)
     }
 
     /** Boxes a word everywhere in the PDF. Null if it can't be searched. */
@@ -264,7 +299,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     fun remove(id: String) {
         items.removeAll { it.id == id }
-        if (items.isEmpty()) { arrangement = null; redacting = null }
+        if (items.isEmpty()) { arrangement = null; redacting = null; signing = null }
         forgetPassword()
     }
 
@@ -412,6 +447,12 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val to = place(FileName.adding("redacted", item.name))
                 val made = PdfRedactor.save(file, marks.items.all, marks.words, to, ::memory) { goOn(); part = it }
                 listOf(output(to, made.summary, isSigned = made.brokeSignature).copy(redaction = made))
+            }
+            ToolKind.SIGN -> {
+                val signing = signing ?: throw PdfProblem(PdfProblem.Kind.EMPTY)
+                val to = place(FileName.adding(if (signing.items.all.isEmpty()) "filled" else "signed", item.name))
+                val made = signing.document.save(signing.items.all, signing.values, signing.isPermanent && signing.hasForm, to) { goOn(); part = it }
+                listOf(output(to, made, if (signing.hasSignature) R.string.is_a_picture else null, signing.document.isSigned))
             }
             ToolKind.PROTECT -> {
                 val to = place(FileName.adding("protected", item.name))

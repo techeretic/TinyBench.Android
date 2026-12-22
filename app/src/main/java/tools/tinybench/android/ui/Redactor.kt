@@ -136,7 +136,7 @@ fun ColumnScope.Redactor(job: ToolJob) {
         if (isTight) {
             Pair({ Box(it) { AllOfIt(marks, sheet, !job.isWorking, change, add) { open = it } } }, { Box(it) { RunBar(job) } })
         } else {
-            Pages(marks, change)
+            PageBar(marks.page, marks.pages, marks.items.canUndo, marks.selected != null, { change { undo() } }, { change { edit { select(null) } } }) { change { show(it) } }
             Text(hint(marks), Modifier.testTag("redact-hint"), style = Theme.small, color = Theme.muted)
             Buttons(marks, sheet, !job.isWorking && sheet != null, change, add) { open = it }
             RunBar(job)
@@ -157,18 +157,23 @@ private fun hint(marks: Redacting) = when {
     else -> stringResource(R.string.tap_box_hint)
 }
 
+/** Which page it is, and the way to others. */
 @Composable
-private fun Pages(marks: Redacting, change: (Redacting.() -> Redacting) -> Unit) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+fun PageBar(
+    page: Int, pages: Int, canUndo: Boolean, isSelecting: Boolean, undo: () -> Unit, deselect: () -> Unit, choose: (() -> Unit)? = null, show: (Int) -> Unit,
+) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     Text(
-        stringResource(R.string.page_of, marks.page, marks.pages), Modifier.weight(1f).testTag("page-of").semantics { liveRegion = LiveRegionMode.Polite },
+        stringResource(R.string.page_of, page, pages),
+        Modifier.weight(1f).testTag("page-of").then(if (choose != null && pages > 1) Modifier.clickable(role = Role.Button, onClick = choose).padding(vertical = 12.dp) else Modifier)
+            .semantics { liveRegion = LiveRegionMode.Polite },
         style = Theme.bodyStrong, color = Theme.ink,
     )
-    SymbolButton(R.drawable.ic_undo, R.string.undo, marks.items.canUndo) { change { undo() } }
-    if (marks.selected != null) {
-        TextButton({ change { edit { select(null) } } }, Modifier.testTag("deselect"), shape = RectangleShape) { Text(stringResource(R.string.done), style = Theme.action, color = Theme.ink) }
-    } else if (marks.pages > 1) {
-        SymbolButton(R.drawable.ic_back, R.string.page_before, marks.page > 1) { change { show(page - 1) } }
-        SymbolButton(R.drawable.ic_next, R.string.page_after, marks.page < marks.pages) { change { show(page + 1) } }
+    SymbolButton(R.drawable.ic_undo, R.string.undo, canUndo, undo)
+    if (isSelecting) {
+        TextButton(deselect, Modifier.testTag("deselect"), shape = RectangleShape) { Text(stringResource(R.string.done), style = Theme.action, color = Theme.ink) }
+    } else if (pages > 1) {
+        SymbolButton(R.drawable.ic_back, R.string.page_before, page > 1) { show(page - 1) }
+        SymbolButton(R.drawable.ic_next, R.string.page_after, page < pages) { show(page + 1) }
     }
 }
 

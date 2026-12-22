@@ -31,10 +31,15 @@ import java.io.File
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import tools.tinybench.android.core.FormField
+import tools.tinybench.android.core.FormField.Value
+import tools.tinybench.android.core.PageMark
+import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.job.ToolKind
 
 @RunWith(AndroidJUnit4::class)
@@ -370,5 +375,78 @@ class AppTest {
         assertEquals(listOf(1, 2, 3), made.redaction!!.pictures)
         assertEquals(emptyList<String>(), SecretSample.find(made.file, "Smith"))
         result("redaction-notes").assertIsDisplayed()
+    }
+
+    @Test fun signsWritesAndFillsInAForm() {
+        open(FormSample.write(folder, name = "Lease.pdf"), kind = ToolKind.SIGN)
+        screen.waitUntil(10_000) { screen.onAllNodesWithTag("page-canvas").fetchSemanticsNodes().isNotEmpty() }
+        val signing = { model.job!!.signing!! }
+        fun value(title: String) = signing().run { value(document.fields.first { it.title == title }) }
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        // A checkbox on the page.
+        screen.onNodeWithTag("spot-agree").performTouchInput { click() }
+        assertEquals(Value.On(true), value("agree"))
+        // A text, which opens the list.
+        screen.onNodeWithTag("spot-Your name").performTouchInput { click() }
+        screen.onNodeWithTag("field-Your name").performTextReplacement("Jane Doe")
+        screen.onNodeWithTag("form-list").performScrollToNode(hasTestTag("field-country"))
+        screen.onNodeWithTag("field-country").performClick()
+        screen.onNodeWithText("日本").performClick()
+        screen.onNodeWithTag("close-sheet").performClick()
+        assertEquals(listOf(Value.Text("Jane Doe"), Value.Chosen(listOf("jp"))), listOf(value("Your name"), value("country")))
+
+        // It goes in the field that is meant for it.
+        screen.onNodeWithTag("action-signature").performClick()
+        screen.onNodeWithTag("finish").assertIsNotEnabled()
+        screen.onNodeWithTag("signature-pad").performTouchInput { down(percentOffset(0.2f, 0.7f)); moveTo(percentOffset(0.5f, 0.2f)); moveTo(percentOffset(0.8f, 0.7f)); up() }
+        screen.onNodeWithTag("finish").performClick()
+        val placed = signing().items.all.single()
+        assertTrue(signing().document.fields.first { it.kind == FormField.Kind.Signature }.places[0].frame.contains(placed.frame))
+        screen.onNodeWithTag("deselect").performClick()
+
+        screen.onNodeWithTag("action-text").performClick()
+        screen.onNodeWithTag("placed-text").performTextReplacement("Utrecht")
+        screen.onNodeWithTag("finish").performClick()
+        val text = signing().selected!!
+        screen.onNodeWithTag("action-larger").performClick()
+        assertTrue(signing().selected!!.frame.width > text.frame.width * 1.1)
+        screen.onNodeWithTag("action-edit").performClick()
+        screen.onNodeWithTag("placed-text").performTextReplacement("Leiden")
+        screen.onNodeWithTag("finish").performClick()
+        assertEquals("Leiden", (signing().selected!!.content as PageMark.Words).text.text)
+        repeat(3) { screen.onNodeWithContentDescription("Undo").performClick() }
+        assertEquals(listOf(placed), signing().items.all)
+
+        run()
+        val made = model.job!!.outputs.single()
+        assertEquals("Lease, signed.pdf", made.file.name)
+        assertEquals(R.string.is_a_picture, made.note)
+        val saved = SignablePdf.open(made.file).fields.associate { it.title to it.value }
+        assertEquals(listOf(Value.Text("Jane Doe"), Value.Chosen(listOf("jp")), Value.On(true)), listOf("Your name", "country", "agree").map { saved[it] })
+    }
+
+    @Test fun warnsAboutASignedPdfAndTypesASignature() {
+        open(FormSample.write(folder, signed = true), kind = ToolKind.SIGN)
+        screen.waitUntil(10_000) { screen.onAllNodesWithTag("sign-warning").fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithText("OK").performClick()
+        screen.waitUntil(10_000) { screen.onAllNodesWithTag("page-canvas").fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithTag("page-of").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-2").fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithTag("page-2").performClick()
+        assertEquals(2, model.job!!.signing!!.page)
+        screen.waitUntil(10_000) { screen.onAllNodesWithTag("spot-turned field").fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithTag("action-signature").performClick()
+        screen.onNodeWithText("Type").performClick()
+        screen.onNodeWithTag("signature-name").performTextReplacement("Jo 😀")
+        screen.onNodeWithTag("signature-problem").assertTextContains("😀", substring = true)
+        screen.onNodeWithTag("signature-name").performTextReplacement("Jo Li")
+        screen.onNodeWithTag("finish").performClick()
+        screen.onNodeWithTag("deselect").performClick()
+        screen.onNodeWithTag("action-date").performClick()
+        screen.onNodeWithTag("finish").performClick()
+        run()
+        assertEquals(R.string.broken_signature, model.job!!.outputs.single().warning)
+        val (name, date) = model.job!!.signing!!.items.all
+        assertFalse("The date is on top of the signature", name.frame.overlaps(date.frame))
     }
 }

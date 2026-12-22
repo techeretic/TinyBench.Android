@@ -36,6 +36,8 @@ data class PageItems<C> private constructor(
     data class Item<C>(val id: Int, val page: Int, val frame: Frame, val content: C)
 
     val canUndo get() = past.isNotEmpty()
+    /** How many can be undone. */
+    val steps get() = past.size
     val selected get() = all.find { it.id == selection }
     fun on(page: Int) = all.filter { it.page == page }
 
