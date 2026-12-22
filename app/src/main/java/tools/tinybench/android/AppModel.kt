@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.Workspace
 import tools.tinybench.android.job.ToolJob
@@ -32,6 +34,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         job?.close()
         picked = emptyList()
         job = ToolJob(kind, getApplication(), viewModelScope).also { it.add(files) }
+    }
+
+    /** Goes on with the results of a job in another tool. They are copied before the folder they are in goes. */
+    fun use(old: ToolJob, kind: ToolKind) {
+        val new = ToolJob(kind, getApplication(), viewModelScope)
+        val copies = new.add(old.outputs.map { Uri.fromFile(it.file) })
+        job = new
+        viewModelScope.launch { try { copies.joinAll() } finally { old.close() } }
     }
 
     /** Going back ends the job. */

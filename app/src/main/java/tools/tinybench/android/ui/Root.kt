@@ -76,7 +76,7 @@ fun Root(model: AppModel) {
     val job = model.job
     if (job != null) {
         BackHandler { model.closeJob() }
-        key(job) { ToolScreen(job, back = model::closeJob, startOver = { model.open(job.kind) }) }
+        key(job) { ToolScreen(job, back = model::closeJob, startOver = { model.open(job.kind) }, use = { model.use(job, it) }) }
     } else {
         BackHandler(model.place != Place.TOOLS) { model.place = Place.TOOLS }
         Scaffold(

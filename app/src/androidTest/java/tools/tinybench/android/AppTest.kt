@@ -449,4 +449,26 @@ class AppTest {
         val (name, date) = model.job!!.signing!!.items.all
         assertFalse("The date is on top of the signature", name.frame.overlaps(date.frame))
     }
+
+    @Test fun goesOnWithTheResultInOtherTools() {
+        open(Samples.photo(folder, "holiday.jpg"))
+        run()
+        val first = model.job!!.outputs.single().file
+        result("file-name").performTextReplacement("Beach")
+        result("use-elsewhere").performClick()
+        screen.onNodeWithTag("use-in-image-compressor").assertDoesNotExist()
+        screen.onNodeWithTag("use-in-merge-pdf").assertDoesNotExist()
+        screen.onNodeWithTag("use-in-images-to-pdf").performClick()
+        screen.waitUntil(10_000) { model.job!!.items.single().isReady }
+        assertEquals(ToolKind.IMAGES_TO_PDF, model.job!!.kind)
+        assertEquals("Beach", model.job!!.items.single().name.substringBeforeLast('.'))
+        // Nothing is left of the first job.
+        screen.waitUntil(10_000) { !first.parentFile!!.parentFile!!.exists() }
+        run()
+        result("use-elsewhere").performClick()
+        screen.onNodeWithTag("use-in-rotate-pdf").performClick()
+        screen.waitUntil(10_000) { model.job!!.items.single().isReady }
+        run()
+        assertEquals("Beach", model.job!!.outputs.single().file.name.substringBefore(',').substringBefore('.'))
+    }
 }

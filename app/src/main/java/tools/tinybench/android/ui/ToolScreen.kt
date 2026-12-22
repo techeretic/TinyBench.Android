@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -87,7 +89,7 @@ import tools.tinybench.android.job.ViewedFile
 
 /** One tool: its files and options, then the result. */
 @Composable
-fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit) {
+fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit, use: (ToolKind) -> Unit) {
     Column(Modifier.fillMaxSize().background(Theme.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             IconButton(back) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Theme.ink) }
@@ -99,7 +101,7 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit) {
         }
         if (job.isFinished) {
             BackHandler { job.editAgain() }
-            Result(job) { job.viewing = it }
+            Result(job, use) { job.viewing = it }
         } else if (job.signing != null) {
             Signer(job)
         } else if (job.redacting != null) {
@@ -463,7 +465,7 @@ private fun facts(outputs: List<ToolJob.Output>): String {
 
 /** What came out: look at it, then share it or save it. */
 @Composable
-private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
+private fun Result(job: ToolJob, use: (ToolKind) -> Unit, view: (ViewedFile) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val single = job.outputs.singleOrNull()
@@ -589,6 +591,17 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
                         }
                     },
                 )
+                if (job.next.isNotEmpty()) {
+                    Box {
+                        var isOpen by remember { mutableStateOf(false) }
+                        BlockButton(stringResource(R.string.use_elsewhere), Modifier.testTag("use-elsewhere"), R.drawable.ic_use) { isOpen = true }
+                        DropdownMenu(isOpen, { isOpen = false }, shape = RectangleShape) {
+                            for (kind in job.next) {
+                                DropdownMenuItem({ Text(kind.tool.name, style = Theme.bodyStrong) }, { isOpen = false; commitName(); use(kind) }, Modifier.testTag("use-in-${kind.slug}"))
+                            }
+                        }
+                    }
+                }
                 Text(
                     stringResource(R.string.change_options),
                     Modifier.testTag("edit-again").clickable(role = Role.Button, onClick = job::editAgain).padding(vertical = 13.dp),

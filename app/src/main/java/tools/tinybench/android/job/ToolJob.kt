@@ -137,6 +137,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         private set
     val pages get() = items.sumOf { (it.state as? State.Pdf)?.summary?.pages ?: 0 }
     val isFinished get() = outputs.isNotEmpty()
+    /** Other tools that can go on with the results. */
+    val next get() = if (outputs.any { it.password != null }) emptyList() else ToolKind.fitting(outputs.map { it.mime }) - kind
     val canRun get() = !isWorking && items.size >= kind.fewest && items.all { it.isReady } && when (kind) {
         ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES, ToolKind.NUMBERS, ToolKind.WATERMARK -> (plan as? Plan.Count)?.let { it.count > 0 } == true
         ToolKind.ORGANIZE -> arrangement != null
@@ -211,7 +213,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     }
 
     /** Copies the files in and reads them. Slow files don't hold up the others. */
-    fun add(uris: List<Uri>) {
+    fun add(uris: List<Uri>): List<Job> {
         if (kind.takesOne && uris.isNotEmpty()) {
             items.clear()
             arrangement = null
@@ -219,13 +221,13 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             signing = null
             forgetPassword()
         }
-        uris.forEach(::add)
+        return uris.map(::add)
     }
 
-    private fun add(uri: Uri) {
+    private fun add(uri: Uri): Job {
         val item = Item(name = "")
         items += item
-        scope.launch {
+        return scope.launch {
             try {
                 val name = withContext(Dispatchers.IO) { workspace.nameOf(uri) }
                 update(item.id) { it.copy(name = name) }

@@ -145,6 +145,7 @@
     <string name="share">Share</string>
     <string name="save_to_files">Save to Files</string>
     <string name="saved_to_files">Saved to Files</string>
+    <string name="use_elsewhere">Use in another tool</string>
     <string name="change_options">Change the files or options</string>
     <string name="size_change">%1$s → %2$s</string>
     <string name="size_smaller">%1$s → %2$s, %3$d%% smaller</string>
