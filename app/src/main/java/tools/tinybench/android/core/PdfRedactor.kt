@@ -108,11 +108,18 @@ object PdfRedactor {
         )
     }
 
-    /** Whole pixels, so none that a box touches is left. Never outside the picture. */
-    fun pixels(frame: Frame, size: PageSize, width: Int, height: Int) = Rect(
-        floor(frame.left / size.width * width).toInt().coerceIn(0, width), floor(frame.top / size.height * height).toInt().coerceIn(0, height),
-        ceil(frame.right / size.width * width).toInt().coerceIn(0, width), ceil(frame.bottom / size.height * height).toInt().coerceIn(0, height),
-    )
+    /**
+     * Whole pixels, so none that a box touches is left. Never outside the picture. Android's reader rounds the size of a page, and
+     * since Android 17 that moves what is on it by up to the part that was rounded off. So a box is that much larger, and a pixel.
+     */
+    fun pixels(frame: Frame, size: PageSize, width: Int, height: Int): Rect {
+        val across = (size.width - floor(size.width)) / size.width * width + 1
+        val down = (size.height - floor(size.height)) / size.height * height + 1
+        return Rect(
+            floor(frame.left / size.width * width - across).toInt().coerceIn(0, width), floor(frame.top / size.height * height - down).toInt().coerceIn(0, height),
+            ceil(frame.right / size.width * width + across).toInt().coerceIn(0, width), ceil(frame.bottom / size.height * height + down).toInt().coerceIn(0, height),
+        )
+    }
 
     /** A page with nothing but a picture of what was there, upright, with the boxes painted in. */
     private fun picture(pages: PdfPages, index: Int, size: PageSize, boxes: List<Frame>, target: PDDocument, memory: Long): PDPage {

@@ -12,7 +12,6 @@ import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink
 import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationText
 import java.io.File
 import java.util.concurrent.CancellationException
-import kotlin.math.abs
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -111,7 +110,10 @@ class RedactTest {
                     assertTrue("blue is left on page $page at $x, $y", Color.blue(color) < 60)
                     if (color == Color.BLACK) black++
                 }
-                assertTrue("page $page: $black", abs(black - place.width * place.height * scale * scale) < black * 0.06)
+                // A little larger than asked, but never by more than a point and a bit on each side.
+                val least = place.width * place.height * scale * scale
+                val most = (place.width + 3) * (place.height + 3) * scale * scale
+                assertTrue("page $page: $black", black > least * 0.99 && black < most)
             }
         }
     }

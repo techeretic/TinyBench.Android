@@ -42,3 +42,9 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Drag and drop | Ready | Onto a tool. Tested with drags that start in the app itself, not yet by hand from another app |
 | Large text | Mostly checked | Home, Files, Settings, Image Compressor, Merge, Organize, Sign and the PDF viewer at 200%. Not yet the other tools |
 | TalkBack | Not checked | Buttons have names, but nobody has tried it yet |
+
+## Phones
+
+| Phone | Android | Tests | Notes |
+|---|---|---|---|
+| OPPO CPH2913 | 17 | 133 of 133, on 2026-12-22 | Without the two that resize the screen or use the clipboard. Found two problems that Android 16 doesn't show: boxes in Redact that were up to 2 pixels off, and letters that were lost when text the app wrote was copied, because of the phone's own font. Both are fixed |

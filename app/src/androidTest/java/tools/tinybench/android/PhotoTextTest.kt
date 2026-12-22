@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.os.SystemClock
 import android.util.Log
@@ -18,6 +19,7 @@ import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.PhotoText.Language
+import tools.tinybench.android.core.apart
 
 class PhotoTextTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext.also { PdfFiles.start(it) }
@@ -27,7 +29,7 @@ class PhotoTextTest {
         val canvas = Canvas(picture)
         canvas.drawColor(paper)
         canvas.rotate(turn, 800f, 600f)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = size }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = size; typeface = Typeface.SERIF }
         lines.forEachIndexed { index, line -> canvas.drawText(line, 120f, 200 + index * size * 1.6f, paint) }
         return picture
     }
@@ -83,8 +85,8 @@ class PhotoTextTest {
         val document = PdfDocument()
         for (number in 1..3) {
             val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, number).create())
-            if (number == 1) page.canvas.drawText("This page is text", 60f, 80f, Paint().apply { textSize = 14f })
-            else page.canvas.drawBitmap(picture(if (number == 2) listOf("This page is a scan") else emptyList(), paper = Color.rgb(235, 230, 220)), null, Rect(0, 0, 595, 842), null)
+            if (number == 1) page.canvas.drawText("This page is text", 60f, 80f, Paint().apply { textSize = 14f }.apart("This page is text"))
+            else page.canvas.drawBitmap(picture(if (number == 2) listOf("This page is a scan") else emptyList(), size = 90f, paper = Color.rgb(235, 230, 220)), null, Rect(0, 0, 595, 842), null)
             document.finishPage(page)
         }
         file.outputStream().use(document::writeTo)

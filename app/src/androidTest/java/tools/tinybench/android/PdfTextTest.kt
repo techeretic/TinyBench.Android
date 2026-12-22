@@ -18,6 +18,8 @@ import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfProblem
 import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfText.Source
+import tools.tinybench.android.core.Watermark
+import tools.tinybench.android.core.apart
 
 /** Ported from the iOS app's PDFTextTests, without its scans. */
 @RunWith(AndroidJUnit4::class)
@@ -36,7 +38,7 @@ class PdfTextTest {
         pages.forEachIndexed { index, lines ->
             val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, index + 1).create())
             if (index + 1 in scans) page.canvas.drawBitmap(photo!!, null, Rect(0, 0, 595, 842), null)
-            lines.forEachIndexed { row, line -> page.canvas.drawText(line, 60f, 100f + row * 24, Paint().apply { textSize = 14f }) }
+            lines.forEachIndexed { row, line -> page.canvas.drawText(line, 60f, 100f + row * 24, Paint().apply { textSize = 14f }.apart(line)) }
             document.finishPage(page)
         }
         file.outputStream().use(document::writeTo)
@@ -64,6 +66,16 @@ class PdfTextTest {
         assertEquals(listOf(Source.FILE, Source.SCAN, Source.NOTHING, Source.SCAN), text.pages.map { it.source })
         assertEquals("a line that a fax machine added", "Received 10:33 page 4", text.pages[3].text)
         assertEquals(listOf(2, 4), text.scans)
+    }
+
+    /** Some phones have a font that joins "Th" and "ffi", and then those would be missing. */
+    @Test fun whatTheAppWritesCanBeRead() {
+        val source = Samples.pdf(folder, "Plain.pdf", 1, "Page")
+        val to = File(folder, "marked.pdf")
+        val words = "This office first 10:33"
+        Watermark(words, direction = Watermark.Direction.STRAIGHT).add(source, to)
+        val text = PdfText.read(to).pages[0].text.replace(Regex("\\s+"), " ")
+        assertTrue(text, words in text)
     }
 
     @Test fun savesAsPlainText() {

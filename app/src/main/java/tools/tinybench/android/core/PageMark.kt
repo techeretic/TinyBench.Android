@@ -40,7 +40,7 @@ class PlacedText(typed: String, val ink: SigningInk) {
     }
 
     private class Line(val text: String, val x: Float, val y: Float)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply { typeface = Typeface.SANS_SERIF; textSize = FONT_SIZE; color = ink.color }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply { typeface = Typeface.SANS_SERIF; textSize = FONT_SIZE; color = ink.color }.apart(text)
     private val lines: List<Line>
     private val width: Float
     private val height: Float

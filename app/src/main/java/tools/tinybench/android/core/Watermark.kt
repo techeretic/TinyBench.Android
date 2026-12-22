@@ -88,7 +88,7 @@ class WatermarkDrawing(private val watermark: Watermark) {
     /** The text on one or more lines, at [FONT_SIZE], and where each starts, with 0, 0 in the middle. */
     private class Block(val lines: List<Triple<String, Float, Float>>, val width: Float, val height: Float)
 
-    private val paint = paint().apply { color = watermark.ink.color }
+    private val paint = paint(watermark.line).apply { color = watermark.ink.color }
 
     /** From one line to many. */
     private val blocks = blocks(watermark.line)
@@ -172,14 +172,14 @@ class WatermarkDrawing(private val watermark: Watermark) {
         private const val FONT_SIZE = 100f
         private const val MOST_LINES = 8
 
-        private fun paint() = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD; textSize = FONT_SIZE }
+        private fun paint(text: String) = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD; textSize = FONT_SIZE }.apart(text)
 
         /** Goes with the letter before it, or is a space. */
         private fun isJoined(letter: Int) = Character.isWhitespace(letter) || UCharacter.hasBinaryProperty(letter, UProperty.DEFAULT_IGNORABLE_CODE_POINT) ||
             Character.getType(letter).toByte() in listOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK)
 
         /** The first part that no font has letters for. It would be drawn as boxes. */
-        fun missing(text: String): String? = paint().let { paint ->
+        fun missing(text: String): String? = paint(text).let { paint ->
             Watermark.pieces(text, BreakIterator.getCharacterInstance()).find { letter ->
                 // One at a time: put together, some languages take more than one glyph, which counts as none.
                 letter.codePoints().anyMatch { !isJoined(it) && !paint.hasGlyph(String(Character.toChars(it))) }

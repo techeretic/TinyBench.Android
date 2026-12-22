@@ -53,7 +53,7 @@ data class PageNumbers(
             typeface = Typeface.SANS_SERIF
             textSize = 11 * scale
             color = Color.rgb(51, 51, 51)
-        }
+        }.apart(text)
         val margin = 28 * scale
         val long = paint.measureText(text)
         val x = when (side) { Side.LEFT -> margin; Side.MIDDLE -> (width - long) / 2; Side.RIGHT -> width - margin - long }

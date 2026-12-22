@@ -44,7 +44,7 @@ class FieldPaint(look: String?, private val side: Int, fonts: Map<String, String
         }
     }
 
-    private fun paint(points: Float) = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).also { it.typeface = face; it.color = color; it.textSize = points }
+    private fun paint(points: Float, text: String) = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).also { it.typeface = face; it.color = color; it.textSize = points }.apart(text)
 
     fun draw(box: Box, room: PageSize, canvas: Canvas) {
         val inset = box.width / 2
@@ -65,7 +65,7 @@ class FieldPaint(look: String?, private val side: Int, fonts: Map<String, String
         val space = room.width - 2 * margin
         val tall = room.height - 2 * border
         if (line.isEmpty() || space <= 0 || tall <= 0) return
-        val paint = paint(if (size > 0) size else min(tall / 1.15f, 16f))
+        val paint = paint(if (size > 0) size else min(tall / 1.15f, 16f), line)
         val wide = paint.measureText(line)
         if (wide > space) paint.textSize *= space / wide * 0.995f
         val width = paint.measureText(line)
@@ -81,7 +81,7 @@ class FieldPaint(look: String?, private val side: Int, fonts: Map<String, String
         if (points <= 0) return
         val start = when (side) { 1 -> (count - letters.size) / 2; 2 -> count - letters.size; else -> 0 }
         letters.forEachIndexed { index, letter ->
-            val paint = paint(points)
+            val paint = paint(points, letter)
             put(letter, (start + index + 0.5f) * cell - paint.measureText(letter) / 2, paint, room, tall, canvas)
         }
     }
@@ -103,12 +103,12 @@ class FieldPaint(look: String?, private val side: Int, fonts: Map<String, String
 
     /** Lines are laid out in whole numbers, so larger ones are more exact. */
     private fun layout(text: String, width: Float, points: Float) =
-        StaticLayout.Builder.obtain(text, 0, text.length, paint(points * FINE), (width * FINE).toInt()).setIncludePad(false).setUseLineSpacingFromFallbacks(true)
+        StaticLayout.Builder.obtain(text, 0, text.length, paint(points * FINE, text), (width * FINE).toInt()).setIncludePad(false).setUseLineSpacingFromFallbacks(true)
             .setAlignment(when (side) { 1 -> Layout.Alignment.ALIGN_CENTER; 2 -> Layout.Alignment.ALIGN_OPPOSITE; else -> Layout.Alignment.ALIGN_NORMAL }).build()
 
     /** All options of a list, from the first one that is chosen if they don't all fit. */
     fun drawList(names: List<String>, chosen: Set<Int>, room: PageSize, border: Float, canvas: Canvas) {
-        val paint = paint(if (size > 0) size else 12f)
+        val paint = paint(if (size > 0) size else 12f, names.joinToString(""))
         val step = paint.textSize * 1.2f
         val rows = max(((room.height - 2 * border) / step).toInt(), 1)
         val first = if (names.size <= rows) 0 else min(chosen.minOrNull() ?: 0, names.size - rows)
