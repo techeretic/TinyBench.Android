@@ -311,5 +311,18 @@
     <string name="had_limits">Its owner could limit printing, copying or editing. This copy has no limits.</string>
     <string name="broken_signature">The original was signed. Its signature isn’t valid in this copy, so keep the original too.</string>
     <string name="pdf_damaged">This PDF is damaged. Open it in another app, save a copy there, and add that one here.</string>
+
+    <string name="compress_pdf_headline">Compress\nPDF</string>
+    <string name="compress_pdf_summary">Make PDFs smaller for email and uploads.</string>
+    <string name="compress_pdf_tagline">Smaller, for email and uploads</string>
+    <plurals name="compress_pdfs"><item quantity="one">Compress PDF</item><item quantity="other">Compress %d PDFs</item></plurals>
+    <string name="smallest_note">Pictures and scanned pages get visibly softer. Good for reading on a screen.</string>
+    <string name="balanced_note">Pictures and scanned pages get a little softer. Good for email.</string>
+    <string name="best_note">Pictures and scanned pages still look good in print. Saves the least.</string>
+    <string name="only_pictures">Only the pictures get smaller. Text stays text, and links keep working.</string>
+    <string name="pdf_already_small">Already as small as it gets. This is the original.</string>
+    <string name="pdf_not_smaller">This level doesn’t make it smaller, so this is the original. Try Smallest.</string>
+    <string name="pdf_too_big_compress">This device doesn’t have enough memory free for this PDF. Close other apps, or try Smallest.</string>
 </resources>
+
 

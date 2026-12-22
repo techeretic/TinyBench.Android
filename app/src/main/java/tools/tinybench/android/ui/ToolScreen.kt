@@ -71,6 +71,7 @@ import tools.tinybench.android.core.ImageDetails.Removal
 import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.ImageFormat
 import tools.tinybench.android.core.ImagesToPdf.Paper
+import tools.tinybench.android.core.PdfCompressor.Level
 import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.job.Exporting
@@ -330,6 +331,22 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
         }
         ToolKind.NUMBERS -> NumberOptions(job, { set(options.copy(numbers = it)) }) { set(options.copy(firstNumber = it)) }
         ToolKind.WATERMARK -> WatermarkOptions(job) { set(options.copy(watermark = it)) }
+        ToolKind.COMPRESS_PDF -> {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Choices(
+                    stringResource(R.string.quality), Level.entries, options.level,
+                    { stringResource(when (it) { Level.SMALLEST -> R.string.smallest; Level.BALANCED -> R.string.balanced; Level.BEST -> R.string.best }) },
+                ) { set(options.copy(level = it)) }
+                Note(
+                    when (options.level) {
+                        Level.SMALLEST -> R.string.smallest_note
+                        Level.BALANCED -> R.string.balanced_note
+                        Level.BEST -> R.string.best_note
+                    },
+                )
+            }
+            Note(R.string.only_pictures)
+        }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
         ToolKind.MERGE, ToolKind.ORGANIZE -> Unit

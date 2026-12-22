@@ -7,6 +7,7 @@ import tools.tinybench.android.core.ImageDetails.Removal
 import tools.tinybench.android.core.ImageFormat
 import tools.tinybench.android.core.ImagesToPdf.Paper
 import tools.tinybench.android.core.PageNumbers
+import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.SplitWay
@@ -52,6 +53,10 @@ enum class ToolKind(
     WATERMARK(
         "watermark-pdf", R.string.watermark_headline, R.string.watermark_summary, R.string.watermark_tagline, R.plurals.watermark_pdfs,
         takesPdfs = true,
+    ),
+    COMPRESS_PDF(
+        "compress-pdf", R.string.compress_pdf_headline, R.string.compress_pdf_summary, R.string.compress_pdf_tagline,
+        R.plurals.compress_pdfs, takesPdfs = true,
     ),
     PROTECT(
         "protect-pdf", R.string.protect_headline, R.string.protect_summary, R.string.protect_tagline, R.plurals.protect_pdfs,
@@ -144,6 +149,7 @@ data class ToolOptions(
     /** As someone typed it. */
     val firstNumber: String = "1",
     val watermark: Watermark = Watermark(),
+    val level: PdfCompressor.Level = PdfCompressor.Level.BALANCED,
     val password: String = "",
     val repeated: String = "",
 ) {

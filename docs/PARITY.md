@@ -15,8 +15,12 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Split PDF | Ready | **Ready** | |
 | Rotate PDF | Ready | **Ready** | |
 | Organize PDF Pages | Ready | **Ready** | When pages are left out, the copy loses tags for screen readers and attachments: they can lead to deleted pages |
-| Add Page Numbers, Watermark, Sign & Fill, Redact PDF | Ready | To do | With PdfBox, see [PDF.md](PDF.md) |
-| Compress, Protect, Unlock PDF | Ready | To do | Same |
+| Add Page Numbers | Ready | **Ready** | |
+| Watermark PDF | Ready | **Ready** | Black as the fourth color, where iOS has a color picker |
+| Compress PDF | Ready | **Ready** | Pictures in CMYK stay as they are, as Android can't write those |
+| Protect PDF | Ready | **Ready** | Before Android 15 the result can't be viewed in the app, as Android can't open it |
+| Unlock PDF | Ready | **Ready** | Damaged files with a password aren't put together again |
+| Sign & Fill, Redact PDF | Ready | To do | With PdfBox, see [PDF.md](PDF.md) |
 | PDF to Text | Ready | To do | Same. Scans need text recognition too |
 
 ## The app around the tools

@@ -24,3 +24,6 @@ and `PagesPdfTest` looks through the whole new file for what was deleted.
 
 `PdfStamper` lets Android draw numbers and watermarks in a PDF of its own, and puts those on the pages. That way any language works.
 A page that leaves its drawing state open is wrapped first, or it would move or hide what comes after it.
+
+`PdfCompressor` only touches pictures. It never converts their numbers, compares how pages look before and after, and leaves a kind of
+picture alone if that differs. Android cannot write grey JPEGs, so `GrayJpeg` does.

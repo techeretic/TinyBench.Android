@@ -318,4 +318,11 @@ class AppTest {
         assertEquals("Locked, unlocked.pdf", model.job!!.outputs.single().file.name)
         assertEquals("the password must be gone", "", model.job!!.options.password)
     }
+
+    @Test fun givesTheOriginalPdfWhenItIsAlreadySmall() {
+        open(Samples.pdf(folder, "Plan.pdf", 1), kind = ToolKind.COMPRESS_PDF)
+        run()
+        assertEquals("Plan.pdf", model.job!!.outputs.single().file.name)
+        screen.onNodeWithText("Try Smallest.", substring = true).assertIsDisplayed()
+    }
 }

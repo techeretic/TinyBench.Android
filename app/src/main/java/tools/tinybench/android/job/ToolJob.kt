@@ -36,6 +36,7 @@ import tools.tinybench.android.core.ImageProblem
 import tools.tinybench.android.core.ImageSummary
 import tools.tinybench.android.core.ImagesToPdf
 import tools.tinybench.android.core.PageArrangement
+import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfLocks
 import tools.tinybench.android.core.PdfProblem
@@ -365,6 +366,21 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val made = options.watermark.add(file, to) { goOn(); part = it }
                 listOf(output(to, made.summary, isSigned = made.brokeSignature))
             }
+            ToolKind.COMPRESS_PDF -> {
+                var to = place(FileName.adding("compressed", item.name))
+                val made = PdfCompressor.compress(file, to, options.level, ::memory) { goOn(); part = it }
+                if (!made.isSmaller) {
+                    // The name says whether it was compressed, which is only known now.
+                    val original = place(FileName.clean(FileName.withoutExtension(item.name), "pdf"))
+                    if (to.renameTo(original)) to = original
+                }
+                val note = when {
+                    made.isSmaller -> null
+                    options.level == PdfCompressor.Level.SMALLEST -> R.string.pdf_already_small
+                    else -> R.string.pdf_not_smaller
+                }
+                listOf(output(to, made.summary, note, made.brokeSignature).copy(source = file))
+            }
             ToolKind.PROTECT -> {
                 val to = place(FileName.adding("protected", item.name))
                 listOf(output(to, PdfLocks.protect(file, options.password, to), password = options.password))
@@ -478,6 +494,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         PdfProblem.Kind.WRONG_PASSWORD -> R.string.wrong_password
         PdfProblem.Kind.EMPTY -> R.string.pdf_empty
         PdfProblem.Kind.TOO_BIG -> when {
+            kind == ToolKind.COMPRESS_PDF -> R.string.pdf_too_big_compress
             kind != ToolKind.PDF_TO_IMAGES -> R.string.pdf_too_big
             options.resolution == Resolution.HIGH -> R.string.pdf_too_big_high
             else -> R.string.pdf_too_big_page
