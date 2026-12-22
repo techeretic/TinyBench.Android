@@ -7,7 +7,7 @@ Read `README.md` first. Rules that are easy to miss:
 - **No permissions, no networking, no analytics.** `scripts/check-permissions.ps1` must pass.
 - **Don't edit `generated/`, `tool_*.xml` or the fonts.** Run `scripts/sync-from-ios.ps1 -Ios <checkout>`. `scripts/source.json`
   says which commits they came from.
-- **A new tool** is a case in `ToolKind`, its options in `ToolOptions` and `Options`, and its work in `ToolJob.one`. Never show
+- **A new tool** is a case in `ToolKind`, its options in `ToolOptions` and `Options`, and its work in `ToolJob.pdfs` or `ToolJob.photo`. Never show
   a tool that isn't built.
 - **A tool is done** when its logic has tests, lint passes, and someone has used it in the emulator, in light and dark, with a
   good file and a bad one. Then update `docs/PARITY.md`.
@@ -15,7 +15,7 @@ Read `README.md` first. Rules that are easy to miss:
 - **Words:** plain and short, sentence case, in `strings.xml`. Errors say what to do next.
 - **Look:** square corners, 2dp ink rules, category colour for identity only.
 - **Test files are made in code.** Never commit a real document or photo.
-- **PdfBox stays in `core/PdfFiles.kt` and `core/PageCopy.kt`,** so it can be replaced. `docs/PDF.md` says why it was chosen and what is weak.
+- **PdfBox stays in `core/`** (`PdfFiles`, `PageCopy`, `ImagesToPdf`), so it can be replaced. `docs/PDF.md` says why it was chosen and what is weak.
 - **Ask before adding a library,** and check its license.
 
 Good to know:
@@ -23,3 +23,5 @@ Good to know:
 - `compileSdk` is 36, so AndroidX versions that need a newer one can't be used. That is why some aren't the latest.
 - If the build says a resource that exists isn't found, the build cache can hold a bad result. Try `--no-build-cache` once.
 - If Gradle can't "establish loopback connection", Java dislikes a short `TEMP` path. `scripts/env.ps1` works around it.
+- App tests need `StandardTestDispatcher()` in their rule. Without it, Compose's test rule goes on in background threads, and layout
+  now and then crashes with "performMeasureAndLayout called during measure layout".

@@ -292,7 +292,7 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
 }
 
 @Composable
-private fun SectionLabel(@StringRes text: Int) = Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+fun SectionLabel(@StringRes text: Int) = Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
     Text(
         stringResource(text).uppercase(), Modifier.padding(horizontal = 20.dp).semantics { heading() },
         style = Theme.eyebrow, color = Theme.ink,

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -29,9 +28,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -61,7 +56,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,8 +67,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
 import tools.tinybench.android.core.FileName
+import tools.tinybench.android.core.ImageDetails.Removal
+import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.ImageFormat
+import tools.tinybench.android.core.ImagesToPdf.Paper
 import tools.tinybench.android.core.PdfFiles
+import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.job.Exporting
 import tools.tinybench.android.job.Shrink
 import tools.tinybench.android.job.SplitBy
@@ -125,12 +123,16 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit) {
 
 /** The coloured heading of a tool. */
 @Composable
-fun ToolBand(kind: ToolKind, count: Int, pages: Int = 0) = Column(Modifier.background(Theme.fill(kind.category))) {
+fun ToolBand(kind: ToolKind, count: Int, pages: Int = 0, isResult: Boolean = false) = Column(Modifier.background(Theme.fill(kind.category))) {
     val ink = Theme.fillInk(kind.category)
     val detail: @Composable () -> Unit = {
         if (count > 0) {
             Column(horizontalAlignment = if (isLargeText) Alignment.Start else Alignment.End) {
-                val files = if (kind.takesPdfs) R.plurals.files else R.plurals.photos
+                val files = when {
+                    if (isResult) kind.makesPdfs else kind.takesPdfs -> R.plurals.files
+                    kind.takesPdfs -> R.plurals.images
+                    else -> R.plurals.photos
+                }
                 Text(pluralStringResource(files, count, count), style = Theme.bodyStrong, color = ink)
                 if (pages > 0) Text(pluralStringResource(R.plurals.pages, pages, pages), style = Theme.bodyStrong, color = ink)
             }
@@ -164,7 +166,7 @@ private fun Editor(job: ToolJob, view: (ViewedFile) -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         if (job.kind.takesPdfs) {
                             BlockButton(
-                                stringResource(if (!job.kind.takesOne) R.string.add_files else if (job.items.isEmpty()) R.string.add_file else R.string.change_file), Modifier.testTag("add-files"), R.drawable.ic_add,
+                                stringResource(if (job.kind.takesOne) R.string.add_file else R.string.add_files), Modifier.testTag("add-files"), R.drawable.ic_add,
                                 enabled = !job.isWorking, onClick = pickers.files,
                             )
                         } else {
@@ -200,8 +202,8 @@ private fun Editor(job: ToolJob, view: (ViewedFile) -> Unit) {
 @Composable
 fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     if (job.isWorking) {
-        if (job.items.size > 1) {
-            LinearProgressIndicator({ job.done.toFloat() / job.items.size }, Modifier.fillMaxWidth(), Theme.ink, Theme.row)
+        if (job.items.size > 1 || job.part > 0) {
+            LinearProgressIndicator({ (job.done + job.part) / job.items.size }, Modifier.fillMaxWidth(), Theme.ink, Theme.row)
         }
         BlockButton(stringResource(R.string.working), onClick = job::cancel)
     } else {
@@ -223,7 +225,8 @@ fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.
 private fun hint(job: ToolJob) = when {
     job.items.isEmpty() -> job.kind.summary
     job.items.size < job.kind.fewest -> R.string.hint_one_more
-    job.kind.joins -> R.string.hint_order
+    job.kind.joins -> if (job.kind.takesPdfs) R.string.hint_order else R.string.hint_photo_order
+    job.kind == ToolKind.DETAILS -> R.string.hint_details
     job.kind.takesPdfs -> R.string.hint_files
     else -> R.string.hint_photos
 }
@@ -247,7 +250,7 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             ) { set(options.copy(longest = it)) }
             Choices(
                 stringResource(R.string.save_as), listOf(null, ImageFormat.JPEG, ImageFormat.WEBP), options.compressTo,
-                { if (it == null) stringResource(R.string.automatic) else if (it == ImageFormat.JPEG) "JPEG" else "WebP" },
+                { it?.title ?: stringResource(R.string.automatic) },
             ) { set(options.copy(compressTo = it)) }
             Note(R.string.automatic_note)
         }
@@ -282,6 +285,47 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             }
             if (options.turning == Turning.CHOSEN) PagesField(options.ranges, { set(options.copy(ranges = it)) }, outcome) else outcome()
         }
+        ToolKind.IMAGES_TO_PDF -> {
+            Choices(
+                stringResource(R.string.page_size), Paper.entries, options.paper,
+                {
+                    stringResource(
+                        when (it) { Paper.FIT -> R.string.same_as_photo; Paper.A4 -> R.string.a4; Paper.LETTER -> R.string.letter },
+                    )
+                },
+            ) { set(options.copy(paper = it)) }
+            Toggle(stringResource(R.string.white_margin), options.hasMargin) { set(options.copy(hasMargin = it)) }
+        }
+        ToolKind.PDF_TO_IMAGES -> {
+            Choices(stringResource(R.string.save_as), listOf(ImageFormat.JPEG, ImageFormat.PNG), options.pagesAs, { it.title }) {
+                set(options.copy(pagesAs = it))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val isHigh = options.resolution == Resolution.HIGH
+                Choices(
+                    stringResource(R.string.resolution), Resolution.entries, options.resolution,
+                    { stringResource(if (it == Resolution.HIGH) R.string.high else R.string.normal) },
+                ) { set(options.copy(resolution = it)) }
+                Note(if (isHigh) R.string.high_note else R.string.normal_note)
+            }
+            Choices(
+                stringResource(R.string.which_pages), listOf(false, true), options.onlySomePages,
+                { stringResource(if (it) R.string.chosen_pages else R.string.every_page) },
+            ) { set(options.copy(onlySomePages = it)) }
+            val outcome: @Composable () -> Unit = { PlanOutcome(job.plan) { pluralStringResource(R.plurals.makes_images, it, it) } }
+            if (options.onlySomePages) PagesField(options.ranges, { set(options.copy(ranges = it)) }, outcome) else outcome()
+        }
+        ToolKind.DETAILS -> {
+            Choices(
+                stringResource(R.string.remove_what), Removal.entries, options.removal,
+                { stringResource(if (it == Removal.EVERYTHING) R.string.everything else R.string.only_location) },
+            ) { set(options.copy(removal = it)) }
+            Note(R.string.picker_hides_location)
+        }
+        ToolKind.CONVERT -> {
+            Choices(stringResource(R.string.convert_to), ImageFormat.entries, options.convertTo, { it.title }) { set(options.copy(convertTo = it)) }
+            Note(R.string.convert_note)
+        }
         ToolKind.MERGE, ToolKind.ORGANIZE -> Unit
     }
 }
@@ -293,9 +337,9 @@ private fun Thumbnail(image: Bitmap?) = Box(Modifier.size(52.dp).background(Them
 
 /** Drawn when it comes into view. */
 @Composable
-private fun PdfThumbnail(file: File) {
+private fun LazyThumbnail(file: File, isPdf: Boolean) {
     val image by produceState<Bitmap?>(null, file) {
-        value = withContext(Dispatchers.IO) { runCatching { PdfFiles.firstPage(file, 200) }.getOrNull() }
+        value = withContext(Dispatchers.IO) { runCatching { if (isPdf) PdfFiles.firstPage(file, 200) else ImageFiles.picture(file, 200) }.getOrNull() }
     }
     Thumbnail(image)
 }
@@ -318,7 +362,7 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, view: (ViewedFile) -> Unit) = Colum
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).clickable(item.isReady && file != null, role = Role.Button) {
-                if (file != null) view(ViewedFile(file, item.name, isPdf = item.state is ToolJob.State.Pdf))
+                if (file != null) view(ViewedFile(file, item.name, isPdf = item.state is ToolJob.State.Pdf, showsDetails = job.kind == ToolKind.DETAILS))
             }.padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
             Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
         ) {
@@ -373,8 +417,13 @@ private fun change(before: Long, now: Long): String {
 @Composable
 private fun facts(outputs: List<ToolJob.Output>): String {
     val bytes = outputs.sumOf { it.bytes }
-    val before = outputs.map { it.sourceBytes ?: return pagesAndSize(outputs.sumOf { it.pages ?: 0 }, bytes) }
-    return change(before.sum(), bytes)
+    val image = outputs.singleOrNull()?.image
+    return when {
+        outputs.all { it.sourceBytes != null } -> change(outputs.sumOf { it.sourceBytes ?: 0 }, bytes)
+        outputs.all { it.pages != null } -> pagesAndSize(outputs.sumOf { it.pages ?: 0 }, bytes)
+        image != null -> stringResource(R.string.size_and_pixels, size(bytes), image.width, image.height)
+        else -> size(bytes)
+    }
 }
 
 /** What came out: look at it, then share it or save it. */
@@ -410,7 +459,7 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
     LazyColumn(Modifier.testTag("result")) {
         item {
             if (single != null) {
-                Column(Modifier.background(Theme.fill(job.kind.category)).clickable { commitName(); view(viewed(job.outputs[0])) }) {
+                Column(Modifier.background(Theme.fill(job.kind.category)).clickable { commitName(); view(viewed(job.outputs[0], job.kind)) }) {
                     Rule()
                     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 32.dp), Alignment.Center) {
                         single.thumbnail?.let {
@@ -420,14 +469,14 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
                     Rule()
                 }
             } else {
-                ToolBand(job.kind, job.outputs.size, job.outputs.sumOf { it.pages ?: 0 })
+                ToolBand(job.kind, job.outputs.size, job.outputs.sumOf { it.pages ?: 0 }, isResult = true)
             }
         }
         if (single == null) {
             items(job.outputs, { it.id }) { output ->
-                Column(Modifier.background(Theme.surface).clickable(role = Role.Button) { view(viewed(output)) }) {
+                Column(Modifier.background(Theme.surface).clickable(role = Role.Button) { view(viewed(output, job.kind)) }) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-                        if (output.pages != null) PdfThumbnail(output.file) else Thumbnail(output.thumbnail)
+                        if (output.thumbnail != null) Thumbnail(output.thumbnail) else LazyThumbnail(output.file, output.pages != null)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(output.file.name, style = Theme.bodyStrong, color = Theme.ink)
                             Text(facts(listOf(output)), style = Theme.small, color = Theme.muted)
@@ -451,10 +500,10 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
                 single?.note?.let { Note(it) }
                 if (single != null) {
                     BlockButton(stringResource(if (single.pages != null) R.string.view_pdf else R.string.view_photo), Modifier.testTag("view-result"), R.drawable.ic_eye, primary = true) {
-                        commitName(); view(viewed(job.outputs[0]))
+                        commitName(); view(viewed(job.outputs[0], job.kind))
                     }
                 }
-                if (!job.kind.takesPdfs) {
+                if (!job.kind.makesPdfs) {
                     BlockButton(
                         stringResource(if (isInPhotos) R.string.saved_to_photos else R.string.save_to_photos), Modifier.testTag("save-to-photos"),
                         if (isInPhotos) R.drawable.ic_check else R.drawable.ic_save, primary = single == null, enabled = !isInPhotos,
@@ -490,7 +539,8 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
     }
 }
 
-private fun viewed(output: ToolJob.Output) = ViewedFile(output.file, output.file.name, output.source, output.pages != null)
+private fun viewed(output: ToolJob.Output, kind: ToolKind) =
+    ViewedFile(output.file, output.file.name, output.source, output.pages != null, showsDetails = kind == ToolKind.DETAILS)
 
 @Composable
 private fun NameField(name: String, change: (String) -> Unit, commit: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -498,21 +548,12 @@ private fun NameField(name: String, change: (String) -> Unit, commit: () -> Unit
     val focus = LocalFocusManager.current
     var hadFocus by remember { mutableStateOf(false) }
     Text(label, style = Theme.smallStrong, color = Theme.ink)
-    BasicTextField(
-        name, { change(it.replace("\n", "")) },
-        Modifier.fillMaxWidth().testTag("file-name").semantics { contentDescription = label }.onFocusChanged {
+    TextBox(
+        name, change,
+        Modifier.testTag("file-name").semantics { contentDescription = label }.onFocusChanged {
             if (hadFocus && !it.isFocused) commit()
             hadFocus = it.isFocused
         },
-        textStyle = Theme.body.copy(color = Theme.ink), cursorBrush = SolidColor(Theme.ink),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions { focus.clearFocus() },
-        decorationBox = { field ->
-            Box(
-                Modifier.background(Theme.surface).border(Theme.rule, Theme.ink).defaultMinSize(minHeight = 48.dp)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                Alignment.CenterStart,
-            ) { field() }
-        },
-    )
+    ) { focus.clearFocus() }
 }
 

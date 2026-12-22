@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,18 +28,27 @@ import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
 import tools.tinybench.android.core.FileName
 import tools.tinybench.android.core.ImageCompressor
+import tools.tinybench.android.core.ImageDetails
 import tools.tinybench.android.core.ImageFiles
+import tools.tinybench.android.core.ImageFormat
 import tools.tinybench.android.core.ImageProblem
 import tools.tinybench.android.core.ImageSummary
+import tools.tinybench.android.core.ImagesToPdf
 import tools.tinybench.android.core.PageArrangement
 import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfProblem
 import tools.tinybench.android.core.PdfSummary
+import tools.tinybench.android.core.PdfToImages
+import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.RangeProblem
 import tools.tinybench.android.core.Workspace
 
 /** A file to look at: something that was added, or a result with the photo it was made from. */
-data class ViewedFile(val file: File, val name: String, val original: File? = null, val isPdf: Boolean = false, val page: Int = 0)
+data class ViewedFile(
+    val file: File, val name: String, val original: File? = null, val isPdf: Boolean = false, val page: Int = 0,
+    /** Starts with what the photo says about itself. */
+    val showsDetails: Boolean = false,
+)
 
 /** One job with one tool, from choosing files to the finished ones. */
 class ToolJob(val kind: ToolKind, private val context: Context, parent: CoroutineScope) {
@@ -68,6 +78,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         /** What it was made from, when that is one file. */
         val source: File? = null,
         val pages: Int? = null,
+        val image: ImageSummary? = null,
         @param:StringRes val note: Int? = null,
         val id: String = UUID.randomUUID().toString(),
     ) {
@@ -95,10 +106,13 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         private set
     var done by mutableIntStateOf(0)
         private set
+    /** How far it is with the file it is working on, from 0 to 1. */
+    var part by mutableFloatStateOf(0f)
+        private set
     val pages get() = items.sumOf { (it.state as? State.Pdf)?.summary?.pages ?: 0 }
     val isFinished get() = outputs.isNotEmpty()
     val canRun get() = !isWorking && items.size >= kind.fewest && items.all { it.isReady } && when (kind) {
-        ToolKind.SPLIT, ToolKind.ROTATE -> (plan as? Plan.Count)?.let { it.count > 0 } == true
+        ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES -> (plan as? Plan.Count)?.let { it.count > 0 } == true
         ToolKind.ORGANIZE -> arrangement != null
         else -> true
     }
@@ -115,6 +129,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val count = when (kind) {
                     ToolKind.SPLIT -> options.split.parts(summary.pages).size
                     ToolKind.ROTATE -> options.turned.pages(summary).size
+                    ToolKind.PDF_TO_IMAGES -> options.pictured(summary.pages).size
                     else -> return null
                 }
                 total = (total ?: 0) + count
@@ -192,12 +207,15 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         if (!canRun) return
         isWorking = true
         done = 0
+        part = 0f
         items.indices.forEach { items[it] = items[it].copy(trouble = null) }
         val chosen = options
         running = scope.launch {
             try {
-                if (kind.joins) join() else each(chosen, extracting)
+                if (kind.joins) join(chosen) else each(chosen, extracting)
             } catch (e: PdfProblem) {
+                problem = Problem(describe(e))
+            } catch (e: ImageProblem) {
                 problem = Problem(describe(e))
             } catch (_: IOException) {
                 problem = Problem(R.string.cant_save)
@@ -207,16 +225,19 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         }
     }
 
-    private suspend fun join() {
+    private suspend fun join(chosen: ToolOptions) {
         val files = items.mapNotNull { it.file }
-        val name = "${FileName.adding("merged", items[0].name)}.pdf"
+        val first = items[0].name
+        val name = if (kind == ToolKind.MERGE) FileName.adding("merged", first) else FileName.clean(FileName.withoutExtension(first), "pdf")
         val made = withContext(Dispatchers.IO) {
-            val output = workspace.newFile(name)
+            val output = workspace.newFile("$name.pdf")
             var started = 0
-            val summary = PdfFiles.merge(files, output) {
+            val goOn = {
                 ensureActive()
                 done = started++
             }
+            val summary = if (kind == ToolKind.MERGE) PdfFiles.merge(files, output, goOn)
+            else ImagesToPdf.write(files, output, chosen.paper, if (chosen.hasMargin) 36f else 0f, ::fits, goOn)
             Output(output, ToolKind.PDF, runCatching { PdfFiles.firstPage(output, PREVIEW) }.getOrNull(), pages = summary.pages)
         }
         show(listOf(made))
@@ -241,6 +262,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             }
             currentCoroutineContext().ensureActive()
             done++
+            part = 0f
         }
         show(made)
     }
@@ -275,22 +297,63 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val to = place(FileName.adding(if (extracting) "extracted" else "organized", item.name))
                 listOf(output(to, PdfFiles.organize(file, if (extracting) arranged.selected else arranged.pages, to, goOn)))
             }
-            ToolKind.MERGE, ToolKind.COMPRESS -> error("not made one PDF at a time")
+            ToolKind.PDF_TO_IMAGES -> {
+                val pages = options.pictured(summary.pages)
+                val made = PdfToImages.write(
+                    file, pages, options.pagesAs, options.resolution, ::memory, { goOn(); part = it.toFloat() / pages.size },
+                ) { page ->
+                    val name = FileName.adding(FileName.pages(listOf(page), summary.pages), item.name)
+                    FileName.unique(name, options.pagesAs.extension, taken).let { taken += it; workspace.newFile(it) }
+                }
+                made.map {
+                    Output(
+                        it.file, it.image.mime, if (made.size == 1) runCatching { ImageFiles.picture(it.file, PREVIEW) }.getOrNull() else null,
+                        image = it.image, note = if (it.isReduced) R.string.page_reduced else null,
+                    )
+                }
+            }
+            else -> error("not made one PDF at a time")
         }
     }
 
     private fun photo(item: Item, file: File, options: ToolOptions, taken: Set<String>): Output {
         val image = (item.state as State.Photo).summary
-        if (!ImageFiles.fits(image, options.longest, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
-        val result = ImageCompressor.compress(file, options.compressTo, options.shrink.quality, options.longest) { ending ->
+        val place = { ending: String ->
             val plain = FileName.clean(FileName.withoutExtension(item.name), ending)
             workspace.newFile(FileName.unique(plain, ending, taken))
         }
+        val made: File
+        val format: ImageFormat
+        var note: Int? = null
+        when (kind) {
+            ToolKind.COMPRESS -> {
+                if (!ImageFiles.fits(image, options.longest, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                val result = ImageCompressor.compress(file, options.compressTo, options.shrink.quality, options.longest, place)
+                made = result.file
+                format = result.format
+                if (!result.isSmaller) note = R.string.already_small
+            }
+            ToolKind.CONVERT -> {
+                if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                format = options.convertTo
+                made = place(format.extension)
+                ImageFiles.convert(file, made, format, 92)
+            }
+            ToolKind.DETAILS -> {
+                val result = ImageDetails.remove(options.removal, file, ::fits, place)
+                made = result.file
+                format = result.format
+                if (!result.isSameKind) note = if (format == ImageFormat.PNG) R.string.saved_as_png else R.string.saved_as_jpeg
+            }
+            else -> error("not made one photo at a time")
+        }
         return Output(
-            result.file, result.format.mime, runCatching { ImageFiles.picture(result.file, PREVIEW) }.getOrNull(), file,
-            note = if (result.isSmaller) null else R.string.already_small,
+            made, format.mime, runCatching { ImageFiles.picture(made, PREVIEW) }.getOrNull(), file,
+            image = runCatching { ImageFiles.inspect(made) }.getOrNull(), note = note,
         )
     }
+
+    private fun fits(image: ImageSummary) = ImageFiles.fits(image, null, memory())
 
     private fun show(made: List<Output>) {
         outputs.clear()
@@ -327,7 +390,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     private fun describe(e: ImageProblem) = when (e.kind) {
         ImageProblem.Kind.UNREADABLE -> R.string.cant_read_short
-        ImageProblem.Kind.TOO_BIG -> R.string.photo_too_big
+        ImageProblem.Kind.TOO_BIG -> if (kind == ToolKind.COMPRESS) R.string.photo_too_big else R.string.photo_too_big_whole
         ImageProblem.Kind.COULD_NOT_SAVE -> R.string.cant_save
     }
 
@@ -335,7 +398,11 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         PdfProblem.Kind.UNREADABLE -> R.string.cant_read
         PdfProblem.Kind.PROTECTED -> R.string.pdf_protected
         PdfProblem.Kind.EMPTY -> R.string.pdf_empty
-        PdfProblem.Kind.TOO_BIG -> R.string.pdf_too_big
+        PdfProblem.Kind.TOO_BIG -> when {
+            kind != ToolKind.PDF_TO_IMAGES -> R.string.pdf_too_big
+            options.resolution == Resolution.HIGH -> R.string.pdf_too_big_high
+            else -> R.string.pdf_too_big_page
+        }
         PdfProblem.Kind.COULD_NOT_SAVE -> R.string.cant_save
     }
 

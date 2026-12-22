@@ -26,6 +26,7 @@ import androidx.compose.ui.test.pinch
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -36,7 +37,8 @@ import tools.tinybench.android.job.ToolKind
 
 @RunWith(AndroidJUnit4::class)
 class AppTest {
-    @get:Rule val screen = createAndroidComposeRule<MainActivity>()
+    // The dispatcher it has by itself goes on in background threads, where the app never does, and then layout can crash.
+    @get:Rule val screen = createAndroidComposeRule<MainActivity>(StandardTestDispatcher())
     private val folder by lazy { File(screen.activity.cacheDir, "app-test").apply { mkdirs() } }
     private val model by lazy { ViewModelProvider(screen.activity)[AppModel::class.java] }
     private val workspaces get() = File(screen.activity.cacheDir, "workspaces").listFiles().orEmpty()
@@ -209,6 +211,51 @@ class AppTest {
         drag(2, onto = 1)
         assertEquals("goes by where the pages are now", listOf(3, 1, 2, 4, 5), order())
         assertTrue("dragging isn't selecting", model.job!!.arrangement!!.selection.isEmpty())
+    }
+
+    @Test fun showsAndRemovesDetails() {
+        open(Samples.photo(folder, "holiday.jpg"), kind = ToolKind.DETAILS)
+        screen.onNodeWithText("holiday.jpg").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithText("TestCam", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithTag("details").performClick()
+        assertTrue(screen.onAllNodesWithTag("details-list").fetchSemanticsNodes().isEmpty())
+        screen.onNodeWithTag("close-viewer").performClick()
+        run()
+        result("view-result").performClick()
+        val clean = "No location, date or camera details in this photo."
+        screen.waitUntil(5_000) { screen.onAllNodesWithText(clean).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNodeWithTag("compare").performClick()
+        screen.waitUntil(5_000) { screen.onAllNodesWithText("TestCam", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun convertsPhotos() {
+        open(Samples.photo(folder, "holiday.jpg"), kind = ToolKind.CONVERT)
+        screen.onNodeWithText("PNG").performClick()
+        run()
+        assertEquals("holiday.png", model.job!!.outputs.single().file.name)
+        result("save-to-photos").assertIsEnabled()
+    }
+
+    @Test fun makesAPdfOfPhotosInTheOrderShown() {
+        open(Samples.photo(folder, "a.jpg"), Samples.photo(folder, "b.jpg", orientation = 6), kind = ToolKind.IMAGES_TO_PDF)
+        screen.onNodeWithContentDescription("Move b.jpg up").performClick()
+        run()
+        val made = model.job!!.outputs.single()
+        assertEquals("b.pdf" to 2, made.file.name to made.pages)
+        assertTrue("b.jpg is tall", Look(made.file).shapes[0].run { second > first })
+        assertTrue(screen.onAllNodesWithTag("save-to-photos").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test fun makesPicturesOfChosenPages() {
+        open(Samples.pdf(folder, "Lease.pdf", 12), kind = ToolKind.PDF_TO_IMAGES)
+        screen.onNodeWithTag("run").assertIsEnabled()
+        editor("outcome").assertTextContains("Makes 12 images.")
+        screen.onNodeWithText("Chosen pages").performClick()
+        editor("pages-typed").performTextReplacement("11, 2-3")
+        editor("outcome").assertTextContains("Makes 3 images.")
+        run()
+        assertEquals(listOf("Lease, page 02.jpg", "Lease, page 03.jpg", "Lease, page 11.jpg"), model.job!!.outputs.map { it.file.name })
+        result("save-to-photos").assertIsEnabled()
     }
 
     @Test fun deletesItsCopiesWhenTheJobEnds() {

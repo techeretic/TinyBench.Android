@@ -62,9 +62,9 @@ class CoreTest {
     }
 
     @Test fun offersOnlyToolsThatFitTheFiles() {
-        assertEquals(listOf(ToolKind.MERGE, ToolKind.SPLIT, ToolKind.ROTATE), ToolKind.fitting(listOf("application/pdf", "application/pdf")))
+        assertEquals(listOf(ToolKind.MERGE, ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES), ToolKind.fitting(listOf("application/pdf", "application/pdf")))
         assertTrue(ToolKind.ORGANIZE in ToolKind.fitting(listOf("application/pdf")))
-        assertEquals(listOf(ToolKind.COMPRESS), ToolKind.fitting(listOf("image/png", "image/jpeg")))
+        assertEquals(listOf(ToolKind.IMAGES_TO_PDF, ToolKind.COMPRESS, ToolKind.DETAILS, ToolKind.CONVERT), ToolKind.fitting(listOf("image/png", "image/jpeg")))
         assertEquals(emptyList<ToolKind>(), ToolKind.fitting(listOf("image/png", "application/pdf")))
         assertEquals(emptyList<ToolKind>(), ToolKind.fitting(listOf(null)))
     }

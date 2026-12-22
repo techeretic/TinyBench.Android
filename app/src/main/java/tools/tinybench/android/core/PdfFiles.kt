@@ -17,6 +17,7 @@ import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CancellationException
+import kotlin.math.roundToInt
 
 class PdfProblem(val kind: Kind, cause: Throwable? = null) : Exception(kind.name, cause) {
     enum class Kind { UNREADABLE, PROTECTED, EMPTY, TOO_BIG, COULD_NOT_SAVE }
@@ -29,7 +30,7 @@ data class PdfSummary(
     val sideways: List<Int> = emptyList(),
 )
 
-/** Reads and changes PDFs. Only this and PageCopy know about PdfBox: see docs/PDF.md. */
+/** Reads and changes PDFs. Only this, PageCopy and ImagesToPdf know about PdfBox: see docs/PDF.md. */
 object PdfFiles {
     fun start(context: Context) = PDFBoxResourceLoader.init(context)
 
@@ -159,18 +160,20 @@ object PdfFiles {
         document.documentCatalog.cosObject.removeItem(COSName.PAGE_LABELS)
     }
 
-    private fun save(document: PDDocument, to: File) = try {
+    fun save(document: PDDocument, to: File) = try {
         document.save(to)
     } catch (e: IOException) {
         throw PdfProblem(PdfProblem.Kind.COULD_NOT_SAVE, e)
     }
 
     /** Leaves nothing behind when it can't finish. */
-    private fun <T> writing(files: List<File>, work: () -> T): T {
+    fun <T> writing(files: List<File>, work: () -> T): T {
         var isDone = false
         try {
             return work().also { isDone = true }
         } catch (e: PdfProblem) {
+            throw e
+        } catch (e: ImageProblem) {
             throw e
         } catch (e: CancellationException) {
             throw e
@@ -210,7 +213,7 @@ object PdfFiles {
     }
 
     /** Big files would not fit in memory. Next to [file], so it goes when the job does. */
-    private fun onDisk(file: File) = MemoryUsageSetting.setupTempFileOnly().setTempDir(file.parentFile)
+    fun onDisk(file: File) = MemoryUsageSetting.setupTempFileOnly().setTempDir(file.parentFile)
 }
 
 /** The pages of a PDF as pictures, with Android's own reader. It can only do one thing at a time, so calls wait. */
@@ -231,6 +234,25 @@ class PdfPages(file: File) : AutoCloseable {
         }
     }
 
+    class Picture(val bitmap: Bitmap, val dotsPerInch: Double)
+
+    /** A page to keep, on white. A huge one gets fewer dots per inch, and one that [memory] has no room for throws. */
+    @Synchronized fun picture(number: Int, dotsPerInch: Int, memory: Long): Picture = page(number) { page ->
+        val wanted = dotsPerInch / 72.0
+        val scale = minOf(
+            wanted, Math.sqrt(MOST_PIXELS / page.width.coerceAtLeast(1) / page.height.coerceAtLeast(1)), LONGEST / maxOf(page.width, page.height, 1),
+        )
+        val width = (page.width * scale).roundToInt().coerceAtLeast(1)
+        val height = (page.height * scale).roundToInt().coerceAtLeast(1)
+        // Twice the picture, as a scan on the page is unpacked too, and it is packed again to be saved.
+        if (width.toLong() * height * 8 + 40_000_000 > memory) throw PdfProblem(PdfProblem.Kind.TOO_BIG)
+        val picture = createBitmap(width, height)
+        picture.eraseColor(Color.WHITE)
+        page.render(picture, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+        picture.setHasAlpha(false)
+        Picture(picture, if (scale < wanted) scale * 72 else dotsPerInch.toDouble())
+    }
+
     private fun <T> page(number: Int, use: (PdfRenderer.Page) -> T): T {
         check(!isClosed) { "closed" }
         return reader.openPage(number).use(use)
@@ -242,5 +264,11 @@ class PdfPages(file: File) : AutoCloseable {
         reader.close()
     }
 
-    private companion object { const val MOST_HEIGHT = 6000L }
+    private companion object {
+        const val MOST_HEIGHT = 6000L
+        /** About A2 at 300 dots per inch. In memory it takes 160 MB. */
+        const val MOST_PIXELS = 40_000_000.0
+        /** Longer than this, some formats and apps give up. */
+        const val LONGEST = 30_000.0
+    }
 }

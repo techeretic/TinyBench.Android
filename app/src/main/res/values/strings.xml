@@ -53,7 +53,6 @@
     <plurals name="merge_pdfs"><item quantity="one">Merge PDFs</item><item quantity="other">Merge %d PDFs</item></plurals>
     <string name="hint_files">Tap a file to view it.</string>
     <string name="add_file">Add a file</string>
-    <string name="change_file">Change the file</string>
     <string name="every_page">Every page</string>
     <string name="pages_label">Pages</string>
     <string name="fewer">Fewer</string>
@@ -160,4 +159,83 @@
     <string name="bad_name">That name can’t be used for a file. Try a different one.</string>
     <string name="none_done">None of these files could be done. The list says why.</string>
     <plurals name="some_missed"><item quantity="one">%d file couldn’t be done. Go back to the files to see why.</item><item quantity="other">%d files couldn’t be done. Go back to the files to see why.</item></plurals>
+
+    <plurals name="images"><item quantity="one">%d image</item><item quantity="other">%d images</item></plurals>
+    <string name="hint_photo_order">Tap a photo to view it. The arrows change the order.</string>
+    <string name="images_to_pdf_headline">Images\nto PDF</string>
+    <string name="images_to_pdf_summary">Turn photos and scans into one PDF.</string>
+    <string name="images_to_pdf_tagline">Photos and scans in one PDF</string>
+    <plurals name="make_pdf"><item quantity="one">Make a PDF</item><item quantity="other">Make a PDF</item></plurals>
+    <string name="page_size">Page size</string>
+    <string name="same_as_photo">Same as photo</string>
+    <string name="a4">A4</string>
+    <string name="letter">Letter</string>
+    <string name="white_margin">White margin</string>
+
+    <string name="pdf_to_images_headline">PDF\nto Images</string>
+    <string name="pdf_to_images_summary">Convert PDF pages to JPEG or PNG.</string>
+    <string name="pdf_to_images_tagline">Every page as a picture</string>
+    <plurals name="convert_pdfs"><item quantity="one">Convert PDF</item><item quantity="other">Convert %d PDFs</item></plurals>
+    <string name="resolution">Resolution</string>
+    <string name="normal">Normal</string>
+    <string name="high">High</string>
+    <string name="normal_note">150 dots per inch. Good for screens and messages.</string>
+    <string name="high_note">300 dots per inch. Sharp in print, but the files are bigger.</string>
+    <plurals name="makes_images"><item quantity="one">Makes %d image.</item><item quantity="other">Makes %d images.</item></plurals>
+    <string name="page_reduced">This page is huge, so its image has less detail than you chose.</string>
+    <string name="pdf_too_big_high">This device doesn’t have enough memory free for this PDF. Close other apps, or try Normal.</string>
+    <string name="pdf_too_big_page">This device doesn’t have enough memory free for this PDF. Close other apps, then try again.</string>
+    <string name="photo_too_big_whole">This photo is too big for this device. Close other apps, then try again.</string>
+
+    <string name="details_headline">EXIF Viewer\n&amp; Remover</string>
+    <string name="details_summary">See and strip photo location and camera data.</string>
+    <string name="details_tagline">Remove location and camera data</string>
+    <plurals name="clean_photos"><item quantity="one">Clean photo</item><item quantity="other">Clean %d photos</item></plurals>
+    <string name="hint_details">Tap a photo to see what it says about you.</string>
+    <string name="remove_what">Remove</string>
+    <string name="everything">Everything</string>
+    <string name="only_location">Only the location</string>
+    <string name="picker_hides_location">Android can hide the location when you pick from Photos. To see it, add the photo from Files.</string>
+    <string name="saved_as_jpeg">Android can’t save this kind of photo, so the clean copy is a JPEG.</string>
+    <string name="saved_as_png">Android can’t save this kind of photo, so the clean copy is a PNG.</string>
+    <string name="no_details">No location, date or camera details in this photo.</string>
+    <string name="photo">Photo</string>
+    <string name="details">Details</string>
+    <string name="yes">Yes</string>
+    <string name="location">Location</string>
+    <string name="coordinates">Coordinates</string>
+    <string name="altitude">Altitude</string>
+    <string name="direction">Direction</string>
+    <string name="date">Date</string>
+    <string name="taken">Taken</string>
+    <string name="time_zone">Time zone</string>
+    <string name="changed">Changed</string>
+    <string name="camera">Camera</string>
+    <string name="make">Make</string>
+    <string name="model">Model</string>
+    <string name="lens">Lens</string>
+    <string name="serial_number">Serial number</string>
+    <string name="shutter">Shutter</string>
+    <string name="aperture">Aperture</string>
+    <string name="iso">ISO</string>
+    <string name="focal_length">Focal length</string>
+    <string name="notes">Notes</string>
+    <string name="software">Software</string>
+    <string name="author">Author</string>
+    <string name="copyright">Copyright</string>
+    <string name="description">Description</string>
+    <string name="comment">Comment</string>
+    <string name="makers_notes">Camera maker’s notes</string>
+    <string name="other_hidden">Other hidden data</string>
+    <string name="picture">Picture</string>
+    <string name="size">Size</string>
+    <string name="type">Type</string>
+    <string name="colors">Colors</string>
+
+    <string name="convert_headline">HEIC &amp; RAW\nConverter</string>
+    <string name="convert_summary">Turn HEIC, camera RAW and other photos into JPEG, PNG or WebP.</string>
+    <string name="convert_tagline">To JPEG, PNG or WebP</string>
+    <plurals name="convert_photos"><item quantity="one">Convert photo</item><item quantity="other">Convert %d photos</item></plurals>
+    <string name="convert_to">Convert to</string>
+    <string name="convert_note">Date, camera and location come along. Android can hide the location when you pick from Photos: add the photo from Files to keep it.</string>
 </resources>

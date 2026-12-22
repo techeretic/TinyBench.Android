@@ -3,7 +3,11 @@ package tools.tinybench.android.job
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import tools.tinybench.android.R
+import tools.tinybench.android.core.ImageDetails.Removal
 import tools.tinybench.android.core.ImageFormat
+import tools.tinybench.android.core.ImagesToPdf.Paper
+import tools.tinybench.android.core.PdfToImages
+import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.generated.Catalog
@@ -17,6 +21,8 @@ enum class ToolKind(
     @param:StringRes val tagline: Int,
     @param:PluralsRes val action: Int,
     val takesPdfs: Boolean = false,
+    /** Its results are photos otherwise. */
+    val makesPdfs: Boolean = takesPdfs,
     /** Joins everything into one file, so the order matters. */
     val joins: Boolean = false,
     /** Works on one file at a time. */
@@ -37,10 +43,25 @@ enum class ToolKind(
         "organize-pdf", R.string.organize_headline, R.string.organize_summary, R.string.organize_tagline, R.plurals.save_pdf,
         takesPdfs = true, takesOne = true,
     ),
+    IMAGES_TO_PDF(
+        "images-to-pdf", R.string.images_to_pdf_headline, R.string.images_to_pdf_summary, R.string.images_to_pdf_tagline,
+        R.plurals.make_pdf, makesPdfs = true, joins = true,
+    ),
+    PDF_TO_IMAGES(
+        "pdf-to-images", R.string.pdf_to_images_headline, R.string.pdf_to_images_summary, R.string.pdf_to_images_tagline,
+        R.plurals.convert_pdfs, takesPdfs = true, makesPdfs = false,
+    ),
     COMPRESS(
         "image-compressor", R.string.compressor_headline, R.string.compressor_summary, R.string.compressor_tagline,
         R.plurals.compress_photos,
+    ),
+    DETAILS(
+        "remove-image-metadata", R.string.details_headline, R.string.details_summary, R.string.details_tagline, R.plurals.clean_photos,
+    ),
+    CONVERT(
+        "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
     );
+
 
     val tool: SiteTool = Catalog.tools.first { it.slug == slug }
     val category get() = tool.category
@@ -95,12 +116,21 @@ data class ToolOptions(
     val ranges: String = "",
     val turn: Turn = Turn.RIGHT,
     val turning: Turning = Turning.ALL,
+    val paper: Paper = Paper.FIT,
+    val hasMargin: Boolean = false,
+    val pagesAs: ImageFormat = ImageFormat.JPEG,
+    val resolution: Resolution = Resolution.NORMAL,
+    val onlySomePages: Boolean = false,
+    val removal: Removal = Removal.EVERYTHING,
+    val convertTo: ImageFormat = ImageFormat.JPEG,
 ) {
     val split: SplitWay get() = when (splitBy) {
         SplitBy.PAGE -> SplitWay.EveryPage
         SplitBy.COUNT -> SplitWay.Every(pagesPerFile)
         SplitBy.RANGES -> SplitWay.Ranges(ranges, rangesTogether)
     }
+    /** The numbers of the pages to make pictures of. */
+    fun pictured(count: Int) = PdfToImages.pages(ranges.takeIf { onlySomePages }, count)
     val turned: TurnWhich get() = when (turning) {
         Turning.ALL -> TurnWhich.All
         Turning.SIDEWAYS -> TurnWhich.Sideways

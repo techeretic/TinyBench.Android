@@ -5,12 +5,12 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Tool | iOS | Android | Notes |
 |---|---|---|---|
 | Image Compressor | Ready | **Ready** | WebP where iOS has HEIC and AVIF: Android can't write HEIC everywhere |
-| EXIF Viewer & Remover | Ready | To do | |
-| HEIC & RAW Converter | Ready | To do | Which RAW files open differs per phone |
+| EXIF Viewer & Remover | Ready | **Ready** | JPEG, PNG and WebP aren't compressed again. Other kinds become JPEG or PNG, also HEIC, which iOS keeps. Also says when a file hides more than it can list. Captions in IPTC count as that |
+| HEIC & RAW Converter | Ready | **Ready** | To JPEG, PNG or WebP, where iOS has HEIC and AVIF. Which RAW files open differs per phone |
 | Image to Text | Ready | To do | Needs a decision: Android has no text recognition of its own |
 | Background Remover | Ready | To do | Needs a decision: Android has none of its own |
-| Images to PDF | Ready | To do | |
-| PDF to Images | Ready | To do | |
+| Images to PDF | Ready | **Ready** | No paper scanner yet |
+| PDF to Images | Ready | **Ready** | |
 | Merge PDF | Ready | **Ready** | Keeps bookmarks, which iOS drops |
 | Split PDF | Ready | **Ready** | |
 | Rotate PDF | Ready | **Ready** | |
@@ -26,6 +26,7 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Three tabs, tool screen, results, viewer | Ready | |
 | Light and dark | Ready | |
 | Share sheet | Ready | Opens the app itself, as Android apps do |
+| Location of picked photos | Different | Android's photo picker takes it out before the app gets the photo. Files keeps it, and the tools say so |
 | Names of picked photos | Different | Android's photo picker gives a number ("24.webp") and hides the real name. Files and sharing give the name |
 | Reorder files | Different | Arrows in the row, where iOS drags |
 | PDF reader | Ready | Scroll, zoom, all pages. Text can't be selected yet, and links don't open |
