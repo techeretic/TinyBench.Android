@@ -16,5 +16,9 @@ Android can draw PDFs but not change them. Tried on 2026-12-21, on an Android 16
 - Forms can't be filled in with letters that the form's font lacks, such as Japanese. iOS can.
 - It can't read JPEG 2000 pictures, and people report slow or missing text in some files.
 
-**So:** use it, but only in `core/PdfFiles.kt`. Nothing else may import `com.tom_roush`, so our own code can replace it one
+**So:** use it, but only in `core/PdfFiles.kt` and `core/PageCopy.kt`. Nothing else may import `com.tom_roush`, so our own code can replace it one
 tool at a time. The iOS app has such code for Compress, Redact, Unlock and Forms (`TinyBenchCore`), and is the place to start.
+
+`PageCopy` replaces PdfBox's own `Splitter`. A page that anything still points at gets saved, and forms, links, tags and scripts
+can all point at pages, so a deleted page could stay in the file unseen. `PageCopy` only takes along what is known to be safe,
+and `PagesPdfTest` looks through the whole new file for what was deleted.

@@ -57,6 +57,15 @@ class AppTest {
         screen.onNode(hasTestTag("result") and hasScrollToNodeAction()).performScrollToNode(hasTestTag(tag))
     }
 
+    private fun editor(tag: String) = screen.onNodeWithTag(tag).also {
+        screen.onNode(hasTestTag("editor") and hasScrollToNodeAction()).performScrollToNode(hasTestTag(tag))
+    }
+
+    private fun sheet(page: Int) = screen.onNodeWithTag("sheet-$page").also {
+        screen.waitUntil(5_000) { model.job!!.arrangement != null }
+        screen.onNodeWithTag("organizer").performScrollToNode(hasTestTag("sheet-$page"))
+    }
+
     @Test fun opensAToolFromHomeAndGoesBack() {
         screen.onNodeWithTag("tool-image-compressor").performClick()
         screen.onNodeWithTag("run").assertIsNotEnabled()
@@ -136,6 +145,70 @@ class AppTest {
     @Test fun needsTwoPdfsToMerge() {
         open(Samples.pdf(folder, "Lease.pdf", 2), kind = ToolKind.MERGE)
         screen.onNodeWithTag("run").assertIsNotEnabled()
+    }
+
+    @Test fun splitsByTypedRangesAndSaysWhatIsWrong() {
+        open(Samples.pdf(folder, "Lease.pdf", 5), kind = ToolKind.SPLIT)
+        screen.onNodeWithTag("outcome").assertTextContains("Makes 5 files.")
+        screen.onNodeWithText("Custom ranges").performClick()
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("pages-typed").performTextReplacement("1-3, 9")
+        editor("outcome").assertTextContains("There is no page 9 in Lease.pdf. It has 5 pages.")
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("pages-typed").performTextReplacement("1-3, 5")
+        editor("outcome").assertTextContains("Makes 2 files.")
+        run()
+        assertEquals(listOf("Lease, pages 1-3.pdf", "Lease, page 5.pdf"), model.job!!.outputs.map { it.file.name })
+    }
+
+    @Test fun rotatesOnlySidewaysPages() {
+        open(PdfSamples.turned(folder), kind = ToolKind.ROTATE)
+        screen.onNodeWithText("Sideways ones").performClick()
+        editor("outcome").assertTextContains("Turns 2 of 5 pages, the ones wider than tall.")
+        run()
+        assertEquals(listOf(270, 90, 90, 180, 0), Look(model.job!!.outputs.single().file).rotations)
+    }
+
+    private fun organized() = Look(model.job!!.outputs.single().file).words
+
+    @Test fun organizesPages() {
+        open(PdfSamples.turned(folder), kind = ToolKind.ORGANIZE)
+        sheet(2).performClick()
+        screen.onNodeWithTag("selected").assertTextContains("1 selected")
+        screen.onNodeWithTag("action-delete").performClick()
+        screen.onNodeWithContentDescription("Undo").performClick()
+        screen.onNodeWithTag("action-move").performClick()
+        screen.onNodeWithText("To the start").performClick()
+        run()
+        assertEquals(listOf("Two", "One", "Three", "Four", "Five"), organized())
+        result("edit-again").performClick()
+        screen.onNodeWithTag("action-extract").performClick()
+        screen.waitUntil(10_000) { model.job!!.isFinished }
+        assertEquals(listOf("Two"), organized())
+        assertEquals("turned, extracted.pdf", model.job!!.outputs.single().file.name)
+    }
+
+    @Test fun movesAPageByDraggingIt() {
+        open(PdfSamples.turned(folder), kind = ToolKind.ORGANIZE)
+        sheet(3)
+        fun middle(page: Int) = screen.onNodeWithTag("sheet-$page").fetchSemanticsNode().boundsInRoot.center
+        fun drag(page: Int, onto: Int) {
+            val origin = screen.onNodeWithTag("organizer").fetchSemanticsNode().boundsInRoot.topLeft
+            val (from, to) = middle(page) - origin to middle(onto) - origin
+            screen.onNodeWithTag("organizer").performTouchInput {
+                down(from)
+                advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+                for (step in 1..10) moveTo(from + (to - from) * (step / 10f))
+                up()
+            }
+            screen.waitForIdle()
+        }
+        fun order() = model.job!!.arrangement!!.pages.map { it.number }
+        drag(1, onto = 3)
+        assertEquals(listOf(2, 3, 1, 4, 5), order())
+        drag(2, onto = 1)
+        assertEquals("goes by where the pages are now", listOf(3, 1, 2, 4, 5), order())
+        assertTrue("dragging isn't selecting", model.job!!.arrangement!!.selection.isEmpty())
     }
 
     @Test fun deletesItsCopiesWhenTheJobEnds() {

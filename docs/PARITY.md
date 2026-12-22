@@ -12,8 +12,10 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Images to PDF | Ready | To do | |
 | PDF to Images | Ready | To do | |
 | Merge PDF | Ready | **Ready** | Keeps bookmarks, which iOS drops |
-| Split, Rotate, Organize PDF Pages | Ready | To do | With PdfBox, see [PDF.md](PDF.md) |
-| Add Page Numbers, Watermark, Sign & Fill, Redact PDF | Ready | To do | Same |
+| Split PDF | Ready | **Ready** | |
+| Rotate PDF | Ready | **Ready** | |
+| Organize PDF Pages | Ready | **Ready** | When pages are left out, the copy loses tags for screen readers and attachments: they can lead to deleted pages |
+| Add Page Numbers, Watermark, Sign & Fill, Redact PDF | Ready | To do | With PdfBox, see [PDF.md](PDF.md) |
 | Compress, Protect, Unlock PDF | Ready | To do | Same |
 | PDF to Text | Ready | To do | Same. Scans need text recognition too |
 
@@ -32,5 +34,5 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Scan paper | To do | Comes with the PDF tools |
 | Tablet layout with two panes | To do | Tools and Files get wider tiles, but a tool stays one column |
 | Drag and drop | To do | |
-| Large text | Partly checked | Home, both tools and their results at 200%. Not yet Files, Settings and the viewers |
+| Large text | Partly checked | Home, Image Compressor, Merge and Organize at 200%. Not yet Files, Settings and the viewers |
 | TalkBack | Not checked | Buttons have names, but nobody has tried it yet |

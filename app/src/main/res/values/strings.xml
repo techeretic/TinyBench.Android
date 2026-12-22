@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">TinyBench</string>
     <string name="tab_tools">Tools</string>
     <string name="tab_files">Files</string>
@@ -51,6 +51,67 @@
     <string name="merge_summary">Combine several PDFs into one, in any order.</string>
     <string name="merge_tagline">Join several PDFs into one</string>
     <plurals name="merge_pdfs"><item quantity="one">Merge PDFs</item><item quantity="other">Merge %d PDFs</item></plurals>
+    <string name="hint_files">Tap a file to view it.</string>
+    <string name="add_file">Add a file</string>
+    <string name="change_file">Change the file</string>
+    <string name="every_page">Every page</string>
+    <string name="pages_label">Pages</string>
+    <string name="fewer">Fewer</string>
+    <string name="more">More</string>
+    <string name="type_pages" tools:ignore="TypographyDashes">Type the pages you want, like 1-3, 5, 8-10.</string>
+    <string name="not_a_range" tools:ignore="TypographyDashes">“%s” isn’t a page or a range. Use commas and hyphens, like 1-3, 5, 8-10.</string>
+    <string name="backwards">“%1$d-%2$d” goes backwards. Try %2$d-%1$d.</string>
+    <plurals name="no_such_page"><item quantity="one">There is no page %1$s in %2$s. It has %3$d page.</item><item quantity="other">There is no page %1$s in %2$s. It has %3$d pages.</item></plurals>
+
+    <string name="split_headline">Split\nPDF</string>
+    <string name="split_summary">Split a PDF into pages or custom ranges.</string>
+    <string name="split_tagline">One PDF into several</string>
+    <plurals name="split_pdfs"><item quantity="one">Split PDF</item><item quantity="other">Split %d PDFs</item></plurals>
+    <string name="split_into">Split into</string>
+    <string name="every_n_pages">Every N pages</string>
+    <string name="custom_ranges">Custom ranges</string>
+    <plurals name="pages_each"><item quantity="one">%d page in each file</item><item quantity="other">%d pages in each file</item></plurals>
+    <string name="ranges_together">Put all ranges in one file</string>
+    <plurals name="makes_files"><item quantity="one">Makes %d file.</item><item quantity="other">Makes %d files.</item></plurals>
+
+    <string name="rotate_headline">Rotate\nPDF</string>
+    <string name="rotate_summary">Rotate all pages, or just the ones that are sideways.</string>
+    <string name="rotate_tagline">Turn pages the right way up</string>
+    <plurals name="rotate_pdfs"><item quantity="one">Rotate PDF</item><item quantity="other">Rotate %d PDFs</item></plurals>
+    <string name="turn">Turn</string>
+    <string name="left">Left</string>
+    <string name="right">Right</string>
+    <string name="upside_down">Upside down</string>
+    <string name="which_pages">Which pages</string>
+    <string name="sideways_ones">Sideways ones</string>
+    <string name="chosen_pages">Chosen pages</string>
+    <string name="nothing_sideways">No page is wider than it is tall, so there is nothing to turn.</string>
+    <plurals name="turns_pages"><item quantity="one">Turns %1$d of %2$d page.</item><item quantity="other">Turns %1$d of %2$d pages.</item></plurals>
+    <plurals name="turns_sideways"><item quantity="one">Turns %1$d of %2$d page, the ones wider than tall.</item><item quantity="other">Turns %1$d of %2$d pages, the ones wider than tall.</item></plurals>
+    <string name="none_sideways">No page is sideways. This is the original.</string>
+
+    <string name="organize_headline">Organize\nPDF Pages</string>
+    <string name="organize_summary">Reorder, rotate, delete and extract pages.</string>
+    <string name="organize_tagline">Move, turn and delete pages</string>
+    <plurals name="save_pdf"><item quantity="one">Save PDF</item><item quantity="other">Save PDF</item></plurals>
+    <string name="organize_hint">Tap pages to select them. Hold and drag to move.</string>
+    <string name="none_selected">No page selected</string>
+    <string name="all_selected">All selected. One page has to stay.</string>
+    <plurals name="selected"><item quantity="one">%d selected</item><item quantity="other">%d selected</item></plurals>
+    <string name="select_all">Select all</string>
+    <string name="select_none">Select none</string>
+    <string name="edit_pages">Edit pages</string>
+    <string name="view_page">View page</string>
+    <string name="undo">Undo</string>
+    <string name="rotate">Rotate</string>
+    <string name="move">Move</string>
+    <string name="extract">Extract</string>
+    <string name="delete">Delete</string>
+    <string name="to_start">To the start</string>
+    <string name="earlier">One earlier</string>
+    <string name="later">One later</string>
+    <string name="to_end">To the end</string>
+
     <string name="view_pdf">View PDF</string>
     <string name="cant_show_pdf">This PDF can’t be shown.</string>
     <string name="page_of">Page %1$d of %2$d</string>

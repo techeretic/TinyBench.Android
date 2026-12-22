@@ -4,6 +4,8 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import tools.tinybench.android.R
 import tools.tinybench.android.core.ImageFormat
+import tools.tinybench.android.core.SplitWay
+import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.generated.Catalog
 import tools.tinybench.android.generated.SiteTool
 
@@ -17,10 +19,23 @@ enum class ToolKind(
     val takesPdfs: Boolean = false,
     /** Joins everything into one file, so the order matters. */
     val joins: Boolean = false,
+    /** Works on one file at a time. */
+    val takesOne: Boolean = false,
 ) {
     MERGE(
         "merge-pdf", R.string.merge_headline, R.string.merge_summary, R.string.merge_tagline, R.plurals.merge_pdfs,
         takesPdfs = true, joins = true,
+    ),
+    SPLIT(
+        "split-pdf", R.string.split_headline, R.string.split_summary, R.string.split_tagline, R.plurals.split_pdfs, takesPdfs = true,
+    ),
+    ROTATE(
+        "rotate-pdf", R.string.rotate_headline, R.string.rotate_summary, R.string.rotate_tagline, R.plurals.rotate_pdfs,
+        takesPdfs = true,
+    ),
+    ORGANIZE(
+        "organize-pdf", R.string.organize_headline, R.string.organize_summary, R.string.organize_tagline, R.plurals.save_pdf,
+        takesPdfs = true, takesOne = true,
     ),
     COMPRESS(
         "image-compressor", R.string.compressor_headline, R.string.compressor_summary, R.string.compressor_tagline,
@@ -34,7 +49,8 @@ enum class ToolKind(
     companion object {
         /** Tools that can work on files of all these types. */
         fun fitting(types: List<String?>) = entries.filter { kind ->
-            types.isNotEmpty() && types.all { if (kind.takesPdfs) it == PDF else it?.startsWith("image/") == true }
+            types.isNotEmpty() && (types.size == 1 || !kind.takesOne) &&
+                types.all { if (kind.takesPdfs) it == PDF else it?.startsWith("image/") == true }
         }
 
         const val PDF = "application/pdf"
@@ -52,6 +68,19 @@ enum class Shrink(val quality: Int, @param:StringRes val title: Int) {
     SMALLEST(45, R.string.smallest), BALANCED(70, R.string.balanced), BEST(88, R.string.best)
 }
 
+enum class SplitBy(@param:StringRes val title: Int) {
+    PAGE(R.string.every_page), COUNT(R.string.every_n_pages), RANGES(R.string.custom_ranges)
+}
+
+/** How far to turn, clockwise. */
+enum class Turn(val degrees: Int, @param:StringRes val title: Int) {
+    LEFT(270, R.string.left), RIGHT(90, R.string.right), AROUND(180, R.string.upside_down)
+}
+
+enum class Turning(@param:StringRes val title: Int) {
+    ALL(R.string.every_page), SIDEWAYS(R.string.sideways_ones), CHOSEN(R.string.chosen_pages)
+}
+
 /** What someone chose on the tool's screen. Each tool uses its own part. */
 data class ToolOptions(
     val shrink: Shrink = Shrink.BALANCED,
@@ -59,4 +88,23 @@ data class ToolOptions(
     val longest: Int? = null,
     /** Null picks one that suits the photo. */
     val compressTo: ImageFormat? = null,
-)
+    val splitBy: SplitBy = SplitBy.PAGE,
+    val pagesPerFile: Int = 2,
+    val rangesTogether: Boolean = false,
+    /** Pages someone typed. */
+    val ranges: String = "",
+    val turn: Turn = Turn.RIGHT,
+    val turning: Turning = Turning.ALL,
+) {
+    val split: SplitWay get() = when (splitBy) {
+        SplitBy.PAGE -> SplitWay.EveryPage
+        SplitBy.COUNT -> SplitWay.Every(pagesPerFile)
+        SplitBy.RANGES -> SplitWay.Ranges(ranges, rangesTogether)
+    }
+    val turned: TurnWhich get() = when (turning) {
+        Turning.ALL -> TurnWhich.All
+        Turning.SIDEWAYS -> TurnWhich.Sideways
+        Turning.CHOSEN -> TurnWhich.Chosen(ranges)
+    }
+}
+

@@ -41,6 +41,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -65,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -72,11 +74,15 @@ import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
 import tools.tinybench.android.core.FileName
 import tools.tinybench.android.core.ImageFormat
+import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.job.Exporting
 import tools.tinybench.android.job.Shrink
+import tools.tinybench.android.job.SplitBy
 import tools.tinybench.android.job.ToolJob
 import tools.tinybench.android.job.ToolKind
 import tools.tinybench.android.job.ToolOptions
+import tools.tinybench.android.job.Turn
+import tools.tinybench.android.job.Turning
 import tools.tinybench.android.job.ViewedFile
 
 /** One tool: its files and options, then the result. */
@@ -94,6 +100,8 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit) {
         if (job.isFinished) {
             BackHandler { job.editAgain() }
             Result(job) { job.viewing = it }
+        } else if (job.arrangement != null) {
+            PageOrganizer(job) { job.viewing = it }
         } else {
             Editor(job) { job.viewing = it }
         }
@@ -117,7 +125,7 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit) {
 
 /** The coloured heading of a tool. */
 @Composable
-private fun ToolBand(kind: ToolKind, count: Int, pages: Int = 0) = Column(Modifier.background(Theme.fill(kind.category))) {
+fun ToolBand(kind: ToolKind, count: Int, pages: Int = 0) = Column(Modifier.background(Theme.fill(kind.category))) {
     val ink = Theme.fillInk(kind.category)
     val detail: @Composable () -> Unit = {
         if (count > 0) {
@@ -146,7 +154,7 @@ private fun ToolBand(kind: ToolKind, count: Int, pages: Int = 0) = Column(Modifi
 
 @Composable
 private fun Editor(job: ToolJob, view: (ViewedFile) -> Unit) {
-    val pickers = rememberPickers(listOf(if (job.kind.takesPdfs) ToolKind.PDF else "image/*")) { job.add(it) }
+    val pickers = rememberPickers(listOf(if (job.kind.takesPdfs) ToolKind.PDF else "image/*"), job.kind.takesOne) { job.add(it) }
     Column {
         LazyColumn(Modifier.weight(1f).testTag("editor")) {
             item { ToolBand(job.kind, job.items.size, job.pages) }
@@ -156,7 +164,7 @@ private fun Editor(job: ToolJob, view: (ViewedFile) -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         if (job.kind.takesPdfs) {
                             BlockButton(
-                                stringResource(R.string.add_files), Modifier.testTag("add-files"), R.drawable.ic_add,
+                                stringResource(if (!job.kind.takesOne) R.string.add_files else if (job.items.isEmpty()) R.string.add_file else R.string.change_file), Modifier.testTag("add-files"), R.drawable.ic_add,
                                 enabled = !job.isWorking, onClick = pickers.files,
                             )
                         } else {
@@ -177,34 +185,37 @@ private fun Editor(job: ToolJob, view: (ViewedFile) -> Unit) {
                         }
                         Note(hint(job))
                     }
-                    if (job.items.isNotEmpty() && job.kind != ToolKind.MERGE) Options(job)
+                    if (job.items.isNotEmpty() && job.kind !in listOf(ToolKind.MERGE, ToolKind.ORGANIZE)) Options(job)
                 }
             }
         }
         Rule()
-        Column(
-            Modifier.align(Alignment.CenterHorizontally).widthIn(max = Theme.readableWidth).padding(horizontal = 20.dp, vertical = 14.dp),
-            Arrangement.spacedBy(10.dp),
-        ) {
-            if (job.isWorking) {
-                if (job.items.size > 1) {
-                    LinearProgressIndicator({ job.done.toFloat() / job.items.size }, Modifier.fillMaxWidth(), Theme.ink, Theme.row)
-                }
-                BlockButton(stringResource(R.string.working), onClick = job::cancel)
-            } else {
-                val count = job.items.size.coerceAtLeast(1)
-                BlockButton(
-                    pluralStringResource(job.kind.action, count, count), Modifier.testTag("run"), primary = true,
-                    enabled = job.canRun, onClick = job::run,
-                )
-            }
-            if (!isLargeText) {
-                Text(
-                    stringResource(R.string.promise), Modifier.fillMaxWidth(), style = Theme.small, color = Theme.muted,
-                    textAlign = TextAlign.Center,
-                )
-            }
+        Box(Modifier.align(Alignment.CenterHorizontally).widthIn(max = Theme.readableWidth).padding(horizontal = 20.dp, vertical = 14.dp)) {
+            RunBar(job)
         }
+    }
+}
+
+/** The tool's own button, and what happens to the files. */
+@Composable
+fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    if (job.isWorking) {
+        if (job.items.size > 1) {
+            LinearProgressIndicator({ job.done.toFloat() / job.items.size }, Modifier.fillMaxWidth(), Theme.ink, Theme.row)
+        }
+        BlockButton(stringResource(R.string.working), onClick = job::cancel)
+    } else {
+        val count = job.items.size.coerceAtLeast(1)
+        BlockButton(
+            pluralStringResource(job.kind.action, count, count), Modifier.testTag("run"), primary = true,
+            enabled = job.canRun, onClick = { job.run() },
+        )
+    }
+    if (!isLargeText) {
+        Text(
+            stringResource(R.string.promise), Modifier.fillMaxWidth(), style = Theme.small, color = Theme.muted,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -213,6 +224,7 @@ private fun hint(job: ToolJob) = when {
     job.items.isEmpty() -> job.kind.summary
     job.items.size < job.kind.fewest -> R.string.hint_one_more
     job.kind.joins -> R.string.hint_order
+    job.kind.takesPdfs -> R.string.hint_files
     else -> R.string.hint_photos
 }
 
@@ -239,7 +251,38 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             ) { set(options.copy(compressTo = it)) }
             Note(R.string.automatic_note)
         }
-        ToolKind.MERGE -> Unit
+        ToolKind.SPLIT -> {
+            val outcome: @Composable () -> Unit = { PlanOutcome(job.plan) { pluralStringResource(R.plurals.makes_files, it, it) } }
+            Choices(stringResource(R.string.split_into), SplitBy.entries, options.splitBy, { stringResource(it.title) }) {
+                set(options.copy(splitBy = it))
+            }
+            if (options.splitBy == SplitBy.COUNT) {
+                Stepper(
+                    pluralStringResource(R.plurals.pages_each, options.pagesPerFile, options.pagesPerFile), options.pagesPerFile, 2..999,
+                ) { set(options.copy(pagesPerFile = it)) }
+            }
+            if (options.splitBy == SplitBy.RANGES) {
+                Toggle(stringResource(R.string.ranges_together), options.rangesTogether) { set(options.copy(rangesTogether = it)) }
+                PagesField(options.ranges, { set(options.copy(ranges = it)) }, outcome)
+            } else {
+                outcome()
+            }
+        }
+        ToolKind.ROTATE -> {
+            Choices(stringResource(R.string.turn), Turn.entries, options.turn, { stringResource(it.title) }) { set(options.copy(turn = it)) }
+            Choices(stringResource(R.string.which_pages), Turning.entries, options.turning, { stringResource(it.title) }) {
+                set(options.copy(turning = it))
+            }
+            val outcome: @Composable () -> Unit = {
+                PlanOutcome(job.plan) { count ->
+                    val sideways = options.turning == Turning.SIDEWAYS
+                    if (sideways && count == 0) stringResource(R.string.nothing_sideways)
+                    else pluralStringResource(if (sideways) R.plurals.turns_sideways else R.plurals.turns_pages, job.pages, count, job.pages)
+                }
+            }
+            if (options.turning == Turning.CHOSEN) PagesField(options.ranges, { set(options.copy(ranges = it)) }, outcome) else outcome()
+        }
+        ToolKind.MERGE, ToolKind.ORGANIZE -> Unit
     }
 }
 
@@ -248,8 +291,17 @@ private fun Thumbnail(image: Bitmap?) = Box(Modifier.size(52.dp).background(Them
     if (image != null) Image(image.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
 }
 
+/** Drawn when it comes into view. */
 @Composable
-private fun JobRow(job: ToolJob, item: ToolJob.Item, view: (ViewedFile) -> Unit) = Column(Modifier.background(Theme.surface)) {
+private fun PdfThumbnail(file: File) {
+    val image by produceState<Bitmap?>(null, file) {
+        value = withContext(Dispatchers.IO) { runCatching { PdfFiles.firstPage(file, 200) }.getOrNull() }
+    }
+    Thumbnail(image)
+}
+
+@Composable
+fun JobRow(job: ToolJob, item: ToolJob.Item, view: (ViewedFile) -> Unit) = Column(Modifier.background(Theme.surface)) {
     val file = item.file
     val buttons: @Composable () -> Unit = {
         Row(Modifier.padding(end = 8.dp)) {
@@ -368,14 +420,14 @@ private fun Result(job: ToolJob, view: (ViewedFile) -> Unit) {
                     Rule()
                 }
             } else {
-                ToolBand(job.kind, job.outputs.size)
+                ToolBand(job.kind, job.outputs.size, job.outputs.sumOf { it.pages ?: 0 })
             }
         }
         if (single == null) {
             items(job.outputs, { it.id }) { output ->
                 Column(Modifier.background(Theme.surface).clickable(role = Role.Button) { view(viewed(output)) }) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-                        Thumbnail(output.thumbnail)
+                        if (output.pages != null) PdfThumbnail(output.file) else Thumbnail(output.thumbnail)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(output.file.name, style = Theme.bodyStrong, color = Theme.ink)
                             Text(facts(listOf(output)), style = Theme.small, color = Theme.muted)

@@ -15,7 +15,7 @@ Read `README.md` first. Rules that are easy to miss:
 - **Words:** plain and short, sentence case, in `strings.xml`. Errors say what to do next.
 - **Look:** square corners, 2dp ink rules, category colour for identity only.
 - **Test files are made in code.** Never commit a real document or photo.
-- **PdfBox stays in `core/PdfFiles.kt`,** so it can be replaced. `docs/PDF.md` says why it was chosen and what is weak.
+- **PdfBox stays in `core/PdfFiles.kt` and `core/PageCopy.kt`,** so it can be replaced. `docs/PDF.md` says why it was chosen and what is weak.
 - **Ask before adding a library,** and check its license.
 
 Good to know:

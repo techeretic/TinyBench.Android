@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
 import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
@@ -190,7 +191,7 @@ private fun ToolTile(kind: ToolKind, modifier: Modifier, open: () -> Unit) {
 /** The other way in: choose files first, then see which tools take them. */
 @Composable
 private fun FilesPage(picked: (List<Uri>) -> Unit) = Page { isWide ->
-    val pickers = rememberPickers(listOf("image/*", ToolKind.PDF), picked)
+    val pickers = rememberPickers(listOf("image/*", ToolKind.PDF), picked = picked)
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val title = stringResource(R.string.start_with_a_file)
@@ -224,10 +225,11 @@ class Pickers(val photos: () -> Unit, val files: () -> Unit)
 
 /** Android's own pickers. The app only gets what someone picks, so it needs no permission. */
 @Composable
-fun rememberPickers(types: List<String>, picked: (List<Uri>) -> Unit): Pickers {
+fun rememberPickers(types: List<String>, one: Boolean = false, picked: (List<Uri>) -> Unit): Pickers {
     val photos = rememberLauncherForActivityResult(PickMultipleVisualMedia()) { if (it.isNotEmpty()) picked(it) }
     val files = rememberLauncherForActivityResult(OpenMultipleDocuments()) { if (it.isNotEmpty()) picked(it) }
-    return Pickers({ photos.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { files.launch(types.toTypedArray()) })
+    val file = rememberLauncherForActivityResult(OpenDocument()) { if (it != null) picked(listOf(it)) }
+    return Pickers({ photos.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { (if (one) file else files).launch(types.toTypedArray()) })
 }
 
 /** "What do you want to do?" with the files someone picked or shared. */

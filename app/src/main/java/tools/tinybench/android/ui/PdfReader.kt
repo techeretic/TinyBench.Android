@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -35,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -48,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -59,6 +62,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -69,46 +73,50 @@ import tools.tinybench.android.R
 import tools.tinybench.android.core.PdfPages
 import tools.tinybench.android.job.ViewedFile
 
-private sealed interface Opened {
-    data object Not : Opened
-    data object Failed : Opened
-    class Pages(val pages: PdfPages) : Opened
+sealed interface OpenedPdf {
+    data object Not : OpenedPdf
+    data object Failed : OpenedPdf
+    class Pages(val pages: PdfPages) : OpenedPdf
+}
+
+/** A PDF that stays open while it is on screen. */
+@Composable
+fun openedPdf(file: File): State<OpenedPdf> = produceState<OpenedPdf>(OpenedPdf.Not, file) {
+    var pages: PdfPages? = null
+    try {
+        withContext(Dispatchers.IO) { pages = PdfPages(file) }
+        value = pages?.let { OpenedPdf.Pages(it) } ?: OpenedPdf.Failed
+        awaitDispose { }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        value = OpenedPdf.Failed
+    } finally {
+        // Waits for a page that is being drawn, so not on the main thread.
+        withContext(NonCancellable + Dispatchers.IO) { pages?.close() }
+    }
 }
 
 /** Reads a PDF: scroll, zoom, or see all pages at once and jump to one. */
 @Composable
 fun ColumnScope.PdfReader(file: ViewedFile) {
-    val opened by produceState<Opened>(Opened.Not, file) {
-        var pages: PdfPages? = null
-        try {
-            withContext(Dispatchers.IO) { pages = PdfPages(file.file) }
-            value = pages?.let { Opened.Pages(it) } ?: Opened.Failed
-            awaitDispose { }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            value = Opened.Failed
-        } finally {
-            // Waits for a page that is being drawn, so not on the main thread.
-            withContext(NonCancellable + Dispatchers.IO) { pages?.close() }
-        }
-    }
+    val opened by openedPdf(file.file)
     when (val now = opened) {
-        Opened.Not -> Box(Modifier.weight(1f).fillMaxWidth().background(Theme.sunken))
-        Opened.Failed -> Box(Modifier.weight(1f).fillMaxWidth().background(Theme.sunken), Alignment.Center) {
+        OpenedPdf.Not -> Box(Modifier.weight(1f).fillMaxWidth().background(Theme.sunken))
+        OpenedPdf.Failed -> Box(Modifier.weight(1f).fillMaxWidth().background(Theme.sunken), Alignment.Center) {
             Text(stringResource(R.string.cant_show_pdf), Modifier.padding(20.dp), style = Theme.body, color = Theme.ink)
         }
-        is Opened.Pages -> Reader(now.pages)
+        is OpenedPdf.Pages -> Reader(now.pages, file.page)
     }
 }
 
 @Composable
-private fun ColumnScope.Reader(pages: PdfPages) {
-    val list = rememberLazyListState()
+private fun ColumnScope.Reader(pages: PdfPages, start: Int) {
+    val list = rememberLazyListState(start.coerceAtMost(pages.count - 1))
     val scope = rememberCoroutineScope()
     var showsAll by rememberSaveable { mutableStateOf(false) }
     // The page that shows the most. Kept, because the list knows nothing while all pages are shown.
-    var page by rememberSaveable { mutableIntStateOf(0) }
+    var page by rememberSaveable { mutableIntStateOf(start) }
     LaunchedEffect(list) {
         snapshotFlow {
             val shown = list.layoutInfo
@@ -223,6 +231,16 @@ private fun AllPages(pages: PdfPages, page: Int, choose: (Int) -> Unit) = LazyVe
             )
         }
     }
+}
+
+/** One page in a square, turned as someone chose. */
+@Composable
+fun TurnedPage(pages: PdfPages, number: Int, turn: Int, modifier: Modifier = Modifier) = BoxWithConstraints(modifier.aspectRatio(1f), Alignment.Center) {
+    val shape by produceState(SHEET, pages, number) {
+        value = withContext(Dispatchers.IO) { runCatching { pages.shape(number) }.getOrDefault(SHEET) }
+    }
+    // Its longest side fills the square, so it fits whichever way it is turned.
+    Page(pages, number, 360, Modifier.requiredWidth(maxWidth / maxOf(shape, 1f)).rotate(turn.toFloat()))
 }
 
 /** A4, until the real shape is known. */
