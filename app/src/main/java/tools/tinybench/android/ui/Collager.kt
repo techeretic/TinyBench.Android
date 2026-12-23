@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -50,7 +49,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import java.text.NumberFormat
 import kotlin.math.roundToInt
 import tools.tinybench.android.R
 import tools.tinybench.android.core.Collage
@@ -102,9 +100,6 @@ fun ColumnScope.Collager(job: ToolJob) {
         }
     }
 }
-
-@Composable
-private fun percent(value: Double) = NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(value / 100)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

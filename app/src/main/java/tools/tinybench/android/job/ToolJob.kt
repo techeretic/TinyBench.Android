@@ -3,6 +3,7 @@ package tools.tinybench.android.job
 import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
 import android.view.DragAndDropPermissions
@@ -176,6 +177,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ToolKind.FIT -> options.limits != null
         ToolKind.TILES -> if (isOrdered) items.size > 1 && options.tiling.joined(photoSizes) != null else photoSizes.any { (options.tiling.tiles(it.width, it.height)?.size ?: 0) in 1..ImageTiles.MOST }
         ToolKind.COLLAGE -> collage != null
+        ToolKind.MARK -> !options.mark.isEmpty(logo != null)
         ToolKind.COMPARE -> comparing?.let { it.found != null && it.ssim != null } == true
         ToolKind.PDF_INFO -> info != foundInfo?.info
         ToolKind.SIGN -> signing?.let { it.isChanged && it.undrawable == null } == true
@@ -229,6 +231,17 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     private val collaging = if (kind == ToolKind.COLLAGE) Collaging() else null
     /** Null until two photos are there. */
     val collage get() = collaging?.takeIf { it.pieces.size > 1 }
+
+    /** What Add Text & Watermark puts on photos, unless that is text. */
+    var logo by mutableStateOf<Logo?>(null)
+        private set
+    class Logo(val name: String, val picture: Bitmap)
+
+    suspend fun pickLogo(uri: Uri) {
+        val file = bringIn(uri) ?: return
+        val picture = withContext(Dispatchers.IO) { runCatching { ImageFiles.picture(file, WORKING) }.getOrNull() }
+        if (picture == null) problem = Problem(R.string.cant_read) else logo = Logo(file.name, picture)
+    }
 
     /** The one photo, small enough to work on. */
     var preview by mutableStateOf<Bitmap?>(null)
@@ -740,6 +753,18 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
                 made = workspace.newFile(FileName.unique(FileName.adding("cropped", item.name), format.extension, taken))
                 try { ImageFiles.save(picture, file, made, format, 92) } finally { picture.recycle() }
+            }
+            ToolKind.MARK -> {
+                if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                val plain = ImageFiles.picture(file)
+                format = ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(plain) }
+                val picture = try { plain.copy(Bitmap.Config.ARGB_8888, true) } catch (e: OutOfMemoryError) { throw ImageProblem(ImageProblem.Kind.TOO_BIG, e) } finally { plain.recycle() }
+                try {
+                    options.mark.draw(Canvas(picture), picture.width, picture.height, logo?.picture)
+                    val name = if (options.keepsNames) FileName.withoutExtension(item.name) else FileName.adding("watermarked", item.name)
+                    made = workspace.newFile(FileName.unique(FileName.clean(name, format.extension), format.extension, taken))
+                    ImageFiles.save(picture, file, made, format, 92)
+                } finally { picture.recycle() }
             }
             ToolKind.CONVERT_IMAGE -> {
                 if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)

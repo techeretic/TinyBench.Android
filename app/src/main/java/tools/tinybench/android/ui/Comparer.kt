@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,7 +36,6 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import java.text.NumberFormat
 import kotlin.math.roundToInt
 import tools.tinybench.android.R
 import tools.tinybench.android.core.ImageComparison
@@ -57,7 +55,7 @@ fun ColumnScope.Comparer(job: ToolJob) {
             View.DIFFERENCE -> {
                 Choices(stringResource(R.string.show_as), Comparing.Style.entries, now.style, { stringResource(it.title) }) { now.style = it }
                 Small(stringResource(if (now.style == Comparing.Style.HEAT) R.string.heat_note else R.string.marked_note))
-                AmountRow(stringResource(R.string.threshold), number(now.threshold / 100.0, 2), "threshold", now.threshold, 0..50) { now.count(threshold = it) }
+                AmountRow(stringResource(R.string.threshold), decimal(now.threshold / 100.0, 2), "threshold", now.threshold, 0..50) { now.count(threshold = it) }
                 Toggle(stringResource(R.string.count_edges), now.countsEdges) { now.count(edges = it) }
             }
             else -> Unit
@@ -76,10 +74,6 @@ fun ColumnScope.Comparer(job: ToolJob) {
 
 @Composable
 private fun Small(text: String) = Text(text, style = Theme.small, color = Theme.muted)
-
-@Composable
-private fun number(value: Double, digits: Int): String =
-    NumberFormat.getInstance(LocalConfiguration.current.locales[0]).apply { minimumFractionDigits = digits; maximumFractionDigits = digits }.format(value)
 
 @Composable
 private fun Numbers(now: Comparing) = Column(Modifier.testTag("numbers").semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(8.dp)) {
@@ -107,9 +101,9 @@ private fun Numbers(now: Comparing) = Column(Modifier.testTag("numbers").semanti
         Text(stringResource(name), Modifier.weight(1f), style = Theme.body, color = Theme.muted)
         Text(value, style = Theme.bodyStrong, color = Theme.ink)
     }
-    fact(R.string.pixels_differ, stringResource(R.string.share_and_count, number(difference.share, 2), number(difference.differing.toDouble(), 0)))
-    fact(R.string.ssim, number(ssim, 4))
-    fact(R.string.psnr, if (difference.psnr.isInfinite()) stringResource(R.string.no_noise) else stringResource(R.string.decibels, number(difference.psnr, 2)))
+    fact(R.string.pixels_differ, stringResource(R.string.share_and_count, decimal(difference.share, 2), decimal(difference.differing.toDouble(), 0)))
+    fact(R.string.ssim, decimal(ssim, 4))
+    fact(R.string.psnr, if (difference.psnr.isInfinite()) stringResource(R.string.no_noise) else stringResource(R.string.decibels, decimal(difference.psnr, 2)))
     now.framed?.let { Small(stringResource(if (it.isSmaller) R.string.compared_smaller else R.string.compared_at, it.first.width, it.first.height)) }
     Small(stringResource(R.string.numbers_note))
 }

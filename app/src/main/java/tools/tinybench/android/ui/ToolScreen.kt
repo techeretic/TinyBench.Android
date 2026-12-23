@@ -390,6 +390,7 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             Note(R.string.convert_note)
         }
         ToolKind.TILES -> TilingOptions(job)
+        ToolKind.MARK -> MarkOptions(job)
         ToolKind.RESIZE -> ResizeOptions(job, ::set)
         ToolKind.CONVERT_IMAGE -> ConvertOptions(options, ::set)
         ToolKind.FIT -> FitOptions(options, ::set)

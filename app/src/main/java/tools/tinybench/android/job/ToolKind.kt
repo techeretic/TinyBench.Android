@@ -14,6 +14,7 @@ import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.PhotoText
+import tools.tinybench.android.core.PhotoMark
 import tools.tinybench.android.core.Resizing
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
@@ -122,6 +123,7 @@ enum class ToolKind(
     COMPARE("image-compare", R.string.compare_headline, R.string.compare_summary, R.string.compare_tagline, R.plurals.save_pictures, fewest = 2, most = 2),
     TILES("image-splitter", R.string.tiles_headline, R.string.tiles_summary, R.string.tiles_tagline, R.plurals.split_photos),
     COLLAGE("collage-maker", R.string.collage_headline, R.string.collage_summary, R.string.collage_tagline, R.plurals.make_collage, fewest = 2, most = Collage.MOST),
+    MARK("add-text-watermark", R.string.mark_headline, R.string.mark_summary, R.string.mark_tagline, R.plurals.mark_photos),
     CONVERT(
         "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
     ),
@@ -231,6 +233,9 @@ data class ToolOptions(
     val password: String = "",
     val repeated: String = "",
     val tiling: Tiling = Tiling(),
+    val mark: PhotoMark = PhotoMark(),
+    /** Otherwise the name says what was done. */
+    val keepsNames: Boolean = false,
     val resizing: Resizing = Resizing.WIDTH,
     /** Pixels, as someone typed them. Empty until there is a photo to go by. */
     val wide: String = "",

@@ -43,6 +43,8 @@ import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -57,6 +59,7 @@ import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.PdfInfo
 import tools.tinybench.android.core.PixelArea
+import tools.tinybench.android.core.PhotoMark
 import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.Tiling
 import tools.tinybench.android.job.ToolKind
@@ -406,6 +409,22 @@ class AppTest {
         screen.onNodeWithTag("take-out").performScrollTo().performClick()
         assertNull(model.job!!.collage)
         assertEquals(1, model.job!!.items.size)
+    }
+
+    @Test fun putsATextOnPhotos() {
+        open(Samples.photo(folder, "Tree.jpg"), Samples.photo(folder, "Lake.jpg"), kind = ToolKind.MARK)
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("mark-text").performTextReplacement("© Someone")
+        run()
+        assertEquals(listOf("Tree, watermarked.jpg", "Lake, watermarked.jpg"), model.job!!.outputs.map { it.file.name })
+        assertEquals(1200, model.job!!.outputs[0].image!!.width)
+        assertFalse(ImageFiles.picture(model.job!!.outputs[0].file).sameAs(ImageFiles.picture(File(folder, "Tree.jpg"))))
+        screen.runOnUiThread { model.job!!.let { it.editAgain(); it.options = it.options.copy(keepsNames = true, mark = it.options.mark.turnedInto(PhotoMark.Kind.LOGO)) } }
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        val job = model.job!!
+        runBlocking(Dispatchers.Main) { job.pickLogo(Uri.fromFile(File(folder, "Lake.jpg"))) }
+        run()
+        assertEquals("Tree.jpg", job.outputs[0].file.name)
     }
 
     @Test fun comparesTwoPhotos() {

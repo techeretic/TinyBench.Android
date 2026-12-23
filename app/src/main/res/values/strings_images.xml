@@ -178,6 +178,45 @@
     <string name="add_more_photos">Add photos (%1$d of %2$d)</string>
     <string name="some_left_out">Not every file could be read as a photo, so some are left out.</string>
 
+    <string name="mark_headline">Add Text &amp;\nWatermark</string>
+    <string name="mark_summary">Put a text or logo watermark, a copyright line or top and bottom captions on one photo or a whole batch.</string>
+    <string name="mark_tagline">Text, logo or captions on photos</string>
+    <plurals name="mark_photos"><item quantity="one">Mark photo</item><item quantity="other">Mark %d photos</item></plurals>
+    <string name="add_to_photo">Add</string>
+    <string name="logo">Logo</string>
+    <string name="captions">Captions</string>
+    <string name="mark_example">© Your name</string>
+    <string name="second_line">Second line</string>
+    <string name="top_text">Top text</string>
+    <string name="bottom_text">Bottom text</string>
+    <string name="font">Font</string>
+    <string name="face_sans">Sans</string>
+    <string name="face_bold">Bold</string>
+    <string name="face_script">Script</string>
+    <string name="face_serif">Serif</string>
+    <string name="face_mono">Mono</string>
+    <string name="opacity">Opacity</string>
+    <string name="rotation">Rotation</string>
+    <string name="degrees">%d°</string>
+    <string name="shadow">Shadow</string>
+    <string name="tiled">Repeat across the whole photo</string>
+    <string name="tile_spacing">Space between</string>
+    <string name="from_edge">Distance from the edge</string>
+    <string name="keep_names">Keep the file names</string>
+    <string name="mark_note">Sizes depend on each photo, so it looks the same on large and small ones.</string>
+    <string name="logo_hint">A PNG with a see-through background works best.</string>
+    <string name="mark_preview">The first photo with what you add</string>
+    <plurals name="first_of_photos"><item quantity="one">This is your photo.</item><item quantity="other">This is the first of %d photos. All get the same.</item></plurals>
+    <string name="place_top_left">Top left</string>
+    <string name="place_top">Top</string>
+    <string name="place_top_right">Top right</string>
+    <string name="place_left">Left</string>
+    <string name="place_middle">Middle</string>
+    <string name="place_right">Right</string>
+    <string name="place_bottom_left">Bottom left</string>
+    <string name="place_bottom">Bottom</string>
+    <string name="place_bottom_right">Bottom right</string>
+
     <string name="converter_headline">Image\nConverter</string>
     <string name="converter_summary">Convert images between PNG, JPEG, and WebP.</string>
     <string name="converter_tagline">To PNG, JPEG or WebP</string>

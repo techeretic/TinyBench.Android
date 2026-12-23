@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import java.text.NumberFormat
 import kotlin.math.roundToInt
 import tools.tinybench.android.R
 import tools.tinybench.android.core.ImageFormat
@@ -107,3 +109,12 @@ fun FitOptions(options: ToolOptions, set: (ToolOptions) -> Unit) = Column {
     }
     Toggle(stringResource(R.string.keeps_details), options.keepsDetails) { set(options.copy(keepsDetails = it)) }
 }
+
+@Composable
+fun decimal(value: Double, digits: Int): String =
+    NumberFormat.getInstance(LocalConfiguration.current.locales[0]).apply { minimumFractionDigits = digits; maximumFractionDigits = digits }.format(value)
+
+/** With one digit after the point. */
+@Composable
+fun percent(value: Double): String =
+    NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(value / 100)
