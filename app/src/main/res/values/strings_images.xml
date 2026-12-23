@@ -21,6 +21,26 @@
     <string name="enlarge">Allow enlarging small images</string>
     <string name="from_to_pixels">%1$d × %2$d → %3$d × %4$d</string>
 
+    <string name="crop_headline">Crop &amp; Rotate\nImage</string>
+    <string name="crop_summary">Crop to any aspect ratio, rotate, and flip.</string>
+    <string name="crop_tagline">Cut, turn or mirror a photo</string>
+    <plurals name="crop_photo"><item quantity="one">Crop photo</item><item quantity="other">Crop photos</item></plurals>
+    <string name="crop_size">%1$d × %2$d of %3$d × %4$d</string>
+    <string name="reset">Reset</string>
+    <string name="aspect_ratio">Aspect ratio</string>
+    <string name="free">Free</string>
+    <string name="rotate_left">Rotate left</string>
+    <string name="rotate_right">Rotate right</string>
+    <string name="mirror_across">Flip left and right</string>
+    <string name="mirror_down">Flip top and bottom</string>
+    <string name="crop_frame">Crop frame</string>
+    <string name="smaller_frame">Make the frame smaller</string>
+    <string name="larger_frame">Make the frame larger</string>
+    <string name="frame_left">Move the frame left</string>
+    <string name="frame_right">Move the frame right</string>
+    <string name="frame_up">Move the frame up</string>
+    <string name="frame_down">Move the frame down</string>
+
     <string name="converter_headline">Image\nConverter</string>
     <string name="converter_summary">Convert images between PNG, JPEG, and WebP.</string>
     <string name="converter_tagline">To PNG, JPEG or WebP</string>

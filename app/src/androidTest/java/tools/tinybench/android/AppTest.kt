@@ -55,6 +55,7 @@ import tools.tinybench.android.core.PageMark
 import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.PdfInfo
+import tools.tinybench.android.core.PixelArea
 import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.ToolKind
 
@@ -342,6 +343,20 @@ class AppTest {
         run()
         result("view-result").performClick()
         screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-count").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun cropsAndTurnsAPhoto() {
+        open(Samples.photo(folder, "Tree.jpg"), kind = ToolKind.CROP)
+        screen.onNodeWithTag("rotate-right").performScrollTo().performClick()
+        screen.onNodeWithText("800 × 1200 of 800 × 1200").assertExists()
+        screen.onNodeWithTag("rotate-left").performScrollTo().performClick()
+        screen.onNodeWithText("1:1").performScrollTo().performClick()
+        assertEquals(PixelArea(200, 0, 800, 800), model.job!!.crop!!.area)
+        val stage = screen.onNodeWithTag("crop-stage")
+        stage.performTouchInput { down(center); moveBy(Offset(-width * 0.05f, 0f)); moveBy(Offset(-width / 1f, 0f)); up() }
+        assertEquals(PixelArea(0, 0, 800, 800), model.job!!.crop!!.area)
+        run()
+        model.job!!.outputs.single().let { assertEquals(listOf("Tree, cropped.jpg", 800, 800), listOf(it.file.name, it.image!!.width, it.image.height)) }
     }
 
     @Test fun resizesConvertsAndFitsAPhoto() {

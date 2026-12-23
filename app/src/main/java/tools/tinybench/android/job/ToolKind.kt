@@ -106,6 +106,7 @@ enum class ToolKind(
         takesPdfs = true, makesPdfs = false, takesOne = true, makesText = true,
     ),
     RESIZE("image-resizer", R.string.resizer_headline, R.string.resizer_summary, R.string.resizer_tagline, R.plurals.resize_photos),
+    CROP("image-cropper", R.string.crop_headline, R.string.crop_summary, R.string.crop_tagline, R.plurals.crop_photo, takesOne = true),
     COMPRESS(
         "image-compressor", R.string.compressor_headline, R.string.compressor_summary, R.string.compressor_tagline,
         R.plurals.compress_photos,

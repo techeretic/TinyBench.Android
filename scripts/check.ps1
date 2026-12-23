@@ -14,14 +14,24 @@ if (-not (Invoke-Gradle ':app:assembleDebug', ':app:assembleDebugAndroidTest')) 
 "$(Took) built"
 $app = Get-Apk debug; $test = Get-Apk androidTest\debug
 $count = $devices.Count
+# Which parts are taken, as empty files: only one emulator can make each.
+$taken = Join-Path $Repo 'app\build\parts'
+if (Test-Path $taken) { Remove-Item $taken -Recurse -Force }
+New-Item -ItemType Directory $taken | Out-Null
+$parts = $count * 4
 $jobs = 0..($count - 1) | ForEach-Object {
-    Start-Job -ArgumentList $Adb, $devices[$_], $_, $count, $app, $test {
-        param($adb, $device, $index, $count, $app, $test)
+    Start-Job -ArgumentList $Adb, $devices[$_], $taken, $parts, $app, $test {
+        param($adb, $device, $taken, $parts, $app, $test)
         # A build signed differently can't be replaced. This is an emulator, so nothing is lost.
         & $adb -s $device uninstall tools.tinybench.android | Out-Null
         & $adb -s $device install -r -t $app | Out-Null
         & $adb -s $device install -r -t $test | Out-Null
-        & $adb -s $device shell am instrument -w -r --no-window-animation -e numShards $count -e shardIndex $index tools.tinybench.android.test/androidx.test.runner.AndroidJUnitRunner
+        # Each emulator takes the next part when it is free, so a slow one doesn't hold up the others.
+        foreach ($part in 0..($parts - 1)) {
+            try { [IO.File]::Open((Join-Path $taken $part), 'CreateNew').Close() } catch { continue }
+            "PART $part"
+            & $adb -s $device shell am instrument -w -r --no-window-animation -e numShards $parts -e shardIndex $part tools.tinybench.android.test/androidx.test.runner.AndroidJUnitRunner
+        }
     }
 }
 
@@ -47,8 +57,9 @@ foreach ($i in 0..($count - 1)) {
     $skipped = [regex]::Matches($r, 'INSTRUMENTATION_STATUS_CODE: -[34]').Count
     $ran += $ok + $failed; $bad += $failed + $skipped
     $end = ''
-    if ($r -notmatch 'INSTRUMENTATION_CODE: -1') { $bad++; $end = ', DID NOT FINISH' }
-    "$($devices[$i]): $ok passed, $failed failed, $skipped skipped$end"
+    $begun = [regex]::Matches($r, '(?m)^PART \d+').Count
+    if ([regex]::Matches($r, 'INSTRUMENTATION_CODE: -1').Count -ne $begun) { $bad++; $end = ', DID NOT FINISH' }
+    "$($devices[$i]): $ok passed, $failed failed, $skipped skipped, in $begun parts$end"
     foreach ($part in [regex]::Split($r, 'INSTRUMENTATION_STATUS_CODE: ')) {
         if ($part -match 'stack=([\s\S]{0,700})') { $stack = $matches[1]; [regex]::Match($part, 'test=(\w+)').Groups[1].Value; $stack }
     }

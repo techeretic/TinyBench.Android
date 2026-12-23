@@ -55,6 +55,7 @@ import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.RangeProblem
+import tools.tinybench.android.core.PhotoCrop
 import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.core.TextSummary
@@ -213,6 +214,13 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     /** What is put on the pages of the one file, and in its form. */
     var signing by mutableStateOf<Signing?>(null)
 
+    /** What is cut from the one photo. */
+    var crop by mutableStateOf<PhotoCrop?>(null)
+
+    /** The one photo, small enough to work on. */
+    var preview by mutableStateOf<Bitmap?>(null)
+        private set
+
     /** What the one file says about itself, and what someone made of it. */
     var info by mutableStateOf<PdfInfo?>(null)
     var foundInfo by mutableStateOf<PdfInfo.Found?>(null)
@@ -257,6 +265,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             redacting = null
             signing = null
             info = null
+            crop = null
+            preview = null
             foundInfo = null
             forgetPassword()
         }
@@ -279,11 +289,13 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                     }
                 }
                 val opened = if (kind == ToolKind.SIGN) withContext(Dispatchers.IO) { SignablePdf.open(file) } else null
+                val large = if (kind == ToolKind.CROP) withContext(Dispatchers.IO) { ImageFiles.picture(file, WORKING) } else null
                 val says = if (kind == ToolKind.PDF_INFO) withContext(Dispatchers.IO) { PdfInfo.read(file) } else null
                 update(item.id) { it.copy(file = file, state = state) }
                 if (kind == ToolKind.RESIZE && state is State.Photo && options.wide.isEmpty() && options.tall.isEmpty()) {
                     options = options.copy(wide = "${(state.summary.width / 2).coerceAtLeast(1)}", tall = "${(state.summary.height / 2).coerceAtLeast(1)}")
                 }
+                if (large != null && state is State.Photo && items.any { it.id == item.id }) { preview = large; crop = PhotoCrop(state.summary.width, state.summary.height) }
                 if (says != null && items.any { it.id == item.id }) { foundInfo = says; info = says.info }
                 if (opened != null && items.any { it.id == item.id }) signing = Signing(opened)
                 if (kind == ToolKind.ORGANIZE && state is State.Pdf && items.any { it.id == item.id }) {
@@ -590,6 +602,13 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 made = workspace.newFile(FileName.unique(name, format.extension, taken))
                 try { ImageFiles.save(picture, file, made, format, options.finish) } finally { picture.recycle() }
             }
+            ToolKind.CROP -> {
+                if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                val picture = (crop ?: error("no crop")).cut(file)
+                format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
+                made = workspace.newFile(FileName.unique(FileName.adding("cropped", item.name), format.extension, taken))
+                try { ImageFiles.save(picture, file, made, format, 92) } finally { picture.recycle() }
+            }
             ToolKind.CONVERT_IMAGE -> {
                 if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
                 format = options.imageTo
@@ -694,5 +713,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     private companion object {
         const val THUMBNAIL = 200
         const val PREVIEW = 900
+        /** For a photo that someone works on, which fills the screen. */
+        const val WORKING = 1600
     }
 }
