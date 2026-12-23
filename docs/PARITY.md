@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 35 ready, 48 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 36 ready, 47 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -81,7 +81,7 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 35 ready, 48 to do, 2
 | Image Splitter | **Ready** | Splits several photos at once. Makes separate files instead of a ZIP, and at most 1000 frames. Names say “part 1” or “row 1, column 2” |
 | Screenshot Beautifier | To do |  |
 | Crop & Rotate Image | **Ready** | Flipping mirrors what you see, also after turning. The website mirrors before it turns. Date, camera and location come along |
-| Image Color Picker | To do |  |
+| Image Color Picker | **Ready** | Buttons move the point by one pixel. Photos over 4096 pixels are picked from a smaller copy, and the app says so |
 | Favicon Generator | To do |  |
 
 ### Text

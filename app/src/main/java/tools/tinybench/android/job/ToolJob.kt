@@ -177,6 +177,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ToolKind.FIT -> options.limits != null
         ToolKind.TILES -> if (isOrdered) items.size > 1 && options.tiling.joined(photoSizes) != null else photoSizes.any { (options.tiling.tiles(it.width, it.height)?.size ?: 0) in 1..ImageTiles.MOST }
         ToolKind.COLLAGE -> collage != null
+        ToolKind.PICK_COLORS -> picking?.main?.isNotEmpty() == true
         ToolKind.MARK -> !options.mark.isEmpty(logo != null)
         ToolKind.COMPARE -> comparing?.let { it.found != null && it.ssim != null } == true
         ToolKind.PDF_INFO -> info != foundInfo?.info
@@ -243,6 +244,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         if (picture == null) problem = Problem(R.string.cant_read) else logo = Logo(file.name, picture)
     }
 
+    /** The one photo that colors are picked from. */
+    var picking by mutableStateOf<Picking?>(null)
+        private set
+
     /** The one photo, small enough to work on. */
     var preview by mutableStateOf<Bitmap?>(null)
         private set
@@ -292,6 +297,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             signing = null
             info = null
             crop = null
+            picking = null
             preview = null
             foundInfo = null
             forgetPassword()
@@ -318,11 +324,17 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 }
                 val opened = if (kind == ToolKind.SIGN) withContext(Dispatchers.IO) { SignablePdf.open(file) } else null
                 val large = if (kind == ToolKind.CROP) withContext(Dispatchers.IO) { ImageFiles.picture(file, WORKING) } else null
+                val pointed = if (kind == ToolKind.PICK_COLORS) withContext(Dispatchers.IO) {
+                    val photo = ImageFiles.inspect(file)
+                    if (!ImageFiles.fits(photo, Picking.LONGEST, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                    Picking(name, ImageFiles.picture(file, Picking.LONGEST), maxOf(photo.width, photo.height) > Picking.LONGEST)
+                } else null
                 val says = if (kind == ToolKind.PDF_INFO) withContext(Dispatchers.IO) { PdfInfo.read(file) } else null
                 // Before the photo counts as read, or the others would go on without it.
                 if (collaging != null && state is State.Photo) smallCopies[item.id] = withContext(Dispatchers.IO) { ImageFiles.picture(file, COLLAGED) }
                 update(item.id) { it.copy(file = file, state = state) }
                 if (kind == ToolKind.COMPARE) compare()
+                if (pointed != null && items.any { it.id == item.id }) picking = pointed
                 if (kind == ToolKind.RESIZE && state is State.Photo && options.wide.isEmpty() && options.tall.isEmpty()) {
                     options = options.copy(wide = "${(state.summary.width / 2).coerceAtLeast(1)}", tall = "${(state.summary.height / 2).coerceAtLeast(1)}")
                 }
@@ -373,6 +385,14 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         collage.add(new)
         // The list of files isn't seen any more, so a file that can't be read has to be told about.
         if (collage.pieces.size > 1 && items.removeAll { it.state is State.Failed }) problem = Problem(R.string.some_left_out)
+    }
+
+    private suspend fun saveColors() {
+        val now = picking ?: return
+        show(listOf(withContext(Dispatchers.IO) {
+            val to = workspace.newFile("${FileName.adding("colors", now.name)}.${now.code.ending}")
+            Output(to, now.code.mime, null, text = PdfText.write(now.text, to))
+        }))
     }
 
     private suspend fun saveCollage() {
@@ -461,6 +481,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             try {
                 when {
                     kind == ToolKind.COMPARE -> saveComparison()
+                    kind == ToolKind.PICK_COLORS -> saveColors()
                     kind == ToolKind.COLLAGE -> saveCollage()
                     kind == ToolKind.TILES && chosen.tiling.mode == Tiling.Mode.JOIN -> joinPhotos(chosen.tiling)
                     kind.joins -> join(chosen)
@@ -850,6 +871,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ImageProblem.Kind.LIMIT_TOO_LOW -> R.string.limit_too_low
         ImageProblem.Kind.NO_TILES -> R.string.no_tiles
         ImageProblem.Kind.ALL_EMPTY -> R.string.all_empty
+        ImageProblem.Kind.NO_GRAPHICS -> R.string.no_graphics
     }
 
     private fun describe(e: PdfProblem) = when (e.kind) {

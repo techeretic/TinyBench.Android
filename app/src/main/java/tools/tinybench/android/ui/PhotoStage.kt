@@ -28,11 +28,11 @@ import tools.tinybench.android.job.ToolJob
 
 /** For a tool that works on one photo: the photo, and below it, or next to it on a low or wide screen, what to do with it. */
 @Composable
-fun ColumnScope.PhotoStudio(job: ToolJob, photo: @Composable BoxScope.() -> Unit, choices: @Composable ColumnScope.() -> Unit) {
+fun ColumnScope.PhotoStudio(job: ToolJob, photo: @Composable BoxScope.() -> Unit, end: @Composable () -> Unit = { RunBar(job) }, choices: @Composable ColumnScope.() -> Unit) {
     val list: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier.verticalScroll(rememberScrollState()).testTag("choices").padding(20.dp), Arrangement.spacedBy(16.dp), content = choices)
     }
-    val run: @Composable (Modifier) -> Unit = { modifier -> Column(modifier) { Rule(); Box(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) { RunBar(job) } } }
+    val run: @Composable (Modifier) -> Unit = { modifier -> Column(modifier) { Rule(); Box(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) { end() } } }
     Rule()
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         val tall = maxHeight

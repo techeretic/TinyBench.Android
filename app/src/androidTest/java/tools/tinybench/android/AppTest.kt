@@ -30,6 +30,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
@@ -41,6 +42,8 @@ import java.io.File
 import kotlinx.coroutines.test.StandardTestDispatcher
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import kotlinx.coroutines.Dispatchers
@@ -88,6 +91,17 @@ class AppTest {
         screen.onNode(hasTestTag("result") and hasScrollToNodeAction()).performScrollToNode(hasTestTag(tag))
     }
 
+    /** The keyboard makes the page smaller, so a button could move just as it is tapped. */
+    private fun rename(name: String) {
+        val field = result("file-name")
+        field.performTextReplacement(name)
+        fun hasKeyboard() = ViewCompat.getRootWindowInsets(screen.activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        // A device with its own keys may never show one.
+        runCatching { screen.waitUntil(3_000) { hasKeyboard() } }
+        field.performImeAction()
+        screen.waitUntil(5_000) { !hasKeyboard() }
+    }
+
     private fun editor(tag: String) = screen.onNodeWithTag(tag).also {
         screen.onNode(hasTestTag("editor") and hasScrollToNodeAction()).performScrollToNode(hasTestTag(tag))
     }
@@ -124,7 +138,7 @@ class AppTest {
         open(Samples.photo(folder, "holiday.jpg"))
         run()
         result("result-facts").assertTextContains("smaller", substring = true)
-        result("file-name").performTextReplacement("beach/day")
+        rename("beach/day")
         result("view-result").performClick()
         screen.onNodeWithTag("viewer").assertIsDisplayed()
         assertEquals("beach-day.jpg", model.job!!.outputs.single().file.name)
@@ -427,6 +441,22 @@ class AppTest {
         assertEquals("Tree.jpg", job.outputs[0].file.name)
     }
 
+    @Test fun picksColorsFromAPhoto() {
+        val photo = createBitmap(400, 200).apply { for (y in 0 until 200) for (x in 0 until 400) setPixel(x, y, if (x < 300) Color.RED else Color.BLUE) }
+        open(File(folder, "Flag.png").also { file -> file.outputStream().use { photo.compress(Bitmap.CompressFormat.PNG, 100, it) } }, kind = ToolKind.PICK_COLORS)
+        screen.waitUntil(20_000) { model.job!!.picking != null }
+        screen.onNodeWithTag("pointed-color").assertTextContains("#ff0000")
+        screen.onNodeWithTag("pick").performScrollTo().performClick()
+        screen.onNodeWithTag("pick-stage").performTouchInput { down(center); moveTo(Offset(width * 0.9f, height / 2f)); up() }
+        screen.onNodeWithTag("pointed-color").assertTextContains("#0000ff")
+        screen.onNodeWithTag("pick").performScrollTo().performClick()
+        assertEquals(listOf(Color.BLUE, Color.RED), model.job!!.picking!!.picks)
+        run()
+        val output = model.job!!.outputs.single()
+        assertEquals("Flag, colors.css", output.file.name)
+        assertEquals(":root {\n  --color-1: #ff0000;\n  --color-2: #0000ff;\n}\n", output.file.readText())
+    }
+
     @Test fun comparesTwoPhotos() {
         open(Samples.photo(folder, "Before.jpg"), Samples.photo(folder, "After.jpg", quality = 20), Samples.photo(folder, "Third.jpg"), kind = ToolKind.COMPARE)
         assertEquals(R.string.too_many, model.job!!.problem?.text)
@@ -633,7 +663,7 @@ class AppTest {
         open(Samples.photo(folder, "holiday.jpg"))
         run()
         val first = model.job!!.outputs.single().file
-        result("file-name").performTextReplacement("Beach")
+        rename("Beach")
         result("use-elsewhere").performClick()
         screen.onNodeWithTag("use-in-image-compressor").assertDoesNotExist()
         screen.onNodeWithTag("use-in-merge-pdf").assertDoesNotExist()

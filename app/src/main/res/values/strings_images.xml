@@ -131,6 +131,7 @@
     <string name="too_many_frames" tools:ignore="PluralsCandidate">That makes more than %d frames. Make the frames larger.</string>
     <string name="no_tiles">These settings don’t work for this photo.</string>
     <string name="all_empty">Every frame is empty. Check the frame size and offset.</string>
+    <string name="no_graphics">The graphics chip of this device can’t do this.</string>
 
     <string name="collage_headline">Collage\nMaker</string>
     <string name="collage_summary">Make a photo collage: grids, mosaics and film strips for 2 to 12 photos, up to 4096 px.</string>
@@ -216,6 +217,26 @@
     <string name="place_bottom_left">Bottom left</string>
     <string name="place_bottom">Bottom</string>
     <string name="place_bottom_right">Bottom right</string>
+
+    <string name="pick_headline">Image Color\nPicker</string>
+    <string name="pick_summary">Pick colors from an image and get its main palette.</string>
+    <string name="pick_tagline">Color codes from a photo</string>
+    <plurals name="save_colors"><item quantity="one">Save main colors</item><item quantity="other">Save main colors</item></plurals>
+    <string name="at_pixel">At pixel %1$d, %2$d</string>
+    <string name="pixel_left">Left</string>
+    <string name="pixel_right">Right</string>
+    <string name="pixel_up">Up</string>
+    <string name="pixel_down">Down</string>
+    <string name="pick_color">Pick</string>
+    <string name="copy_code">Copy code</string>
+    <string name="copy_one">Copy %s</string>
+    <string name="picked_colors">Picked</string>
+    <string name="main_colors">Main colors</string>
+    <string name="pick_one">Pick %s</string>
+    <string name="number_of_colors">Number of main colors</string>
+    <string name="picked_smaller" tools:ignore="PluralsCandidate">This photo is large, so colors are picked from a copy of %1$d × %2$d pixels.</string>
+    <string name="pick_stage">Photo. Drag to point at a color.</string>
+    <string name="pick_state">%1$s at %2$d, %3$d</string>
 
     <string name="converter_headline">Image\nConverter</string>
     <string name="converter_summary">Convert images between PNG, JPEG, and WebP.</string>
