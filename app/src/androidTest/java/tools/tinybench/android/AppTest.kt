@@ -53,6 +53,7 @@ import tools.tinybench.android.core.FormField
 import tools.tinybench.android.core.FormField.Value
 import tools.tinybench.android.core.PageMark
 import tools.tinybench.android.core.SignablePdf
+import tools.tinybench.android.core.PdfInfo
 import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.ToolKind
 
@@ -340,6 +341,20 @@ class AppTest {
         run()
         result("view-result").performClick()
         screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-count").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun changesAndRemovesWhatAPdfSaysAboutItself() {
+        open(Samples.pdf(folder, "Plan.pdf", 1), kind = ToolKind.PDF_INFO)
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("info-title").performTextReplacement("The plan")
+        run()
+        assertEquals("Plan, edited.pdf", model.job!!.outputs.single().file.name)
+        assertEquals("The plan", PdfInfo.read(model.job!!.outputs.single().file).info.title)
+        screen.runOnUiThread { model.job!!.editAgain() }
+        editor("info-wipe").performClick()
+        screen.waitUntil(20_000) { model.job!!.isFinished }
+        assertEquals("Plan, clean.pdf", model.job!!.outputs.single().file.name)
+        assertTrue(PdfInfo.read(model.job!!.outputs.single().file).isEmpty)
     }
 
     @Test fun unlocksWithTheRightPasswordOnly() {

@@ -43,6 +43,7 @@ import tools.tinybench.android.core.PageArrangement
 import tools.tinybench.android.core.PageSize
 import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfFiles
+import tools.tinybench.android.core.PdfInfo
 import tools.tinybench.android.core.PdfLocks
 import tools.tinybench.android.core.PdfPages
 import tools.tinybench.android.core.PdfProblem
@@ -165,11 +166,15 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES, ToolKind.NUMBERS, ToolKind.WATERMARK -> (plan as? Plan.Count)?.let { it.count > 0 } == true
         ToolKind.ORGANIZE -> arrangement != null
         ToolKind.REDACT -> redacting?.items?.all?.isNotEmpty() == true
+        ToolKind.PDF_INFO -> info != foundInfo?.info
         ToolKind.SIGN -> signing?.let { it.isChanged && it.undrawable == null } == true
         ToolKind.PROTECT -> PdfLocks.accepts(options.password) && options.password == options.repeated
         ToolKind.UNLOCK -> lock == Lock.LIMITS || (lock == Lock.PASSWORD && options.password.isNotEmpty())
         else -> true
     }
+
+    val canWipe get() = !isWorking && foundInfo?.isEmpty == false
+    private var isWiping = false
 
     /** What Unlock PDF has to undo. */
     enum class Lock { PASSWORD, LIMITS, NOTHING }
@@ -202,6 +207,11 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** What is put on the pages of the one file, and in its form. */
     var signing by mutableStateOf<Signing?>(null)
+
+    /** What the one file says about itself, and what someone made of it. */
+    var info by mutableStateOf<PdfInfo?>(null)
+    var foundInfo by mutableStateOf<PdfInfo.Found?>(null)
+        private set
 
     /** How many files or pages these choices come to, or what is wrong with them. Null before any file is read. */
     val plan: Plan? get() {
@@ -241,6 +251,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             arrangement = null
             redacting = null
             signing = null
+            info = null
+            foundInfo = null
             forgetPassword()
         }
         return (if (kind.takesOne) uris.take(1) else uris).map(::add)
@@ -262,7 +274,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                     }
                 }
                 val opened = if (kind == ToolKind.SIGN) withContext(Dispatchers.IO) { SignablePdf.open(file) } else null
+                val says = if (kind == ToolKind.PDF_INFO) withContext(Dispatchers.IO) { PdfInfo.read(file) } else null
                 update(item.id) { it.copy(file = file, state = state) }
+                if (says != null && items.any { it.id == item.id }) { foundInfo = says; info = says.info }
                 if (opened != null && items.any { it.id == item.id }) signing = Signing(opened)
                 if (kind == ToolKind.ORGANIZE && state is State.Pdf && items.any { it.id == item.id }) {
                     arrangement = PageArrangement(state.summary.pages)
@@ -323,7 +337,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     fun remove(id: String) {
         items.removeAll { it.id == id }
-        if (items.isEmpty()) { arrangement = null; redacting = null; signing = null }
+        if (items.isEmpty()) { arrangement = null; redacting = null; signing = null; info = null; foundInfo = null }
         forgetPassword()
     }
 
@@ -338,9 +352,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     /** Back to the files and options. */
     fun editAgain() = outputs.clear()
 
-    /** [extracting] makes a PDF of only the selected pages. */
-    fun run(extracting: Boolean = false) {
-        if (!canRun) return
+    /** [extracting] makes a PDF of only the selected pages, and [wiping] one that says nothing about itself. */
+    fun run(extracting: Boolean = false, wiping: Boolean = false) {
+        if (if (wiping) !canWipe else !canRun) return
+        isWiping = wiping
         isWorking = true
         done = 0
         part = 0f
@@ -479,6 +494,11 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val to = place(FileName.adding(if (signing.items.all.isEmpty()) "filled" else "signed", item.name))
                 val made = signing.document.save(signing.items.all, signing.values, signing.isPermanent && signing.hasForm, to) { goOn(); part = it }
                 listOf(output(to, made, if (signing.hasSignature) R.string.is_a_picture else null, signing.document.isSigned))
+            }
+            ToolKind.PDF_INFO -> {
+                val to = place(FileName.adding(if (isWiping) "clean" else "edited", item.name))
+                val made = PdfInfo.write(file, if (isWiping) null else info, to)
+                listOf(output(to, made.summary, isSigned = made.brokeSignature))
             }
             ToolKind.PROTECT -> {
                 val to = place(FileName.adding("protected", item.name))

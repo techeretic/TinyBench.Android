@@ -200,7 +200,7 @@ private fun <T : Any> ChoiceView(job: DeskJob, choice: Choice<T>) {
 
 /** A choice with too many values to show. A tap opens them. */
 @Composable
-private fun PickerButton(label: String, value: String, tag: String, swatch: Color? = null, open: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+fun PickerButton(label: String, value: String, tag: String, swatch: Color? = null, open: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(label, Modifier.clearAndSetSemantics { }, style = Theme.smallStrong, color = Theme.ink)
     Row(
         Modifier.testTag(tag).fillMaxWidth().defaultMinSize(minHeight = 48.dp).background(Theme.surface).border(Theme.rule, Theme.ink)

@@ -68,6 +68,15 @@ function Tap($match, [switch]$Long, [int]$Scrolls = 6) {
     throw "Not found: $match"
 }
 function Write-In($label, $text) { Tap $label; Invoke-Adb shell input text ($text -replace ' ', '%s') }
+# Puts a file in Downloads, where the file picker finds it. Remove-Sample takes it away again.
+function Send-Sample($file, $name = (Split-Path $file -Leaf)) {
+    Invoke-Adb push $file "/sdcard/Download/$name" | Out-Null
+    Invoke-Adb shell content call --uri content://media --method scan_file --arg "/sdcard/Download/$name" | Out-Null
+}
+function Remove-Sample($name) {
+    Invoke-Adb shell rm "/sdcard/Download/$name"
+    Invoke-Adb shell content call --uri content://media --method scan_file --arg "/sdcard/Download/$name" | Out-Null
+}
 function Open-Tool($name, [switch]$Dark) {
     Invoke-Adb shell cmd uimode night $(if ($Dark) { 'yes' } else { 'no' }) | Out-Null
     Invoke-Adb shell am start -S -W -n "$App/.MainActivity" | Out-Null

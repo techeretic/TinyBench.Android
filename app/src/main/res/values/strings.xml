@@ -309,6 +309,23 @@
     <string name="not_the_same">The passwords aren’t the same.</string>
     <string name="keep_password">Keep the password somewhere safe. Without it, nobody can open the file, not even you. TinyBench doesn’t save it.</string>
 
+    <string name="info_headline">PDF Metadata\nEditor</string>
+    <string name="info_summary">View, edit, or wipe a PDF’s title, author and other details.</string>
+    <string name="info_tagline">See and change the hidden details</string>
+    <string name="info_title">Title</string>
+    <string name="info_author">Author</string>
+    <string name="info_subject">Subject</string>
+    <string name="info_keywords">Keywords, with commas between them</string>
+    <string name="info_creator">Creator (app that made it)</string>
+    <string name="info_producer">Producer (PDF library)</string>
+    <string name="info_created">Created</string>
+    <string name="info_modified">Modified</string>
+    <string name="not_set">Not set</string>
+    <string name="info_copy">This PDF has a second copy of its details (XMP). It is removed when you save, so it can’t say something else.</string>
+    <string name="info_reset">Undo my changes</string>
+    <string name="info_wipe">Remove all metadata</string>
+    <string name="info_wipe_note">This also removes what apps noted about single pages and pictures. Photos inside the PDF can still hold their own details.</string>
+    <string name="info_nothing">This PDF has no metadata.</string>
     <string name="unlock_headline">Unlock\nPDF</string>
     <string name="unlock_summary">Remove the password from a PDF you can open.</string>
     <string name="unlock_tagline">Take off a password you know</string>

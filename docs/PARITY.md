@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 26 ready, 57 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 27 ready, 56 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -54,7 +54,7 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 26 ready, 57 to do, 2
 | PDF to Images | **Ready** |  |
 | PDF to Text | **Ready** |  |
 | Make PDF Searchable | To do | If Tesseract and PdfBox can do it well |
-| PDF Metadata Editor | To do |  |
+| PDF Metadata Editor | **Ready** | "Remove all metadata" also clears what apps noted about single pages and pictures, which the website leaves. Dates that nobody changed keep their time zone |
 
 ### Images
 

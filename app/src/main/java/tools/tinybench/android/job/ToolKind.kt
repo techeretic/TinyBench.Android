@@ -87,6 +87,10 @@ enum class ToolKind(
         "unlock-pdf", R.string.unlock_headline, R.string.unlock_summary, R.string.unlock_tagline, R.plurals.unlock_pdf,
         takesPdfs = true, takesOne = true,
     ),
+    PDF_INFO(
+        "pdf-metadata", R.string.info_headline, R.string.info_summary, R.string.info_tagline, R.plurals.save_pdf,
+        takesPdfs = true, takesOne = true,
+    ),
     IMAGES_TO_PDF(
         "images-to-pdf", R.string.images_to_pdf_headline, R.string.images_to_pdf_summary, R.string.images_to_pdf_tagline,
         R.plurals.make_pdf, makesPdfs = true, joins = true,

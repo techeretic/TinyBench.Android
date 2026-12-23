@@ -420,6 +420,7 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             }
         }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
+        ToolKind.PDF_INFO -> InfoOptions(job)
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
         // The others have none, or have a screen of their own.
         else -> Unit
