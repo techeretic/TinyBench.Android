@@ -4,6 +4,7 @@ import android.graphics.Color
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import tools.tinybench.android.R
+import tools.tinybench.android.core.Collage
 import tools.tinybench.android.core.ImageDetails.Removal
 import tools.tinybench.android.core.ImageFormat
 import tools.tinybench.android.core.ImageResizer
@@ -120,6 +121,7 @@ enum class ToolKind(
     FIT("fit-upload", R.string.fit_headline, R.string.fit_summary, R.string.fit_tagline, R.plurals.prepare_photos),
     COMPARE("image-compare", R.string.compare_headline, R.string.compare_summary, R.string.compare_tagline, R.plurals.save_pictures, fewest = 2, most = 2),
     TILES("image-splitter", R.string.tiles_headline, R.string.tiles_summary, R.string.tiles_tagline, R.plurals.split_photos),
+    COLLAGE("collage-maker", R.string.collage_headline, R.string.collage_summary, R.string.collage_tagline, R.plurals.make_collage, fewest = 2, most = Collage.MOST),
     CONVERT(
         "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
     ),

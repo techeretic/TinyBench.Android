@@ -45,6 +45,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -372,6 +373,39 @@ class AppTest {
         editor("frame-tall").performTextReplacement("32")
         run()
         assertEquals("Hero, part 1.png", model.job!!.outputs.single().file.name)
+    }
+
+    @Test fun makesACollage() {
+        val colors = listOf(Color.RED, Color.GREEN, Color.BLUE)
+        val photos = colors.mapIndexed { index, color ->
+            File(folder, "Photo $index.png").also { file -> createBitmap(300, 200).apply { eraseColor(color) }.let { file.outputStream().use { out -> it.compress(Bitmap.CompressFormat.PNG, 100, out) } } }
+        }
+        val bad = File(folder, "Bad.png").apply { writeText("not a photo") }
+        open(*photos.toTypedArray(), bad, kind = ToolKind.COLLAGE)
+        screen.waitUntil(20_000) { model.job!!.collage != null }
+        assertEquals(R.string.some_left_out, model.job!!.problem?.text)
+        screen.onNodeWithText("OK").performClick()
+        screen.onNodeWithTag("layout-COLUMNS_3").performScrollTo().performClick()
+        // The first photo is dropped on the last one.
+        screen.onNodeWithTag("collage-stage").performTouchInput {
+            val reach = minOf(width, height) / 3f
+            down(center - Offset(reach, 0f)); moveTo(center); moveTo(center + Offset(reach, 0f)); up()
+        }
+        assertEquals(listOf("Photo 2.png", "Photo 1.png", "Photo 0.png"), model.job!!.collage!!.pieces.map { it.name })
+        run()
+        val output = model.job!!.outputs.single()
+        assertEquals("Collage.jpg", output.file.name)
+        val made = ImageFiles.picture(output.file)
+        assertEquals(2048 to 2048, made.width to made.height)
+        for ((x, color) in listOf(340 to Color.BLUE, 1024 to Color.GREEN, 1700 to Color.RED, 5 to Color.WHITE)) {
+            val found = made.getPixel(x, 1024)
+            assertTrue("$x", listOf(Color.red(found) - Color.red(color), Color.green(found) - Color.green(color), Color.blue(found) - Color.blue(color)).all { kotlin.math.abs(it) < 12 })
+        }
+        screen.onNodeWithTag("edit-again").performScrollTo().performClick()
+        screen.onNodeWithTag("take-out").performScrollTo().performClick()
+        screen.onNodeWithTag("take-out").performScrollTo().performClick()
+        assertNull(model.job!!.collage)
+        assertEquals(1, model.job!!.items.size)
     }
 
     @Test fun comparesTwoPhotos() {

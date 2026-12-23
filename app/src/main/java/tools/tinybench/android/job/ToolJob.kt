@@ -29,6 +29,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
+import tools.tinybench.android.core.Collage
 import tools.tinybench.android.core.BackgroundRemover
 import tools.tinybench.android.core.FileName
 import tools.tinybench.android.core.FormField
@@ -174,6 +175,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ToolKind.RESIZE -> items.all { item -> (item.state as? State.Photo)?.summary?.let { options.resized(it.width, it.height) } != null }
         ToolKind.FIT -> options.limits != null
         ToolKind.TILES -> if (isOrdered) items.size > 1 && options.tiling.joined(photoSizes) != null else photoSizes.any { (options.tiling.tiles(it.width, it.height)?.size ?: 0) in 1..ImageTiles.MOST }
+        ToolKind.COLLAGE -> collage != null
         ToolKind.COMPARE -> comparing?.let { it.found != null && it.ssim != null } == true
         ToolKind.PDF_INFO -> info != foundInfo?.info
         ToolKind.SIGN -> signing?.let { it.isChanged && it.undrawable == null } == true
@@ -223,6 +225,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     /** The two photos that are compared. */
     var comparing by mutableStateOf<Comparing?>(null)
         private set
+
+    private val collaging = if (kind == ToolKind.COLLAGE) Collaging() else null
+    /** Null until two photos are there. */
+    val collage get() = collaging?.takeIf { it.pieces.size > 1 }
 
     /** The one photo, small enough to work on. */
     var preview by mutableStateOf<Bitmap?>(null)
@@ -300,6 +306,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val opened = if (kind == ToolKind.SIGN) withContext(Dispatchers.IO) { SignablePdf.open(file) } else null
                 val large = if (kind == ToolKind.CROP) withContext(Dispatchers.IO) { ImageFiles.picture(file, WORKING) } else null
                 val says = if (kind == ToolKind.PDF_INFO) withContext(Dispatchers.IO) { PdfInfo.read(file) } else null
+                // Before the photo counts as read, or the others would go on without it.
+                if (collaging != null && state is State.Photo) smallCopies[item.id] = withContext(Dispatchers.IO) { ImageFiles.picture(file, COLLAGED) }
                 update(item.id) { it.copy(file = file, state = state) }
                 if (kind == ToolKind.COMPARE) compare()
                 if (kind == ToolKind.RESIZE && state is State.Photo && options.wide.isEmpty() && options.tall.isEmpty()) {
@@ -323,6 +331,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             } catch (_: Exception) { // Other apps' files can fail in any way.
                 update(item.id) { it.copy(state = State.Failed(R.string.cant_read)) }
             }
+            collect()
         }
     }
 
@@ -334,6 +343,37 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             Comparing.Shot(item.file ?: return, item.name, photo.width, photo.height)
         }
         comparing = Comparing(scope, shots[0], shots[1]) { problem = Problem(describe(it)); comparing = null }
+    }
+
+    /** Photos that are not in the collage yet. */
+    private val smallCopies = mutableMapOf<String, Bitmap>()
+
+    /** Puts new photos in the collage once all are read, so that they stay in the order they were picked in. */
+    private fun collect() {
+        val collage = collaging ?: return
+        if (items.any { it.state == State.Reading }) return
+        val new = items.mapNotNull { item ->
+            val photo = (item.state as? State.Photo)?.summary ?: return@mapNotNull null
+            Collaging.Piece(item.id, item.file ?: return@mapNotNull null, item.name, photo.width, photo.height, smallCopies.remove(item.id) ?: return@mapNotNull null)
+        }
+        smallCopies.clear()
+        collage.add(new)
+        // The list of files isn't seen any more, so a file that can't be read has to be told about.
+        if (collage.pieces.size > 1 && items.removeAll { it.state is State.Failed }) problem = Problem(R.string.some_left_out)
+    }
+
+    private suspend fun saveCollage() {
+        val plan = collage?.plan ?: return
+        val made = withContext(Dispatchers.IO) {
+            var started = 0
+            val picture = Collage.write(plan.size, plan.cells, plan.pieces.map { it.placed }, plan.style, plan.isBlurred) { index, side ->
+                ensureActive()
+                done = started++.coerceAtMost(plan.pieces.size)
+                ImageFiles.picture(plan.pieces[index].file, side)
+            }
+            try { picture(picture, "Collage", plan.format) } finally { picture.recycle() }
+        }
+        show(listOf(made))
     }
 
     /** A page with what its form says now, and its size. Null if it can't be shown. */
@@ -377,6 +417,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     fun remove(id: String) {
         items.removeAll { it.id == id }
+        collaging?.remove(id)
         if (items.isEmpty()) { arrangement = null; redacting = null; signing = null; info = null; foundInfo = null }
         forgetPassword()
     }
@@ -407,6 +448,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             try {
                 when {
                     kind == ToolKind.COMPARE -> saveComparison()
+                    kind == ToolKind.COLLAGE -> saveCollage()
                     kind == ToolKind.TILES && chosen.tiling.mode == Tiling.Mode.JOIN -> joinPhotos(chosen.tiling)
                     kind.joins -> join(chosen)
                     else -> each(chosen, extracting)
@@ -807,5 +849,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         const val PREVIEW = 900
         /** For a photo that someone works on, which fills the screen. */
         const val WORKING = 1600
+        /** How large a photo is shown in a collage. */
+        const val COLLAGED = 1000
     }
 }

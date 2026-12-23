@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 33 ready, 50 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 34 ready, 49 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -74,7 +74,7 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 33 ready, 50 to do, 2
 | Fit This Upload | **Ready** | Takes several photos at once. Without the switch, no details are kept |
 | Image Resizer | **Ready** | Date, camera and location come along, as in the app's other photo tools. The website leaves them out |
 | Photo Editor | To do |  |
-| Collage Maker | To do |  |
+| Collage Maker | **Ready** | Two fingers make a photo larger. Buttons and screen reader actions replace the website’s keys. A file that can’t be read is left out |
 | Passport & ID Photo Maker | Needs a decision | Needs a new model, as a large or optional download |
 | Add Text & Watermark to Images | To do |  |
 | Image Compare | **Ready** | Compares at up to 8.3 megapixels, as much as a 4K screen, to fit in memory. The website goes up to 16. Saves both pictures at once |
