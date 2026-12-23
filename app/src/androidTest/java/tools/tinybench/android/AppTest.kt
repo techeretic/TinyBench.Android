@@ -57,6 +57,7 @@ import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.PdfInfo
 import tools.tinybench.android.core.PixelArea
 import tools.tinybench.android.job.ToolCategory
+import tools.tinybench.android.job.Tiling
 import tools.tinybench.android.job.ToolKind
 
 @RunWith(AndroidJUnit4::class)
@@ -343,6 +344,48 @@ class AppTest {
         run()
         result("view-result").performClick()
         screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-count").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun splitsAPhotoAndJoinsTheTilesAgain() {
+        val photo = File(folder, "Tree.png").also { file -> file.outputStream().use { ImageFiles.picture(Samples.photo(folder, "Tree.jpg"), 101).compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        open(photo, kind = ToolKind.TILES)
+        editor("gutter").performTextReplacement("90")
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("gutter").performTextReplacement("0")
+        screen.runOnUiThread { model.job!!.let { it.options = it.options.copy(tiling = it.options.tiling.copy(rows = 12, columns = 1)) } }
+        run()
+        // Copies, as the files of a job go with it.
+        val tiles = model.job!!.outputs.map { it.file.copyTo(File(folder, it.file.name)) }
+        assertEquals(12, tiles.size)
+        assertEquals("Tree, part 01.png", tiles[0].name)
+        open(*tiles.toTypedArray(), kind = ToolKind.TILES)
+        screen.runOnUiThread { model.job!!.let { it.options = it.options.copy(tiling = it.options.tiling.copy(mode = Tiling.Mode.JOIN)) } }
+        run()
+        assertTrue(ImageFiles.picture(photo).sameAs(ImageFiles.picture(model.job!!.outputs.single().file)))
+    }
+
+    @Test fun leavesOutEmptyFrames() {
+        val sheet = Bitmap.createBitmap(64, 32, Bitmap.Config.ARGB_8888).apply { setPixel(3, 3, Color.RED) }
+        open(File(folder, "Hero.png").also { file -> file.outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) } }, kind = ToolKind.TILES)
+        screen.onNodeWithText("Sprite sheet").performScrollTo().performClick()
+        editor("frame-wide").performTextReplacement("32")
+        editor("frame-tall").performTextReplacement("32")
+        run()
+        assertEquals("Hero, part 1.png", model.job!!.outputs.single().file.name)
+    }
+
+    @Test fun comparesTwoPhotos() {
+        open(Samples.photo(folder, "Before.jpg"), Samples.photo(folder, "After.jpg", quality = 20), Samples.photo(folder, "Third.jpg"), kind = ToolKind.COMPARE)
+        assertEquals(R.string.too_many, model.job!!.problem?.text)
+        screen.onNodeWithText("OK").performClick()
+        assertEquals(2, model.job!!.items.size)
+        screen.waitUntil(20_000) { model.job!!.canRun }
+        screen.onNodeWithTag("compare-stage").performTouchInput { down(center); moveTo(Offset(width * 0.9f, height / 2f)); up() }
+        assertTrue(model.job!!.comparing!!.split > 0.8f)
+        screen.onNodeWithText("Difference").performScrollTo().performClick()
+        run()
+        assertEquals(listOf("Side by side.png", "Difference, heat map.png"), model.job!!.outputs.map { it.file.name })
+        assertEquals(1200, model.job!!.outputs[1].image!!.width)
     }
 
     @Test fun cropsAndTurnsAPhoto() {

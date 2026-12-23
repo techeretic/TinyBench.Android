@@ -42,13 +42,15 @@ enum class ToolKind(
     val joins: Boolean = false,
     /** Works on one file at a time. */
     val takesOne: Boolean = false,
+    val fewest: Int = 1,
+    val most: Int = if (takesOne) 1 else Int.MAX_VALUE,
     val makesText: Boolean = false,
     /** For a tool that works on what someone types. All others work on files. */
     val desk: Desk? = null,
 ) {
     MERGE(
         "merge-pdf", R.string.merge_headline, R.string.merge_summary, R.string.merge_tagline, R.plurals.merge_pdfs,
-        takesPdfs = true, joins = true,
+        takesPdfs = true, joins = true, fewest = 2,
     ),
     SPLIT(
         "split-pdf", R.string.split_headline, R.string.split_summary, R.string.split_tagline, R.plurals.split_pdfs, takesPdfs = true,
@@ -116,6 +118,8 @@ enum class ToolKind(
     ),
     CONVERT_IMAGE("image-converter", R.string.converter_headline, R.string.converter_summary, R.string.converter_tagline, R.plurals.convert_photos),
     FIT("fit-upload", R.string.fit_headline, R.string.fit_summary, R.string.fit_tagline, R.plurals.prepare_photos),
+    COMPARE("image-compare", R.string.compare_headline, R.string.compare_summary, R.string.compare_tagline, R.plurals.save_pictures, fewest = 2, most = 2),
+    TILES("image-splitter", R.string.tiles_headline, R.string.tiles_summary, R.string.tiles_tagline, R.plurals.split_photos),
     CONVERT(
         "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
     ),
@@ -139,14 +143,13 @@ enum class ToolKind(
     val tool: SiteTool = Catalog.tools.first { it.slug == slug }
     /** Its group and colour. The site and iOS keep the two that make text with PDF and Images. */
     val category get() = if (makesText) "text" else tool.category
-    val fewest get() = if (this == MERGE) 2 else 1
 
     companion object {
         /** Tools that can work on files of all these types. */
         fun fitting(types: List<String?>) = entries.filter { kind ->
             if (types.isEmpty()) false
             else if (kind.desk != null) kind.desk.suitsAnyText && types.all(::isText)
-            else (types.size == 1 || !kind.takesOne) && types.all { if (kind.takesPdfs) it == PDF else it?.startsWith("image/") == true }
+            else types.size <= kind.most && types.all { if (kind.takesPdfs) it == PDF else it?.startsWith("image/") == true }
         }
 
         private fun isText(type: String?) = type != null && (type.startsWith("text/") || type in OTHER_TEXT)
@@ -225,6 +228,7 @@ data class ToolOptions(
     val language: PhotoText.Language = PhotoText.Language.usual,
     val password: String = "",
     val repeated: String = "",
+    val tiling: Tiling = Tiling(),
     val resizing: Resizing = Resizing.WIDTH,
     /** Pixels, as someone typed them. Empty until there is a photo to go by. */
     val wide: String = "",

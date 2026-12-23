@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 31 ready, 52 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 33 ready, 50 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -77,8 +77,8 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 31 ready, 52 to do, 2
 | Collage Maker | To do |  |
 | Passport & ID Photo Maker | Needs a decision | Needs a new model, as a large or optional download |
 | Add Text & Watermark to Images | To do |  |
-| Image Compare | To do |  |
-| Image Splitter | To do |  |
+| Image Compare | **Ready** | Compares at up to 8.3 megapixels, as much as a 4K screen, to fit in memory. The website goes up to 16. Saves both pictures at once |
+| Image Splitter | **Ready** | Splits several photos at once. Makes separate files instead of a ZIP, and at most 1000 frames. Names say “part 1” or “row 1, column 2” |
 | Screenshot Beautifier | To do |  |
 | Crop & Rotate Image | **Ready** | Flipping mirrors what you see, also after turning. The website mirrors before it turns. Date, camera and location come along |
 | Image Color Picker | To do |  |

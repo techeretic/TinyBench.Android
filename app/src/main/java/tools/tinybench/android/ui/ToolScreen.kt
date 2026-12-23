@@ -102,7 +102,7 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit, use: (Tool
         Modifier.background(Theme.background).takesDrops(if (job.kind.takesPdfs) ToolKind.PDF else "image/*", !job.isWorking && !job.isFinished, job::drop),
     ) {
         // A page that is being worked on needs all the room, and a phone on its side is too low.
-        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null || job.crop != null)
+        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null || job.crop != null || job.comparing != null)
         val isWide = !isEditing && maxWidth >= 700.dp && maxHeight >= 480.dp
         val side = minOf(460.dp, maxWidth * 0.46f)
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -150,6 +150,8 @@ private fun Controls(job: ToolJob, isWide: Boolean, modifier: Modifier, back: ()
         Redactor(job)
     } else if (job.crop != null) {
         Cropper(job)
+    } else if (job.comparing != null) {
+        Comparer(job)
     } else if (job.arrangement != null) {
         PageOrganizer(job) { job.viewing = it }
     } else {
@@ -259,7 +261,7 @@ fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.
     } else {
         val count = job.items.size.coerceAtLeast(1)
         BlockButton(
-            if (job.lock == ToolJob.Lock.LIMITS) stringResource(R.string.remove_limits) else pluralStringResource(job.kind.action, count, count),
+            if (job.lock == ToolJob.Lock.LIMITS) stringResource(R.string.remove_limits) else if (job.kind == ToolKind.TILES && job.isOrdered) stringResource(R.string.join_photos) else pluralStringResource(job.kind.action, count, count),
             Modifier.testTag("run"), primary = true,
             enabled = job.canRun, onClick = { job.run() },
         )
@@ -276,7 +278,7 @@ fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.
 private fun hint(job: ToolJob) = when {
     job.items.isEmpty() -> job.kind.summary
     job.items.size < job.kind.fewest -> R.string.hint_one_more
-    job.kind.joins -> if (job.kind.takesPdfs) R.string.hint_order else R.string.hint_photo_order
+    job.isOrdered -> if (job.kind.takesPdfs) R.string.hint_order else R.string.hint_photo_order
     job.kind == ToolKind.DETAILS -> R.string.hint_details
     job.lock == ToolJob.Lock.PASSWORD -> R.string.hint_locked
     job.kind.takesPdfs -> R.string.hint_files
@@ -385,6 +387,7 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             Choices(stringResource(R.string.convert_to), ImageFormat.entries, options.convertTo, { it.title }) { set(options.copy(convertTo = it)) }
             Note(R.string.convert_note)
         }
+        ToolKind.TILES -> TilingOptions(job)
         ToolKind.RESIZE -> ResizeOptions(job, ::set)
         ToolKind.CONVERT_IMAGE -> ConvertOptions(options, ::set)
         ToolKind.FIT -> FitOptions(options, ::set)
@@ -451,7 +454,7 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, isShown: Boolean, view: (ViewedFile
     val file = job.viewed(item)
     val buttons: @Composable () -> Unit = {
         Row(Modifier.padding(end = 8.dp)) {
-            if (job.kind.joins && job.items.size > 1) {
+            if (job.isOrdered && job.items.size > 1) {
                 val place = job.items.indexOf(item)
                 RowButton(R.drawable.ic_up, R.string.move_up, item.name, !job.isWorking && place > 0) { job.move(item.id, -1) }
                 RowButton(R.drawable.ic_down, R.string.move_down, item.name, !job.isWorking && place < job.items.lastIndex) {

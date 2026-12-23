@@ -18,7 +18,7 @@ $count = $devices.Count
 $taken = Join-Path $Repo 'app\build\parts'
 if (Test-Path $taken) { Remove-Item $taken -Recurse -Force }
 New-Item -ItemType Directory $taken | Out-Null
-$parts = $count * 4
+$parts = $count * 8
 $jobs = 0..($count - 1) | ForEach-Object {
     Start-Job -ArgumentList $Adb, $devices[$_], $taken, $parts, $app, $test {
         param($adb, $device, $taken, $parts, $app, $test)

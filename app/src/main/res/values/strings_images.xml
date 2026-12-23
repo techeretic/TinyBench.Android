@@ -41,6 +41,97 @@
     <string name="frame_up">Move the frame up</string>
     <string name="frame_down">Move the frame down</string>
 
+    <string name="compare_headline">Image\nCompare</string>
+    <string name="compare_summary">Compare two images with a before/after slider, side by side, onion skin or a pixel difference map, with SSIM and PSNR.</string>
+    <string name="compare_tagline">See what changed between two</string>
+    <plurals name="save_pictures"><item quantity="one">Save pictures</item><item quantity="other">Save pictures</item></plurals>
+    <string name="too_many">That is more than this tool can take. The first ones were added.</string>
+    <string name="view">View</string>
+    <string name="slider">Slider</string>
+    <string name="side_by_side">Side by side</string>
+    <string name="onion_skin">Onion skin</string>
+    <string name="difference">Difference</string>
+    <string name="heat_map">Heat map</string>
+    <string name="marked_pixels">Marked pixels</string>
+    <string name="scale_second">Scale the second to fit</string>
+    <string name="top_left">Top left, actual size</string>
+    <string name="second_photo">Second image</string>
+    <string name="show_as">Show as</string>
+    <string name="heat_note">Gray: unchanged. A faint pink tint: a tiny change, such as from compressing. Red to yellow to white: small to large change.</string>
+    <string name="marked_note">Red: pixels that differ, or blue where the second image is darker. Yellow: smoothed edges, which don’t count unless you choose to.</string>
+    <string name="threshold">Threshold</string>
+    <string name="count_edges">Count smoothed edges</string>
+    <string name="sizes_differ" tools:ignore="PluralsCandidate">The sizes differ: %1$d × %2$d and %3$d × %4$d.</string>
+    <string name="line_up">Line up</string>
+    <string name="first_and_second">First: %1$s. Second: %2$s.</string>
+    <string name="swap">Swap</string>
+    <string name="comparing">Comparing…</string>
+    <string name="identical">The images are identical, pixel for pixel.</string>
+    <string name="not_visible">No visible difference: the pixels differ only slightly, below the threshold.</string>
+    <string name="very_close">Very close: small differences, hard to see.</string>
+    <string name="similar">Similar, with some visible differences.</string>
+    <string name="clearly_different">Clearly different.</string>
+    <string name="pixels_differ">Pixels that differ</string>
+    <string name="share_and_count">%1$s%% (%2$s)</string>
+    <string name="ssim">SSIM (1 is the same)</string>
+    <string name="psnr">PSNR</string>
+    <string name="decibels">%1$s dB</string>
+    <string name="no_noise">∞ (identical)</string>
+    <string name="compared_at">Compared at %1$d × %2$d.</string>
+    <string name="compared_smaller">Compared at %1$d × %2$d, made smaller to fit in memory.</string>
+    <string name="numbers_note">SSIM compares structure and brightness the way eyes do. Above 0.98 is usually invisible. PSNR measures noise. Above 40 dB is usually invisible.</string>
+    <string name="slider_name">Slider: the first image is on the left, the second on the right</string>
+    <string name="heat_name">Heat map of the differences</string>
+    <string name="marked_name">The pixels that differ, marked</string>
+
+    <string name="tiles_headline">Image\nSplitter</string>
+    <string name="tiles_summary">Cut one image into a grid, carousel slides or sprite-sheet frames, or join several images into one.</string>
+    <string name="tiles_tagline">Cut into tiles, or join</string>
+    <plurals name="split_photos"><item quantity="one">Split photo</item><item quantity="other">Split %d photos</item></plurals>
+    <string name="join_photos">Join photos</string>
+    <string name="tiling_mode">What to do</string>
+    <string name="grid">Grid</string>
+    <string name="sprite_frames">Sprite sheet</string>
+    <string name="join">Join</string>
+    <string name="common_grids">Rows × columns</string>
+    <string name="rows_count">Rows: %d</string>
+    <string name="columns_count">Columns: %d</string>
+    <string name="gutter">Gutter, in pixels</string>
+    <string name="gutter_note">Leaves out a strip between tiles, for when they are shown or printed with gaps.</string>
+    <string name="frame_wide">Frame width</string>
+    <string name="frame_tall">Frame height</string>
+    <string name="offset_left">Offset left</string>
+    <string name="offset_top">Offset top</string>
+    <string name="space_across">Spacing across</string>
+    <string name="space_down">Spacing down</string>
+    <string name="skip_empty">Leave out empty frames</string>
+    <string name="top_to_bottom">Top to bottom</string>
+    <string name="left_to_right">Left to right</string>
+    <string name="sizes">Sizes</string>
+    <string name="same_width">Same width</string>
+    <string name="same_height">Same height</string>
+    <string name="keep_sizes">Keep sizes</string>
+    <string name="gap">Gap, in pixels</string>
+    <string name="background">Background</string>
+    <string name="file_names">File names</string>
+    <string name="by_number">Part 1, 2, 3</string>
+    <string name="by_place">Row and column</string>
+    <string name="cuts_preview">The first photo with the cuts</string>
+    <string name="joined_preview">The joined photos</string>
+    <plurals name="tiles"><item quantity="one">%d tile</item><item quantity="other">%d tiles</item></plurals>
+    <plurals name="frames"><item quantity="one">%d frame</item><item quantity="other">%d frames</item></plurals>
+    <string name="each_tile">%1$s × %2$s pixels each.</string>
+    <string name="joined_size" tools:ignore="PluralsCandidate">%1$d × %2$d pixels.</string>
+    <string name="joined_smaller">%1$d × %2$d is too large, so it is saved at %3$d × %4$d.</string>
+    <string name="join_more">Add at least one more photo.</string>
+    <string name="gap_wrong">Type a whole number from 0 to 1000 for the gap.</string>
+    <string name="tiles_wrong">Type whole numbers. A gutter goes up to 2000, and a frame up to 10000.</string>
+    <string name="gutter_too_wide">The gutter is too wide for this many tiles.</string>
+    <string name="no_frames">No whole frame fits. Check the frame size and offset.</string>
+    <string name="too_many_frames" tools:ignore="PluralsCandidate">That makes more than %d frames. Make the frames larger.</string>
+    <string name="no_tiles">These settings don’t work for this photo.</string>
+    <string name="all_empty">Every frame is empty. Check the frame size and offset.</string>
+
     <string name="converter_headline">Image\nConverter</string>
     <string name="converter_summary">Convert images between PNG, JPEG, and WebP.</string>
     <string name="converter_tagline">To PNG, JPEG or WebP</string>

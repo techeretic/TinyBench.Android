@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 31 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 33 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -48,6 +48,8 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Crop & Rotate Image** | Crops to any shape, turns and flips |
 | **Image Converter** | Converts to PNG, JPEG or WebP |
 | **Fit This Upload** | Makes a JPEG that fits a form's limits |
+| **Image Compare** | Shows and measures what differs between two images |
+| **Image Splitter** | Cuts a photo into tiles, or joins photos |
 | **Background Remover** | Cuts out people and things |
 
 | 🟨 Text | |

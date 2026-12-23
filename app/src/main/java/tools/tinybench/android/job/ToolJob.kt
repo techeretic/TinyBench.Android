@@ -38,6 +38,7 @@ import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.ImageFormat
 import tools.tinybench.android.core.ImageProblem
 import tools.tinybench.android.core.ImageResizer
+import tools.tinybench.android.core.ImageTiles
 import tools.tinybench.android.core.ImageSummary
 import tools.tinybench.android.core.ImagesToPdf
 import tools.tinybench.android.core.PageArrangement
@@ -172,6 +173,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ToolKind.REDACT -> redacting?.items?.all?.isNotEmpty() == true
         ToolKind.RESIZE -> items.all { item -> (item.state as? State.Photo)?.summary?.let { options.resized(it.width, it.height) } != null }
         ToolKind.FIT -> options.limits != null
+        ToolKind.TILES -> if (isOrdered) items.size > 1 && options.tiling.joined(photoSizes) != null else photoSizes.any { (options.tiling.tiles(it.width, it.height)?.size ?: 0) in 1..ImageTiles.MOST }
+        ToolKind.COMPARE -> comparing?.let { it.found != null && it.ssim != null } == true
         ToolKind.PDF_INFO -> info != foundInfo?.info
         ToolKind.SIGN -> signing?.let { it.isChanged && it.undrawable == null } == true
         ToolKind.PROTECT -> PdfLocks.accepts(options.password) && options.password == options.repeated
@@ -216,6 +219,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** What is cut from the one photo. */
     var crop by mutableStateOf<PhotoCrop?>(null)
+
+    /** The two photos that are compared. */
+    var comparing by mutableStateOf<Comparing?>(null)
+        private set
 
     /** The one photo, small enough to work on. */
     var preview by mutableStateOf<Bitmap?>(null)
@@ -270,7 +277,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             foundInfo = null
             forgetPassword()
         }
-        return (if (kind.takesOne) uris.take(1) else uris).map(::add)
+        val room = (kind.most - items.size).coerceAtLeast(0)
+        if (uris.size > room) problem = Problem(R.string.too_many)
+        return uris.take(room).map(::add)
     }
 
     private fun add(uri: Uri): Job {
@@ -292,6 +301,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val large = if (kind == ToolKind.CROP) withContext(Dispatchers.IO) { ImageFiles.picture(file, WORKING) } else null
                 val says = if (kind == ToolKind.PDF_INFO) withContext(Dispatchers.IO) { PdfInfo.read(file) } else null
                 update(item.id) { it.copy(file = file, state = state) }
+                if (kind == ToolKind.COMPARE) compare()
                 if (kind == ToolKind.RESIZE && state is State.Photo && options.wide.isEmpty() && options.tall.isEmpty()) {
                     options = options.copy(wide = "${(state.summary.width / 2).coerceAtLeast(1)}", tall = "${(state.summary.height / 2).coerceAtLeast(1)}")
                 }
@@ -314,6 +324,16 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 update(item.id) { it.copy(state = State.Failed(R.string.cant_read)) }
             }
         }
+    }
+
+    /** Starts once both photos are there. */
+    private fun compare() {
+        if (comparing != null || items.size != 2) return
+        val shots = items.map { item ->
+            val photo = (item.state as? State.Photo)?.summary ?: return
+            Comparing.Shot(item.file ?: return, item.name, photo.width, photo.height)
+        }
+        comparing = Comparing(scope, shots[0], shots[1]) { problem = Problem(describe(it)); comparing = null }
     }
 
     /** A page with what its form says now, and its size. Null if it can't be shown. */
@@ -385,7 +405,12 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         forgetPassword()
         running = scope.launch {
             try {
-                if (kind.joins) join(chosen) else each(chosen, extracting)
+                when {
+                    kind == ToolKind.COMPARE -> saveComparison()
+                    kind == ToolKind.TILES && chosen.tiling.mode == Tiling.Mode.JOIN -> joinPhotos(chosen.tiling)
+                    kind.joins -> join(chosen)
+                    else -> each(chosen, extracting)
+                }
             } catch (e: PdfProblem) {
                 problem = Problem(describe(e))
             } catch (e: ImageProblem) {
@@ -398,6 +423,71 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 isWorking = false
             }
         }
+    }
+
+    /** The order of the files matters. */
+    val isOrdered get() = kind.joins || (kind == ToolKind.TILES && options.tiling.mode == Tiling.Mode.JOIN)
+    private val photoSizes get() = items.mapNotNull { (it.state as? State.Photo)?.summary?.let { photo -> ImageResizer.Size(photo.width, photo.height) } }
+
+    private suspend fun joinPhotos(chosen: Tiling) {
+        val joined = chosen.joined(photoSizes) ?: return
+        val files = items.mapNotNull { it.file }
+        val made = withContext(Dispatchers.IO) {
+            var started = 0
+            val picture = ImageTiles.write(files, joined, chosen.behind) { ensureActive(); done = started++ }
+            try { picture(picture, FileName.adding("joined", items[0].name), chosen.format) } finally { picture.recycle() }
+        }
+        show(listOf(made))
+    }
+
+    private fun tiles(item: Item, file: File, chosen: Tiling, taken: Set<String>, goOn: () -> Unit): List<Output> {
+        val image = (item.state as State.Photo).summary
+        if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+        val tiles = chosen.tiles(image.width, image.height).orEmpty()
+        if (tiles.isEmpty() || tiles.size > ImageTiles.MOST) throw ImageProblem(ImageProblem.Kind.NO_TILES)
+        val photo = ImageFiles.picture(file)
+        try {
+            val made = mutableListOf<Output>()
+            for ((index, tile) in tiles.withIndex()) {
+                goOn()
+                part = index.toFloat() / tiles.size
+                val cut = ImageTiles.cut(photo, tile)
+                try {
+                    if (chosen.mode == Tiling.Mode.FRAMES && chosen.skipsEmpty && ImageTiles.isEmpty(cut)) continue
+                    val name = FileName.adding(ImageTiles.name(tile, made.size + 1, tiles, chosen.byPlace), item.name)
+                    val output = workspace.newFile(FileName.unique(name, chosen.format.extension, taken))
+                    ImageFiles.save(cut, file, output, chosen.format, 92)
+                    made += Output(output, chosen.format.mime, null, image = ImageSummary(cut.width, cut.height, output.length(), chosen.format.mime))
+                } finally {
+                    if (cut !== photo) cut.recycle()
+                }
+            }
+            if (made.isEmpty()) throw ImageProblem(ImageProblem.Kind.ALL_EMPTY)
+            return if (made.size == 1) listOf(made[0].copy(thumbnail = runCatching { ImageFiles.picture(made[0].file, PREVIEW) }.getOrNull())) else made
+        } finally {
+            photo.recycle()
+        }
+    }
+
+    /** One picture with both photos, and one of what differs. */
+    private suspend fun saveComparison() {
+        val now = comparing ?: return
+        val framed = now.framed ?: return
+        val found = now.found ?: return
+        val isHeat = now.style == Comparing.Style.HEAT
+        show(
+            withContext(Dispatchers.IO) {
+                val both = Comparing.sideBySide(framed, now.first.name, now.second.name)
+                try { listOf(picture(both, "Side by side"), picture(if (isHeat) found.heat else found.marked, if (isHeat) "Difference, heat map" else "Difference, marked")) } finally { both.recycle() }
+            },
+        )
+    }
+
+    /** Saves a picture that isn't made from one photo, so no details of a photo come along. */
+    private fun picture(made: Bitmap, name: String, format: ImageFormat = ImageFormat.PNG, quality: Int = 92): Output {
+        val file = workspace.newFile("$name.${format.extension}")
+        ImageFiles.write(made, file, format, quality)
+        return Output(file, format.mime, runCatching { ImageFiles.picture(file, PREVIEW) }.getOrNull(), image = ImageFiles.inspect(file))
     }
 
     private suspend fun join(chosen: ToolOptions) {
@@ -426,7 +516,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             try {
                 val taken = made.mapTo(HashSet()) { it.file.name }
                 made += withContext(Dispatchers.Default) {
-                    if (kind.takesPdfs) pdfs(item, file, chosen, extracting, taken) { ensureActive() } else listOf(if (kind == ToolKind.READ_TEXT) words(item, file, chosen) { ensureActive(); part = it } else photo(item, file, chosen, taken))
+                    if (kind.takesPdfs) pdfs(item, file, chosen, extracting, taken) { ensureActive() } else if (kind == ToolKind.TILES) tiles(item, file, chosen.tiling, taken) { ensureActive() } else listOf(if (kind == ToolKind.READ_TEXT) words(item, file, chosen) { ensureActive(); part = it } else photo(item, file, chosen, taken))
                 }
             } catch (e: ImageProblem) {
                 update(item.id) { it.copy(trouble = describe(e)) }
@@ -691,6 +781,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ImageProblem.Kind.NO_TEXT -> R.string.no_text_in_photo
         ImageProblem.Kind.NO_SUBJECT -> R.string.no_subject
         ImageProblem.Kind.LIMIT_TOO_LOW -> R.string.limit_too_low
+        ImageProblem.Kind.NO_TILES -> R.string.no_tiles
+        ImageProblem.Kind.ALL_EMPTY -> R.string.all_empty
     }
 
     private fun describe(e: PdfProblem) = when (e.kind) {
