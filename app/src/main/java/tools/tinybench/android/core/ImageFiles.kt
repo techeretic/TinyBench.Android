@@ -15,7 +15,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 class ImageProblem(val kind: Kind, cause: Throwable? = null) : Exception(kind.name, cause) {
-    enum class Kind { UNREADABLE, TOO_BIG, COULD_NOT_SAVE, NO_TEXT, NO_SUBJECT }
+    enum class Kind { UNREADABLE, TOO_BIG, COULD_NOT_SAVE, NO_TEXT, NO_SUBJECT, LIMIT_TOO_LOW }
 }
 
 enum class ImageFormat(val mime: String, val extension: String, val title: String) {

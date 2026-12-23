@@ -383,6 +383,9 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             Choices(stringResource(R.string.convert_to), ImageFormat.entries, options.convertTo, { it.title }) { set(options.copy(convertTo = it)) }
             Note(R.string.convert_note)
         }
+        ToolKind.RESIZE -> ResizeOptions(job, ::set)
+        ToolKind.CONVERT_IMAGE -> ConvertOptions(options, ::set)
+        ToolKind.FIT -> FitOptions(options, ::set)
         ToolKind.NUMBERS -> NumberOptions(job, { set(options.copy(numbers = it)) }) { set(options.copy(firstNumber = it)) }
         ToolKind.WATERMARK -> WatermarkOptions(job) { set(options.copy(watermark = it)) }
         ToolKind.COMPRESS_PDF -> {
@@ -468,6 +471,10 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, isShown: Boolean, view: (ViewedFile
                 val trouble = item.trouble ?: (state as? ToolJob.State.Failed)?.reason
                 val detail = when {
                     trouble != null -> stringResource(trouble)
+                    state is ToolJob.State.Photo && job.kind == ToolKind.RESIZE && job.options.resized(state.summary.width, state.summary.height) != null -> {
+                        val new = job.options.resized(state.summary.width, state.summary.height)!!
+                        stringResource(R.string.from_to_pixels, state.summary.width, state.summary.height, new.width, new.height)
+                    }
                     state is ToolJob.State.Photo ->
                         stringResource(R.string.size_and_pixels, size(state.summary.bytes), state.summary.width, state.summary.height)
                     item.isLocked -> stringResource(R.string.size_locked, size((state as ToolJob.State.Pdf).summary.bytes))
@@ -516,6 +523,7 @@ private fun facts(outputs: List<ToolJob.Output>): String {
     val image = outputs.singleOrNull()?.image
     val text = outputs.singleOrNull()?.text
     return when {
+        image != null && outputs.single().isResized -> stringResource(R.string.size_and_pixels, change(outputs.single().sourceBytes ?: 0, bytes), image.width, image.height)
         outputs.all { it.sourceBytes != null } -> change(outputs.sumOf { it.sourceBytes ?: 0 }, bytes)
         outputs.all { it.pages != null } -> pagesAndSize(outputs.sumOf { it.pages ?: 0 }, bytes)
         text != null -> stringResource(R.string.words_and_size, pluralStringResource(R.plurals.words, text.words, text.words), size(bytes))

@@ -1,0 +1,41 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Shared by the image tools. -->
+    <string name="percent">%d%%</string>
+    <string name="same_format">Same</string>
+    <string name="width">Width</string>
+    <string name="height">Height</string>
+    <string name="behind">Background, for see-through parts</string>
+
+    <string name="resizer_headline">Image\nResizer</string>
+    <string name="resizer_summary">Resize images by pixels or percentage, in batches.</string>
+    <string name="resizer_tagline">Change the size in pixels</string>
+    <plurals name="resize_photos"><item quantity="one">Resize photo</item><item quantity="other">Resize %d photos</item></plurals>
+    <string name="resize_by">Resize by</string>
+    <string name="fit_box">Fit box</string>
+    <string name="percent_title">Percent</string>
+    <string name="stretch">Stretch</string>
+    <string name="scale">Scale</string>
+    <string name="width_px">Width, in pixels</string>
+    <string name="height_px">Height, in pixels</string>
+    <string name="pixels_wrong">Type a whole number from 1 to 20000.</string>
+    <string name="enlarge">Allow enlarging small images</string>
+    <string name="from_to_pixels">%1$d × %2$d → %3$d × %4$d</string>
+
+    <string name="converter_headline">Image\nConverter</string>
+    <string name="converter_summary">Convert images between PNG, JPEG, and WebP.</string>
+    <string name="converter_tagline">To PNG, JPEG or WebP</string>
+
+    <string name="fit_headline">Fit This\nUpload</string>
+    <string name="fit_summary">Prepare a JPEG that fits a form’s pixel and file size limits.</string>
+    <string name="fit_tagline">Small enough for any form</string>
+    <plurals name="prepare_photos"><item quantity="one">Prepare JPEG</item><item quantity="other">Prepare %d JPEGs</item></plurals>
+    <string name="most_wide">Maximum width, in pixels</string>
+    <string name="most_tall">Maximum height, in pixels (optional)</string>
+    <string name="most_kilobytes">File size under, in KB</string>
+    <string name="kilobyte_note">1 KB is 1000 bytes.</string>
+    <string name="limits_wrong">Type the limits as numbers above 0. Pixels go up to 20000.</string>
+    <string name="keeps_details">Keep date, camera and location</string>
+    <string name="fit_location">The location is in this file.</string>
+    <string name="fit_no_location">There is no location in this file.</string>
+    <string name="limit_too_low">This file size can’t be reached. Allow a larger file, or leave out the photo’s details.</string>
+</resources>

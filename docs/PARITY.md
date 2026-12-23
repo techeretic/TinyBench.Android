@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 27 ready, 56 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 30 ready, 53 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -65,14 +65,14 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 27 ready, 56 to do, 2
 | HEIC & RAW Converter | **Ready** |  |
 | Image to Text (OCR) | **Ready** |  |
 | Background Remover | **Ready** |  |
-| Image Converter | To do |  |
+| Image Converter | **Ready** | Date, camera and location come along. Also opens HEIC and RAW itself, where the website sends you to HEIC & RAW Converter |
 | Object Eraser | Needs a decision | Needs a new model, as a large or optional download |
 | Portrait Blur | Needs a decision | Needs a new model, as a large or optional download |
 | Blur Faces & Plates | Needs a decision | Needs a new model, as a large or optional download |
 | Image Upscaler | Needs a decision | Needs a new model, as a large or optional download |
 | Photo Noise Remover | To do |  |
-| Fit This Upload | To do |  |
-| Image Resizer | To do |  |
+| Fit This Upload | **Ready** | Takes several photos at once. Without the switch, no details are kept |
+| Image Resizer | **Ready** | Date, camera and location come along, as in the app's other photo tools. The website leaves them out |
 | Photo Editor | To do |  |
 | Collage Maker | To do |  |
 | Passport & ID Photo Maker | Needs a decision | Needs a new model, as a large or optional download |

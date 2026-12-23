@@ -37,6 +37,7 @@ import tools.tinybench.android.core.ImageDetails
 import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.ImageFormat
 import tools.tinybench.android.core.ImageProblem
+import tools.tinybench.android.core.ImageResizer
 import tools.tinybench.android.core.ImageSummary
 import tools.tinybench.android.core.ImagesToPdf
 import tools.tinybench.android.core.PageArrangement
@@ -100,6 +101,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         val source: File? = null,
         val pages: Int? = null,
         val image: ImageSummary? = null,
+        /** A photo that got another size, so the new one is worth telling. */
+        val isResized: Boolean = false,
         val text: TextSummary? = null,
         /** The numbers of pages that are only pictures, so their text is missing. */
         val scans: List<Int> = emptyList(),
@@ -166,6 +169,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES, ToolKind.NUMBERS, ToolKind.WATERMARK -> (plan as? Plan.Count)?.let { it.count > 0 } == true
         ToolKind.ORGANIZE -> arrangement != null
         ToolKind.REDACT -> redacting?.items?.all?.isNotEmpty() == true
+        ToolKind.RESIZE -> items.all { item -> (item.state as? State.Photo)?.summary?.let { options.resized(it.width, it.height) } != null }
+        ToolKind.FIT -> options.limits != null
         ToolKind.PDF_INFO -> info != foundInfo?.info
         ToolKind.SIGN -> signing?.let { it.isChanged && it.undrawable == null } == true
         ToolKind.PROTECT -> PdfLocks.accepts(options.password) && options.password == options.repeated
@@ -276,6 +281,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val opened = if (kind == ToolKind.SIGN) withContext(Dispatchers.IO) { SignablePdf.open(file) } else null
                 val says = if (kind == ToolKind.PDF_INFO) withContext(Dispatchers.IO) { PdfInfo.read(file) } else null
                 update(item.id) { it.copy(file = file, state = state) }
+                if (kind == ToolKind.RESIZE && state is State.Photo && options.wide.isEmpty() && options.tall.isEmpty()) {
+                    options = options.copy(wide = "${(state.summary.width / 2).coerceAtLeast(1)}", tall = "${(state.summary.height / 2).coerceAtLeast(1)}")
+                }
                 if (says != null && items.any { it.id == item.id }) { foundInfo = says; info = says.info }
                 if (opened != null && items.any { it.id == item.id }) signing = Signing(opened)
                 if (kind == ToolKind.ORGANIZE && state is State.Pdf && items.any { it.id == item.id }) {
@@ -573,6 +581,30 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 made = place(format.extension)
                 ImageFiles.convert(file, made, format, 92)
             }
+            ToolKind.RESIZE -> {
+                val size = options.resized(image.width, image.height) ?: error("no size")
+                if (size.width > ImageResizer.LONGEST || size.height > ImageResizer.LONGEST || !fits(image.copy(width = maxOf(size.width, minOf(image.width, size.width * 2)), height = maxOf(size.height, minOf(image.height, size.height * 2))))) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                val picture = ImageResizer.picture(file, size)
+                format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
+                val name = FileName.adding("${size.width}x${size.height}", item.name)
+                made = workspace.newFile(FileName.unique(name, format.extension, taken))
+                try { ImageFiles.save(picture, file, made, format, options.finish) } finally { picture.recycle() }
+            }
+            ToolKind.CONVERT_IMAGE -> {
+                if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                format = options.imageTo
+                made = place(format.extension)
+                var picture = ImageFiles.picture(file)
+                if (format == ImageFormat.JPEG && picture.hasAlpha()) picture = ImageResizer.on(options.behind, picture).also { picture.recycle() }
+                try { ImageFiles.save(picture, file, made, format, options.finish) } finally { picture.recycle() }
+            }
+            ToolKind.FIT -> {
+                val limits = options.limits ?: error("no limits")
+                if (!ImageFiles.fits(image, 2 * maxOf(limits.wide, limits.tall ?: limits.wide), memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                format = ImageFormat.JPEG
+                made = workspace.newFile(FileName.unique(FileName.adding("upload", item.name), format.extension, taken))
+                note = if (ImageResizer.fit(file, limits, options.keepsDetails, made).hasLocation) R.string.fit_location else R.string.fit_no_location
+            }
             ToolKind.CUT_OUT -> {
                 if (!ImageFiles.fits(image, BackgroundRemover.LONGEST, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
                 format = if (options.backdrop.color == null) ImageFormat.PNG else ImageFormat.JPEG
@@ -591,9 +623,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             }
             else -> error("not made one photo at a time")
         }
+        val new = runCatching { ImageFiles.inspect(made) }.getOrNull()
         return Output(
             made, format.mime, runCatching { ImageFiles.picture(made, PREVIEW) }.getOrNull(), file,
-            image = runCatching { ImageFiles.inspect(made) }.getOrNull(), note = note,
+            image = new, isResized = new != null && (new.width != image.width || new.height != image.height), note = note,
         )
     }
 
@@ -638,6 +671,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ImageProblem.Kind.COULD_NOT_SAVE -> R.string.cant_save
         ImageProblem.Kind.NO_TEXT -> R.string.no_text_in_photo
         ImageProblem.Kind.NO_SUBJECT -> R.string.no_subject
+        ImageProblem.Kind.LIMIT_TOO_LOW -> R.string.limit_too_low
     }
 
     private fun describe(e: PdfProblem) = when (e.kind) {

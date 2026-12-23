@@ -53,6 +53,7 @@ import tools.tinybench.android.core.FormField
 import tools.tinybench.android.core.FormField.Value
 import tools.tinybench.android.core.PageMark
 import tools.tinybench.android.core.SignablePdf
+import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.PdfInfo
 import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.ToolKind
@@ -341,6 +342,28 @@ class AppTest {
         run()
         result("view-result").performClick()
         screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-count").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun resizesConvertsAndFitsAPhoto() {
+        val photo = Samples.photo(folder, "Tree.jpg")
+        val size = ImageFiles.inspect(photo)
+        open(photo, kind = ToolKind.RESIZE)
+        editor("wide").performTextReplacement("")
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("wide").performTextReplacement("100")
+        run()
+        model.job!!.outputs.single().let {
+            assertEquals(100, it.image!!.width)
+            assertEquals("Tree, 100x${it.image.height}.jpg", it.file.name)
+        }
+        open(photo, kind = ToolKind.CONVERT_IMAGE)
+        run()
+        model.job!!.outputs.single().let { assertEquals(listOf("Tree.webp", "image/webp", size.width), listOf(it.file.name, it.image!!.mime, it.image.width)) }
+        open(photo, kind = ToolKind.FIT)
+        editor("most-kilobytes").performTextReplacement("3")
+        run()
+        assertTrue(model.job!!.outputs.single().bytes < 3000)
+        screen.onNodeWithText("There is no location in this file.").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun changesAndRemovesWhatAPdfSaysAboutItself() {

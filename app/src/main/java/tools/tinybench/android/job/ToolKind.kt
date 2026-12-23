@@ -6,12 +6,14 @@ import androidx.annotation.StringRes
 import tools.tinybench.android.R
 import tools.tinybench.android.core.ImageDetails.Removal
 import tools.tinybench.android.core.ImageFormat
+import tools.tinybench.android.core.ImageResizer
 import tools.tinybench.android.core.ImagesToPdf.Paper
 import tools.tinybench.android.core.PageNumbers
 import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.PhotoText
+import tools.tinybench.android.core.Resizing
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.core.Watermark
@@ -103,6 +105,7 @@ enum class ToolKind(
         "pdf-to-text", R.string.pdf_to_text_headline, R.string.pdf_to_text_summary, R.string.pdf_to_text_tagline, R.plurals.get_text,
         takesPdfs = true, makesPdfs = false, takesOne = true, makesText = true,
     ),
+    RESIZE("image-resizer", R.string.resizer_headline, R.string.resizer_summary, R.string.resizer_tagline, R.plurals.resize_photos),
     COMPRESS(
         "image-compressor", R.string.compressor_headline, R.string.compressor_summary, R.string.compressor_tagline,
         R.plurals.compress_photos,
@@ -110,6 +113,8 @@ enum class ToolKind(
     DETAILS(
         "remove-image-metadata", R.string.details_headline, R.string.details_summary, R.string.details_tagline, R.plurals.clean_photos,
     ),
+    CONVERT_IMAGE("image-converter", R.string.converter_headline, R.string.converter_summary, R.string.converter_tagline, R.plurals.convert_photos),
+    FIT("fit-upload", R.string.fit_headline, R.string.fit_summary, R.string.fit_tagline, R.plurals.prepare_photos),
     CONVERT(
         "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
     ),
@@ -219,6 +224,24 @@ data class ToolOptions(
     val language: PhotoText.Language = PhotoText.Language.usual,
     val password: String = "",
     val repeated: String = "",
+    val resizing: Resizing = Resizing.WIDTH,
+    /** Pixels, as someone typed them. Empty until there is a photo to go by. */
+    val wide: String = "",
+    val tall: String = "",
+    val percent: Int = 50,
+    val enlarges: Boolean = false,
+    /** Null keeps the format. */
+    val resizeTo: ImageFormat? = null,
+    val imageTo: ImageFormat = ImageFormat.WEBP,
+    /** For JPEG and WebP, in percent. */
+    val finish: Int = 90,
+    /** Behind see-through parts. */
+    val behind: Int = Color.WHITE,
+    /** What a form allows. No height is any height. */
+    val mostWide: String = "1200",
+    val mostTall: String = "",
+    val mostKilobytes: String = "500",
+    val keepsDetails: Boolean = false,
 ) {
     val split: SplitWay get() = when (splitBy) {
         SplitBy.PAGE -> SplitWay.EveryPage
@@ -229,6 +252,19 @@ data class ToolOptions(
     val numbering: PageNumbers? get() = PageNumbers.number(firstNumber)?.let { numbers.copy(first = it) }
     /** The numbers of the pages to make pictures of. */
     fun pictured(count: Int) = PdfToImages.pages(ranges.takeIf { onlySomePages }, count)
+    /** Null if a number that is needed isn't one. */
+    fun resized(width: Int, height: Int): ImageResizer.Size? {
+        val needsWide = resizing in listOf(Resizing.WIDTH, Resizing.FIT, Resizing.STRETCH)
+        val needsTall = resizing in listOf(Resizing.HEIGHT, Resizing.FIT, Resizing.STRETCH)
+        return ImageResizer.target(
+            width, height, resizing, if (needsWide) pixels(wide) ?: return null else 0, if (needsTall) pixels(tall) ?: return null else 0, percent, enlarges,
+        )
+    }
+    val limits: ImageResizer.Limits? get() {
+        val bytes = mostKilobytes.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() } ?: return null
+        return ImageResizer.Limits(pixels(mostWide) ?: return null, if (mostTall.isBlank()) null else pixels(mostTall) ?: return null, bytes * 1000)
+    }
+    private fun pixels(typed: String) = typed.trim().toIntOrNull()?.takeIf { it in 1..ImageResizer.LONGEST }
     val turned: TurnWhich get() = when (turning) {
         Turning.ALL -> TurnWhich.All
         Turning.SIDEWAYS -> TurnWhich.Sideways

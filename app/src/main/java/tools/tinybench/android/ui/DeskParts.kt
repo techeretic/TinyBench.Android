@@ -151,18 +151,7 @@ fun LongField(typed: String, change: (String) -> Unit, label: String, tag: Strin
 private fun AmountView(amount: Amount, value: Int, change: (Int) -> Unit) {
     val label = stringResource(amount.label)
     val words = amount.words(LocalResources.current, value)
-    Column(Modifier.testTag(amount.id)) {
-        Stepper("$label: $words", value, amount.range, amount.step) { change(it.coerceIn(amount.range)) }
-        // Steps alone would take forever.
-        if ((amount.range.last - amount.range.first) / amount.step > 12) {
-            Slider(
-                value.toFloat(), { new -> change((amount.range.first + ((new - amount.range.first) / amount.step).roundToInt() * amount.step).coerceIn(amount.range)) },
-                Modifier.semantics { contentDescription = label; stateDescription = words }.testTag("${amount.id}-slider"),
-                valueRange = amount.range.first.toFloat()..amount.range.last.toFloat(),
-                colors = SliderDefaults.colors(thumbColor = Theme.ink, activeTrackColor = Theme.ink, inactiveTrackColor = Theme.row),
-            )
-        }
-    }
+    AmountRow(label, words, amount.id, value, amount.range, amount.step, change)
 }
 
 @Composable
