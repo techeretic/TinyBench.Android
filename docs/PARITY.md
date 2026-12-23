@@ -29,6 +29,7 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Part | Android | Notes |
 |---|---|---|
 | Three tabs, tool screen, results, viewer | Ready | |
+| Home screen | Different | Three blocks that unfold (PDF, Images, Text), so all fit on one screen. iOS shows all tiles at once, in two groups. PDF to Text and Image to Text are in Text here, and yellow |
 | Light and dark | Ready | |
 | Share sheet | Ready | Opens the app itself, as Android apps do |
 | Location of picked photos | Different | Android's photo picker takes it out before the app gets the photo. Files keeps it, and the tools say so |
@@ -48,3 +49,4 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Phone | Android | Tests | Notes |
 |---|---|---|---|
 | OPPO CPH2913 | 17 | 133 of 133, on 2026-12-22 | Without the two that resize the screen or use the clipboard. Found two problems that Android 16 doesn't show: boxes in Redact that were up to 2 pixels off, and letters that were lost when text the app wrote was copied, because of the phone's own font. Both are fixed |
+| Samsung SM-S948U1 | 17 | 134 of 134, on 2026-12-22 | Without the same two. Two tests expected too much of its font and were changed: it has a symbol for U+E123, and it smooths letters a little differently. The app itself needed no fix |

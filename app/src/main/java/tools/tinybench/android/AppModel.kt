@@ -11,6 +11,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.Workspace
+import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.ToolJob
 import tools.tinybench.android.job.ToolKind
 
@@ -19,6 +20,9 @@ enum class Place { TOOLS, FILES, SETTINGS }
 /** Where someone is in the app, and the job they have open. */
 class AppModel(app: Application) : AndroidViewModel(app) {
     var place by mutableStateOf(Place.TOOLS)
+
+    /** The groups of tools that are unfolded on the home screen. */
+    var unfolded by mutableStateOf<Set<ToolCategory>>(emptySet())
     var job by mutableStateOf<ToolJob?>(null)
         private set
 

@@ -108,7 +108,8 @@ enum class ToolKind(
     );
 
     val tool: SiteTool = Catalog.tools.first { it.slug == slug }
-    val category get() = tool.category
+    /** Its group and colour. The site and iOS keep the two that make text with PDF and Images. */
+    val category get() = if (makesText) "text" else tool.category
     val fewest get() = if (this == MERGE) 2 else 1
 
     companion object {
@@ -123,8 +124,10 @@ enum class ToolKind(
 }
 
 /** The groups of tools, in the order they are shown. */
-enum class ToolCategory(val id: String, @param:StringRes val title: Int) {
-    PDF("pdf", R.string.category_pdf), IMAGES("images", R.string.category_images);
+enum class ToolCategory(val id: String, @param:StringRes val title: Int, @param:StringRes val summary: Int) {
+    PDF("pdf", R.string.category_pdf, R.string.category_pdf_summary),
+    IMAGES("images", R.string.category_images, R.string.category_images_summary),
+    TEXT("text", R.string.category_text, R.string.category_text_summary);
 
     val tools get() = ToolKind.entries.filter { it.category == id }
 }

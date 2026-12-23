@@ -17,7 +17,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 
 ## 🟥 The toolbox
 
-<p align="center"><img src="docs/images/tools.png" alt="The 14 PDF tools in red and the 5 image tools in green, all listed below."></p>
+<p align="center"><img src="docs/images/tools.png" alt="The 13 PDF tools in red, the 4 image tools in green and the 2 text tools in yellow, all listed below."></p>
 
 <details>
 <summary><b>What each tool does</b></summary>
@@ -37,23 +37,26 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Unlock PDF** | Takes off a password you know |
 | **Images to PDF** | Puts photos and scans in one PDF |
 | **PDF to Images** | Saves every page as a picture |
-| **PDF to Text** | Copies or saves the words, also from scans |
 
 | 🟩 Images | |
 |---|---|
 | **Image Compressor** | Makes photos smaller |
 | **EXIF Viewer & Remover** | Shows and removes the location and camera data |
 | **HEIC & RAW Converter** | Converts to JPEG, PNG or WebP |
-| **Image to Text** | Reads English, French, German and Spanish |
 | **Background Remover** | Cuts out people and things |
+
+| 🟨 Text | |
+|---|---|
+| **PDF to Text** | Copies or saves the words, also from scans |
+| **Image to Text** | Reads English, French, German and Spanish |
 
 </details>
 
 ## 🟨 How it looks
 
-<p align="center"><img src="docs/images/screens.png" alt="Four screens: the toolbox, the image tools, Organize PDF Pages with a grid of pages, and Redact PDF in dark mode with a box over a word."></p>
+<p align="center"><img src="docs/images/screens.png" alt="Four screens: the toolbox with its three blocks, the PDF block unfolded, Organize PDF Pages with a grid of pages, and Redact PDF in dark mode with a box over a word."></p>
 
-Light and dark, phones and tablets. Start from a tool, from a file, or from the share sheet of another app, and send a result
+The whole toolbox fits on one screen: three blocks that unfold with a tap. Light and dark, phones and tablets. Start from a tool, from a file, or from the share sheet of another app, and send a result
 straight on to the next tool.
 
 ## 🟩 0 bytes sent

@@ -12,6 +12,14 @@
     <plurals name="files_ready"><item quantity="one">%d file ready.</item><item quantity="other">%d files ready.</item></plurals>
     <string name="category_images">Images</string>
     <string name="category_pdf">PDF</string>
+    <string name="category_text">Text</string>
+    <string name="category_pdf_summary">Merge, split, sign, redact, compress and more</string>
+    <string name="category_images_summary">Shrink, convert, clean and cut out photos</string>
+    <string name="category_text_summary">Copy the words out of PDFs and photos</string>
+    <string name="unfolded">Unfolded</string>
+    <string name="folded">Folded</string>
+    <string name="show_tools">show the tools</string>
+    <string name="hide_tools">hide the tools</string>
 
     <string name="start_with_a_file">Start with\na file</string>
     <string name="choose_first">Choose it first, then see which tools work with it.</string>

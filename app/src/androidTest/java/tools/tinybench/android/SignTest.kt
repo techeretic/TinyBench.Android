@@ -201,7 +201,8 @@ class SignTest {
             assertEquals(one.height, same.height)
             var different = 0
             for (y in 0 until one.height) for (x in 0 until one.width) if (abs(Color.green(one.getPixel(x, y)) - Color.green(same.getPixel(x, y))) > 60) different++
-            assertTrue("page $number: $different", different < 40)
+            // Phones smooth the edges of letters a little differently. A word that is missing or has moved is hundreds.
+            assertTrue("page $number: $different", different < 100)
         }
     }
 

@@ -10,7 +10,9 @@ import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVis
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -98,7 +101,7 @@ fun Root(model: AppModel) {
         ) { inside ->
             Box(Modifier.padding(inside).fillMaxSize(), Alignment.TopCenter) {
                 when (model.place) {
-                    Place.TOOLS -> ToolsPage { model.open(it) }
+                    Place.TOOLS -> ToolsPage(model.unfolded, { model.unfolded = if (it in model.unfolded) model.unfolded - it else model.unfolded + it }) { model.open(it) }
                     Place.FILES -> FilesPage { model.picked = it }
                     Place.SETTINGS -> SettingsPage()
                 }
@@ -139,33 +142,52 @@ fun <T> tileRows(tiles: List<T>, columns: Int): List<List<T>> {
     return rows
 }
 
+/** One block per group of tools, so that all of them fit on the screen. A tap unfolds one. */
 @Composable
-private fun ToolsPage(open: (ToolKind) -> Unit) = Page { isWide ->
-    val columns = if (isLargeText) 1 else if (isWide) 3 else 2
-    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+private fun ToolsPage(unfolded: Set<ToolCategory>, fold: (ToolCategory) -> Unit, open: (ToolKind) -> Unit) = Page { isWide ->
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Wordmark()
             Headline(stringResource(R.string.your_toolbox), size = if (isWide) 60 else 50)
             val count = ToolKind.entries.size
             Text(pluralStringResource(R.plurals.tools_here, count, count), style = Theme.body, color = Theme.muted)
         }
-        for (category in ToolCategory.entries.filter { it.tools.isNotEmpty() }) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                    Text(
-                        stringResource(category.title), Modifier.alignByBaseline().semantics { heading() },
-                        style = Theme.display(26), color = Theme.ink,
-                    )
-                    val count = category.tools.size
-                    Text(
-                        pluralStringResource(R.plurals.tools, count, count), Modifier.alignByBaseline(),
-                        style = Theme.smallStrong, color = Theme.muted,
-                    )
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (category in ToolCategory.entries) ToolBlock(category, category in unfolded, isWide, { fold(category) }, open)
+        }
+    }
+}
+
+@Composable
+private fun ToolBlock(category: ToolCategory, isOpen: Boolean, isWide: Boolean, fold: () -> Unit, open: (ToolKind) -> Unit) {
+    val ink = Theme.fillInk(category.id)
+    val tools = category.tools
+    val state = stringResource(if (isOpen) R.string.unfolded else R.string.folded)
+    Column(Modifier.fillMaxWidth().background(Theme.fill(category.id))) {
+        Column(
+            Modifier.testTag("group-${category.id}").fillMaxWidth()
+                .clickable(onClickLabel = stringResource(if (isOpen) R.string.hide_tools else R.string.show_tools), role = Role.Button, onClick = fold)
+                .semantics { stateDescription = state }.padding(16.dp),
+            Arrangement.spacedBy(10.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                Text(stringResource(category.title), Modifier.weight(1f).semantics { heading() }, style = Theme.display(32), color = ink)
+                Text(pluralStringResource(R.plurals.tools, tools.size, tools.size), style = Theme.smallStrong, color = ink)
+                Icon(painterResource(if (isOpen) R.drawable.ic_up else R.drawable.ic_down), null, tint = ink)
+            }
+            if (!isOpen) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for (kind in tools.take(MOST_SYMBOLS)) Icon(painterResource(kind.tool.icon), null, tint = ink)
                 }
-                Rule()
-                for (row in tileRows(category.tools, columns)) {
-                    Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
-                        for (kind in row) ToolTile(kind, Modifier.weight(1f).fillMaxHeight()) { open(kind) }
+                Text(stringResource(category.summary), style = Theme.smallStrong, color = ink)
+            }
+        }
+        AnimatedVisibility(isOpen) {
+            // The lines of tiles next to each other are drawn over each other.
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(-Theme.rule)) {
+                for (row in tileRows(tools, if (isLargeText) 1 else if (isWide) 3 else 2)) {
+                    Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(-Theme.rule)) {
+                        for (kind in row) ToolTile(kind, isWide, Modifier.weight(1f).fillMaxHeight()) { open(kind) }
                     }
                 }
             }
@@ -173,18 +195,22 @@ private fun ToolsPage(open: (ToolKind) -> Unit) = Page { isWide ->
     }
 }
 
+/** As many as fit next to each other on a small phone. */
+private const val MOST_SYMBOLS = 8
+
 @Composable
-private fun ToolTile(kind: ToolKind, modifier: Modifier, open: () -> Unit) {
+private fun ToolTile(kind: ToolKind, isWide: Boolean, modifier: Modifier, open: () -> Unit) {
     val ink = Theme.fillInk(kind.category)
-    Column(
-        modifier.testTag("tool-${kind.slug}").defaultMinSize(minHeight = 112.dp).background(Theme.fill(kind.category))
-            .clickable(role = Role.Button, onClick = open).padding(14.dp),
-        Arrangement.spacedBy(4.dp),
+    Row(
+        modifier.testTag("tool-${kind.slug}").defaultMinSize(minHeight = 58.dp).border(Theme.rule, ink)
+            .clickable(role = Role.Button, onClick = open).padding(horizontal = 12.dp, vertical = 8.dp),
+        Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
     ) {
         Icon(painterResource(kind.tool.icon), null, tint = ink)
-        Spacer(Modifier.weight(1f).defaultMinSize(minHeight = 10.dp))
-        Text(kind.tool.name, style = Theme.display(20), color = ink)
-        Text(stringResource(kind.tagline), style = Theme.smallStrong, color = ink)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(kind.tool.name, style = Theme.display(17, -0.02), color = ink)
+            if (isWide) Text(stringResource(kind.tagline), style = Theme.smallStrong, color = ink)
+        }
     }
 }
 

@@ -53,6 +53,7 @@ import tools.tinybench.android.core.FormField
 import tools.tinybench.android.core.FormField.Value
 import tools.tinybench.android.core.PageMark
 import tools.tinybench.android.core.SignablePdf
+import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.ToolKind
 
 @RunWith(AndroidJUnit4::class)
@@ -88,7 +89,23 @@ class AppTest {
         screen.onNodeWithTag("organizer").performScrollToNode(hasTestTag("sheet-$page"))
     }
 
+    /** All groups are on the screen at once, and what was unfolded still is after coming back. */
+    @Test fun groupsUnfoldAndStayThatWay() {
+        for (group in listOf("pdf", "images", "text")) screen.onNodeWithTag("group-$group").assertIsDisplayed()
+        assertTrue(screen.onAllNodesWithTag("tool-image-to-text").fetchSemanticsNodes().isEmpty())
+        screen.onNodeWithTag("group-text").performClick()
+        screen.onNodeWithTag("tool-pdf-to-text").performScrollTo().assertIsDisplayed()
+        screen.onNodeWithTag("tool-image-to-text").performScrollTo().performClick()
+        assertEquals(ToolKind.READ_TEXT, model.job!!.kind)
+        screen.onNodeWithContentDescription("Back").performClick()
+        screen.onNodeWithTag("tool-image-to-text").performScrollTo().assertIsDisplayed()
+        screen.onNodeWithTag("group-text").performScrollTo().performClick()
+        assertTrue(screen.onAllNodesWithTag("tool-image-to-text").fetchSemanticsNodes().isEmpty())
+        assertEquals(ToolKind.entries.toSet(), ToolCategory.entries.flatMap { it.tools }.toSet())
+    }
+
     @Test fun opensAToolFromHomeAndGoesBack() {
+        screen.onNodeWithTag("group-images").performClick()
         screen.onNodeWithTag("tool-image-compressor").performScrollTo().performClick()
         screen.onNodeWithTag("run").assertIsNotEnabled()
         screen.onNodeWithContentDescription("Back").performClick()

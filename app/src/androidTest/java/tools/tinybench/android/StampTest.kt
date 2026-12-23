@@ -197,10 +197,12 @@ class StampTest {
     }
 
     @Test fun watermarkSaysWhatIsWrongWithAText() {
+        // Not one that phones use for a symbol of their own, as Samsung does with U+E123.
+        val odd = String(Character.toChars(0x10FFF0))
         for (nothing in listOf("", "  \n", "\u200B\u200D", "\u2800")) assertEquals(Watermark.Problem.NothingToSee, Watermark(nothing).problem)
         assertEquals(Watermark.Problem.TooLong, Watermark("a".repeat(201)).problem)
         assertNull(Watermark("a".repeat(200)).problem)
-        assertEquals(Watermark.Problem.CannotDraw("\uE123"), Watermark("OK \uE123").problem)
+        assertEquals(Watermark.Problem.CannotDraw(odd), Watermark("OK $odd").problem)
         assertFalse(WatermarkDrawing(Watermark("COPY")).isShrunk(595f, 842f))
         assertTrue(WatermarkDrawing(Watermark("one very long word: " + "a".repeat(150))).isShrunk(595f, 842f))
     }
