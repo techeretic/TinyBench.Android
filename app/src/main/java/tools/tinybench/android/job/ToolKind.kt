@@ -15,6 +15,14 @@ import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.core.Watermark
+import tools.tinybench.android.desk.CaseConverter
+import tools.tinybench.android.desk.Desk
+import tools.tinybench.android.desk.Lorem
+import tools.tinybench.android.desk.MarkdownEditor
+import tools.tinybench.android.desk.Replacing
+import tools.tinybench.android.desk.Slugs
+import tools.tinybench.android.desk.TextCleaning
+import tools.tinybench.android.desk.WordCounter
 import tools.tinybench.android.generated.Catalog
 import tools.tinybench.android.generated.SiteTool
 
@@ -33,6 +41,8 @@ enum class ToolKind(
     /** Works on one file at a time. */
     val takesOne: Boolean = false,
     val makesText: Boolean = false,
+    /** For a tool that works on what someone types. All others work on files. */
+    val desk: Desk? = null,
 ) {
     MERGE(
         "merge-pdf", R.string.merge_headline, R.string.merge_summary, R.string.merge_tagline, R.plurals.merge_pdfs,
@@ -105,7 +115,16 @@ enum class ToolKind(
     ),
     CUT_OUT(
         "background-remover", R.string.cut_headline, R.string.cut_summary, R.string.cut_tagline, R.plurals.remove_backgrounds,
-    );
+    ),
+    WORD_COUNTER("word-counter", R.string.counter_headline, R.string.counter_summary, R.string.counter_tagline, WordCounter),
+    CASE_CONVERTER("case-converter", R.string.case_headline, R.string.case_summary, R.string.case_tagline, CaseConverter),
+    TEXT_CLEANER("text-cleaner", R.string.cleaner_headline, R.string.cleaner_summary, R.string.cleaner_tagline, TextCleaning),
+    FIND_REPLACE("find-replace", R.string.replace_headline, R.string.replace_summary, R.string.replace_tagline, Replacing),
+    SLUGS("slug-generator", R.string.slug_headline, R.string.slug_summary, R.string.slug_tagline, Slugs),
+    LOREM_IPSUM("lorem-ipsum", R.string.lorem_headline, R.string.lorem_summary, R.string.lorem_tagline, Lorem),
+    MARKDOWN("markdown-editor", R.string.markdown_headline, R.string.markdown_summary, R.string.markdown_tagline, MarkdownEditor);
+
+    constructor(slug: String, headline: Int, summary: Int, tagline: Int, desk: Desk) : this(slug, headline, summary, tagline, 0, desk = desk)
 
     val tool: SiteTool = Catalog.tools.first { it.slug == slug }
     /** Its group and colour. The site and iOS keep the two that make text with PDF and Images. */
@@ -115,9 +134,13 @@ enum class ToolKind(
     companion object {
         /** Tools that can work on files of all these types. */
         fun fitting(types: List<String?>) = entries.filter { kind ->
-            types.isNotEmpty() && (types.size == 1 || !kind.takesOne) &&
-                types.all { if (kind.takesPdfs) it == PDF else it?.startsWith("image/") == true }
+            if (types.isEmpty()) false
+            else if (kind.desk != null) kind.desk.suitsAnyText && types.all(::isText)
+            else (types.size == 1 || !kind.takesOne) && types.all { if (kind.takesPdfs) it == PDF else it?.startsWith("image/") == true }
         }
+
+        private fun isText(type: String?) = type != null && (type.startsWith("text/") || type in OTHER_TEXT)
+        private val OTHER_TEXT = setOf("application/json", "application/xml", "application/javascript", "application/x-yaml", "application/yaml", "application/sql", "application/x-sh")
 
         const val PDF = "application/pdf"
     }
@@ -127,9 +150,15 @@ enum class ToolKind(
 enum class ToolCategory(val id: String, @param:StringRes val title: Int, @param:StringRes val summary: Int) {
     PDF("pdf", R.string.category_pdf, R.string.category_pdf_summary),
     IMAGES("images", R.string.category_images, R.string.category_images_summary),
-    TEXT("text", R.string.category_text, R.string.category_text_summary);
+    TEXT("text", R.string.category_text, R.string.category_text_summary),
+    UTILITIES("utilities", R.string.category_utilities, R.string.category_utilities_summary),
+    SECURITY("security", R.string.category_security, R.string.category_security_summary),
+    DESIGN("design", R.string.category_design, R.string.category_design_summary),
+    DEVELOPER("developer", R.string.category_developer, R.string.category_developer_summary);
 
-    val tools get() = ToolKind.entries.filter { it.category == id }
+    val tools by lazy { ToolKind.entries.filter { it.category == id } }
+
+    companion object { val shown by lazy { entries.filter { it.tools.isNotEmpty() } } }
 }
 
 enum class Shrink(val quality: Int, @param:StringRes val title: Int) {

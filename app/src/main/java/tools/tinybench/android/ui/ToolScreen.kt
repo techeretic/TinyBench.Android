@@ -421,7 +421,8 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
         }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
-        ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.SIGN, ToolKind.REDACT -> Unit
+        // The others have none, or have a screen of their own.
+        else -> Unit
     }
 }
 

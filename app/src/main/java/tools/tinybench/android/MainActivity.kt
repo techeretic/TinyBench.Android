@@ -26,7 +26,12 @@ class MainActivity : ComponentActivity() {
         take(intent)
     }
 
-    /** Files shared from another app. Only content addresses: a file one could point into this app's own folder. */
+    override fun onStop() {
+        super.onStop()
+        model.desk?.saveNow()
+    }
+
+    /** Files or a text shared from another app. Only content addresses: a file one could point into this app's own folder. */
     private fun take(intent: Intent) {
         val shared = when (intent.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
@@ -34,6 +39,7 @@ class MainActivity : ComponentActivity() {
                 IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
             else -> return
         }.filter { it.scheme == "content" && it.authority != "$packageName.files" }
-        if (shared.isNotEmpty()) model.picked = shared
+        val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
+        if (shared.isNotEmpty()) { model.pickedText = ""; model.picked = shared } else if (text.isNotBlank()) { model.picked = emptyList(); model.pickedText = text }
     }
 }

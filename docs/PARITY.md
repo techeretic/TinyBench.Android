@@ -1,6 +1,6 @@
 # iOS and Android side by side
 
-Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2026-12-21.
+Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2026-12-23.
 
 | Tool | iOS | Android | Notes |
 |---|---|---|---|
@@ -23,10 +23,17 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Redact PDF | Ready | **Ready** | Damaged files are repaired by PdfBox without saying so |
 | Sign & Fill PDF | Ready | **Ready** | Damaged files are repaired by PdfBox without saying so. Handwriting is Android's own font. With permanent answers, empty fields that the file has no picture for lose their box |
 | PDF to Text | Ready | **Ready** | Scans are read right away, where iOS asks first. Columns come in the order they were written, which iOS puts right |
+| Word Counter | Ready | **Ready** | Android decides where words and sentences end, so a few languages can count a little differently |
+| Case Converter | Ready | **Ready** | |
+| Text Cleaner | Ready | **Ready** | "Also if only capitals differ" is hidden while duplicate lines stay |
+| Find and Replace | Ready | **Ready** | The app has its own pattern reader, so patterns mean the same as on the website and slow ones can be stopped |
+| Slug Generator | Ready | **Ready** | |
+| Lorem Ipsum Generator | Ready | **Ready** | |
+| Markdown Editor | Ready | **Ready** | The preview is under the text, where iOS has two tabs. A long one opens on a screen of its own. The website shows pictures: here, as on iOS, they are their description, as nothing is loaded |
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 19 ready, 64 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 26 ready, 57 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -81,13 +88,13 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 19 ready, 64 to do, 2
 
 | Tool | Android | Why |
 |---|---|---|
-| Word Counter | To do | iOS has it, and is the reference |
-| Case Converter | To do | iOS has it, and is the reference |
-| Text Cleaner | To do | iOS has it, and is the reference |
-| Find and Replace | To do | iOS has it, and is the reference |
-| Slug Generator | To do | iOS has it, and is the reference |
-| Lorem Ipsum Generator | To do | iOS has it, and is the reference |
-| Markdown Editor | To do | iOS has it, and is the reference |
+| Word Counter | **Ready** |  |
+| Case Converter | **Ready** |  |
+| Text Cleaner | **Ready** |  |
+| Find and Replace | **Ready** |  |
+| Slug Generator | **Ready** |  |
+| Lorem Ipsum Generator | **Ready** |  |
+| Markdown Editor | **Ready** |  |
 
 ### Utilities
 

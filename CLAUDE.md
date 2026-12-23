@@ -7,8 +7,10 @@ Read `README.md` first. Rules that are easy to miss:
 - **No permissions, no networking, no analytics.** `scripts/check-permissions.ps1` must pass.
 - **Don't edit `generated/`, `tool_*.xml` or the fonts.** Run `scripts/sync.ps1 -Ios <checkout> -Site <checkout>`. `scripts/source.json`
   says which commits they came from.
-- **A new tool** is a case in `ToolKind`, its options in `ToolOptions` and `Options`, and its work in `ToolJob.pdfs` or `ToolJob.photo`. Never show
+- **A new tool that takes files** is a case in `ToolKind`, its options in `ToolOptions` and `Options`, and its work in `ToolJob.pdfs` or `ToolJob.photo`. Never show
   a tool that isn't built.
+- **A new tool that takes typed text or numbers** is a `Desk` in `desk/`: it names its fields and makes its result, and `DeskScreen` draws the rest.
+  Its answers live in `DeskJob`. `make` runs again after every letter, so it must be quick, and call `work.goOn()` in long loops.
 - **A tool is done** when its logic has tests, lint passes, and someone has used it in the emulator, in light and dark, with a
   good file and a bad one. Then update `docs/PARITY.md`.
 - **State that must survive turning the phone** goes in `ToolJob` or `AppModel`, not in `remember`.

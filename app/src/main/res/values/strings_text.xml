@@ -1,0 +1,209 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The screen that all tools with typed text share. -->
+    <string name="category_utilities">Utilities</string>
+    <string name="category_utilities_summary">Units, dates, codes, timers and invoices</string>
+    <string name="category_security">Security</string>
+    <string name="category_security_summary">Passwords, encryption, keys and certificates</string>
+    <string name="category_design">Design</string>
+    <string name="category_design_summary">Colors, gradients, shadows and icons</string>
+    <string name="category_developer">Developer</string>
+    <string name="category_developer_summary">Format, compare, convert and test code</string>
+    <string name="text_ready">Your text is ready.</string>
+    <string name="your_text">Your text</string>
+    <string name="type_or_paste">Type or paste your text</string>
+    <string name="open_a_file">Open a file</string>
+    <string name="paste">Paste</string>
+    <string name="copy">Copy</string>
+    <string name="copy_result">Copy result</string>
+    <string name="copy_all">Copy all</string>
+    <string name="options">Options</string>
+    <string name="view_all">View all</string>
+    <string name="versions">Versions</string>
+    <string name="nothing_to_paste">There is no text to paste. Copy some first, then try again.</string>
+    <string name="not_text">This file has no text that can be read. Open it in its own app and copy the words from there.</string>
+    <string name="text_too_long">This text is too long. Paste a part of it, or use one of up to 5 MB.</string>
+    <string name="cant_open_file">The file couldn’t be opened. Try choosing it again.</string>
+    <string name="promise_text">Nothing is uploaded. Your text stays on this device.</string>
+    <string name="promise_made">Nothing is uploaded. All of this is made on this device.</string>
+    <string name="replace_with_result">Replace text with result</string>
+    <string name="replace_text">Replace text</string>
+    <string name="about_your_text">These buttons use the text in the box. To share or save a version, tap its Replace text first.</string>
+    <string name="result_appears">The result appears here.</string>
+    <string name="nothing_left_options">Nothing is left. Change the options to keep more.</string>
+    <string name="nothing_left_rules">Nothing is left. The rules took out all of the text.</string>
+    <plurals name="characters_count"><item quantity="one">%d character</item><item quantity="other">%d characters</item></plurals>
+    <plurals name="lines_in_out"><item quantity="one">%1$d line in, %2$d out</item><item quantity="other">%1$d lines in, %2$d out</item></plurals>
+
+    <string name="counter_headline">Word\nCounter</string>
+    <string name="counter_summary">Count words, characters, sentences, and reading time.</string>
+    <string name="counter_tagline">Live counts while you type</string>
+    <string name="word_total">Words</string>
+    <string name="characters">Characters</string>
+    <string name="without_spaces">Without spaces</string>
+    <string name="sentences">Sentences</string>
+    <string name="paragraphs">Paragraphs</string>
+    <string name="reading_time">Reading time</string>
+    <string name="speaking_time">Speaking time</string>
+    <string name="seconds_short" tools:ignore="PluralsCandidate">%d sec</string>
+    <string name="minutes_short" tools:ignore="PluralsCandidate">%d min</string>
+    <string name="most_used">Most used words</string>
+    <string name="most_used_note">Words of 4 letters or more.</string>
+
+    <string name="case_headline">Case\nConverter</string>
+    <string name="case_summary">Convert text to UPPER, lower, Title, camelCase, snake_case and more.</string>
+    <string name="case_tagline">UPPER, lower, Title and more</string>
+    <string name="tap_done">Tap Done to see all</string>
+    <string name="case_spoken">%s case</string>
+
+    <string name="cleaner_headline">Text\nCleaner</string>
+    <string name="cleaner_summary">Trim, dedupe, sort, and tidy up lines of text.</string>
+    <string name="cleaner_tagline">Tidy, sort and dedupe lines</string>
+    <string name="in_each_line">In each line</string>
+    <string name="strip_tags">Strip HTML tags</string>
+    <string name="straighten_quotes">Straighten smart quotes</string>
+    <string name="collapse_spaces">Collapse repeated spaces</string>
+    <string name="trim_lines">Trim each line</string>
+    <string name="remove_lines">Remove lines</string>
+    <string name="empty_lines">Empty lines</string>
+    <string name="duplicate_lines">Duplicate lines</string>
+    <string name="ignore_capitals">Also if only capitals differ</string>
+    <string name="order_of_lines">Order of the lines</string>
+    <string name="sort">Sort</string>
+    <string name="dont_sort">Don’t sort</string>
+    <string name="a_to_z">A to Z</string>
+    <string name="z_to_a">Z to A</string>
+    <string name="reverse_order">Reverse the order</string>
+    <string name="number_lines">Number the lines</string>
+    <string name="cleaning_note">These always run from top to bottom, whichever you switch on first.</string>
+    <string name="no_tags">no HTML tags</string>
+    <string name="straight_quotes">straight quotes</string>
+    <string name="single_spaces">single spaces</string>
+    <string name="trimmed">trimmed</string>
+    <string name="no_empty_lines">no empty lines</string>
+    <string name="no_duplicates">no duplicates</string>
+    <string name="reversed">reversed</string>
+    <string name="numbered">numbered</string>
+    <string name="nothing_on">Nothing is on. The text stays as it is.</string>
+
+    <string name="replace_headline">Find and\nReplace</string>
+    <string name="replace_summary">Replace text in bulk with plain text or regular expressions.</string>
+    <string name="replace_tagline">Change words everywhere at once</string>
+    <string name="rules">Rules</string>
+    <string name="rule_number">Rule %d</string>
+    <string name="this_rule">This rule</string>
+    <string name="all_rules">All rules</string>
+    <string name="remove_rule">Remove</string>
+    <string name="add_rule">Add a rule</string>
+    <string name="rules_note">Rules run from top to bottom, each on the result of the one before.</string>
+    <string name="find">Find</string>
+    <string name="replace_with">Replace with</string>
+    <string name="rule_off">This rule is off. Change it, or turn it on in the options.</string>
+    <string name="nothing_to_find">Nothing to look for yet</string>
+    <string name="type_find">Type what to look for.</string>
+    <string name="looking">Looking…</string>
+    <string name="rule_broken">Can’t be used. Tap to see why.</string>
+    <string name="no_matches">No matches</string>
+    <plurals name="matches"><item quantity="one">%d match</item><item quantity="other">%d matches</item></plurals>
+    <plurals name="replacements"><item quantity="one">%d replacement</item><item quantity="other">%d replacements</item></plurals>
+    <plurals name="rules_skipped"><item quantity="one">%d rule skipped</item><item quantity="other">%d rules skipped</item></plurals>
+    <string name="match_case">Match case</string>
+    <string name="whole_words">Whole words only</string>
+    <string name="regular_expression">Regular expression</string>
+    <string name="plain_text">Plain text</string>
+    <string name="use_rule">Use this rule</string>
+    <string name="read_escapes">Read \\n and \\t as new line and tab</string>
+    <string name="match_case_short">match case</string>
+    <string name="any_case">any case</string>
+    <string name="whole_words_short">whole words</string>
+    <string name="reads_escapes">reads \\n and \\t</string>
+    <string name="pattern_help">Finds a pattern instead of fixed words: \\d is a digit, \\w a letter from a to z, a digit or _, \\s a space or line end, and a + after it means one or more.</string>
+    <string name="pattern_help_replace" formatted="false">In “Replace with”, $1 is what the first ( ) found, $&lt;name> what (?&lt;name> ) found, $&amp; all of the match, and $$ a dollar sign.</string>
+    <string name="matches_title">Matches</string>
+    <string name="match_of" tools:ignore="PluralsCandidate">Match %1$d of %2$d</string>
+    <string name="next_match">Next match</string>
+    <string name="pattern_open_group">A ( has no ) after it. Add one, or type \\( to find a bracket.</string>
+    <string name="pattern_stray_closing">A ) has no ( before it. Take it out, or type \\) to find a bracket.</string>
+    <string name="pattern_open_set">A [ has no ] after it. Add one, or type \\[ to find a bracket.</string>
+    <string name="pattern_ends_in_backslash">The pattern ends in a backslash. Type \\\\ to find one.</string>
+    <string name="pattern_backwards" tools:ignore="TypographyDashes">A range goes backwards. Put the lower one first, as in [a-z] or {2,5}.</string>
+    <string name="pattern_bad_name">A group’s name isn’t right. Write it as in (?&lt;year>…), with letters, digits or _.</string>
+    <string name="pattern_bare_sign">To find a %1$s, type \\%1$s.</string>
+    <string name="pattern_nothing_to_repeat">%1$s has nothing before it to repeat. To find it, type \\%1$s.</string>
+    <string name="pattern_unknown_escape">%s has no meaning here. Take out the backslash, or type \\\\ to find one.</string>
+    <string name="pattern_unknown_property">%s isn’t a kind of character. Try \\p{L} for letters.</string>
+    <string name="pattern_unknown_group">%s points to a group that isn’t in the pattern.</string>
+    <string name="pattern_same_name">Two groups are called %s. Give one another name.</string>
+    <string name="pattern_other_kind">%s isn’t known here. Take it out. Plain brackets, ( ), may do.</string>
+    <string name="pattern_too_slow">This takes too long, so it was stopped. Make the pattern simpler. Often it repeats something that repeats already, as in (a+)+.</string>
+    <string name="pattern_too_big">One match gets too long for this device. Make the pattern simpler, such as [ab]+ for (a|b)+.</string>
+    <string name="pattern_result_too_long">The result would be too long. Use a shorter text or replacement.</string>
+
+    <string name="slug_headline">Slug\nGenerator</string>
+    <string name="slug_summary">Turn titles into clean URL slugs.</string>
+    <string name="slug_tagline">Titles into web addresses</string>
+    <string name="slugs_title">Slugs</string>
+    <string name="type_titles">Type one title per line. Each becomes a slug.</string>
+    <string name="no_slugs">There are no letters or numbers to make a slug from.</string>
+    <string name="first_slugs" tools:ignore="PluralsCandidate">These are the first %1$d of %2$d. The buttons below use all of them.</string>
+    <string name="between_words">Between the words</string>
+    <string name="hyphen">Hyphen</string>
+    <string name="underscore">Underscore</string>
+    <string name="dot">Dot</string>
+    <string name="hyphens">hyphens</string>
+    <string name="underscores">underscores</string>
+    <string name="dots">dots</string>
+    <string name="lowercase">Lowercase</string>
+    <string name="in_lowercase">lowercase</string>
+    <string name="drop_small_words">Drop small words (a, the, of…)</string>
+    <string name="no_small_words">no small words</string>
+    <string name="longest_length">Longest length</string>
+    <string name="no_limit">No limit</string>
+    <string name="longest_note">A longer slug is cut after a whole word if possible.</string>
+    <string name="up_to">up to %s</string>
+    <plurals name="slugs"><item quantity="one">%d slug</item><item quantity="other">%d slugs</item></plurals>
+    <plurals name="lines_skipped"><item quantity="one">%d line skipped</item><item quantity="other">%d lines skipped</item></plurals>
+
+    <string name="lorem_headline">Lorem Ipsum\nGenerator</string>
+    <string name="lorem_summary">Placeholder paragraphs, sentences, or words.</string>
+    <string name="lorem_tagline">Placeholder text to fill a page</string>
+    <string name="make_what">Make</string>
+    <string name="how_many">How many</string>
+    <string name="up_to_number" tools:ignore="PluralsCandidate">Up to %d.</string>
+    <string name="start_classic">Start with “Lorem ipsum…”</string>
+    <string name="wrap_in_p">Wrap in &lt;p></string>
+    <string name="new_text">New text</string>
+
+    <string name="markdown_headline">Markdown\nEditor</string>
+    <string name="markdown_summary">Write Markdown, see how it looks, and save it as a web page.</string>
+    <string name="markdown_tagline">Write, preview and get HTML</string>
+    <string name="markdown_hint">Type or paste here. A # makes a heading, and **two stars** make bold.</string>
+    <string name="preview">Preview</string>
+    <string name="preview_appears">The preview appears here.</string>
+    <string name="picture_of">[Picture: %s]</string>
+    <string name="task_done">Done</string>
+    <string name="task_open">Not done</string>
+    <string name="columns_shown" tools:ignore="PluralsCandidate">Only the first %1$d of %2$d columns are shown here. The HTML has all of them.</string>
+    <string name="copy_html">Copy HTML</string>
+    <string name="markdown_file">Markdown (.md)</string>
+    <string name="web_page">Web page (.html)</string>
+    <string name="draft_note">Your draft is kept on this device only. It isn’t in your backup, and nothing is uploaded.</string>
+    <string name="draft_not_saved">Your draft isn’t saved. Free up space on this device, then type again.</string>
+    <string name="draft_unreadable">Your draft can’t be opened. It is still on this device. Restart the device, then try again. What you type now isn’t kept.</string>
+    <string name="cant_delete_draft">The draft couldn’t be deleted. Try again.</string>
+    <string name="have_draft">You already have a draft</string>
+    <string name="have_draft_question">What should happen with the text you just opened?</string>
+    <string name="add_to_draft">Add it to my draft</string>
+    <string name="replace_draft">Replace my draft</string>
+    <string name="keep_draft_only">Keep only my draft</string>
+    <string name="draft_undo">You can undo adding or replacing until you type.</string>
+    <string name="delete_draft">Delete draft</string>
+    <string name="keep_draft">Keep draft</string>
+    <string name="delete_draft_question">Delete your draft?</string>
+    <string name="delete_draft_note">It is removed from this device. You can’t undo this.</string>
+
+    <string name="color_code">Color code</string>
+    <string name="hue">Hue</string>
+    <string name="saturation">Saturation</string>
+    <string name="brightness">Brightness</string>
+    <string name="remove_file">Remove the file</string>
+</resources>

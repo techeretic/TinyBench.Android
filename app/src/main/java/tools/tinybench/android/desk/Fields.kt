@@ -1,0 +1,68 @@
+package tools.tinybench.android.desk
+
+import android.content.res.Resources
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.input.KeyboardType
+import java.io.File
+import java.time.LocalDate
+import tools.tinybench.android.R
+
+/** Something on a tool's screen, above its result. */
+sealed interface Part
+
+/** Something someone types or chooses. [id] finds it in [Answers], and in tests. */
+sealed class Field<T>(val id: String, @param:StringRes val label: Int, val start: T) : Part
+
+/** The long text a tool works on, in a box of its own. */
+class Words(id: String = "text", @StringRes label: Int = R.string.your_text, @param:StringRes val hint: Int = R.string.type_or_paste, val isCode: Boolean = false) :
+    Field<String>(id, label, "")
+
+/** One line, or a few with [isLong]. [suggests] is for the kind of keyboard only: anything can be typed. */
+class Line(
+    id: String, @StringRes label: Int, start: String = "", val example: String? = null, val suggests: KeyboardType = KeyboardType.Text,
+    val isHidden: Boolean = false, val isCode: Boolean = false, val isLong: Boolean = false,
+) : Field<String>(id, label, start)
+
+/** A few choices next to each other, or a list to open if there are more. */
+class Choice<T : Any>(id: String, @StringRes label: Int, val values: List<T>, start: T, val isList: Boolean = values.size > 4, val name: Resources.(T) -> String) :
+    Field<T>(id, label, start)
+
+class Switch(id: String, @StringRes label: Int, start: Boolean = false) : Field<Boolean>(id, label, start)
+
+/** A number that goes up and down in steps. [words] says it with its unit. */
+class Amount(id: String, @StringRes label: Int, val range: IntRange, start: Int, val step: Int = 1, val words: Resources.(Int) -> String = { "$it" }) :
+    Field<Int>(id, label, start)
+
+/** A color, as 0xAARRGGBB. */
+class Tint(id: String, @StringRes label: Int, start: Int) : Field<Int>(id, label, start)
+
+class Day(id: String, @StringRes label: Int, start: LocalDate) : Field<LocalDate>(id, label, start)
+
+/** A file of any kind, of which the job has a copy. */
+data class Picked(val name: String, val file: File)
+class Document(id: String, @StringRes label: Int, val types: List<String> = listOf("*/*")) : Field<Picked?>(id, label, null)
+
+/** Kept with the answers, but nothing on the screen. */
+abstract class Hidden<T>(id: String, start: T) : Field<T>(id, 0, start)
+
+class Section(@param:StringRes val title: Int) : Part
+class Hint(val words: Resources.() -> String) : Part { constructor(@StringRes text: Int) : this({ getString(text) }) }
+/** A button that changes what is chosen. */
+class Act(val id: String, @param:StringRes val label: Int, @param:DrawableRes val symbol: Int? = null, val change: (Answers) -> Answers) : Part
+/** Something only one tool has. */
+class Drawn(val content: @Composable (DeskJob) -> Unit) : Part
+
+/** Everything someone typed and chose. */
+class Answers private constructor(private val all: Map<String, Any?>) {
+    constructor() : this(emptyMap())
+
+    @Suppress("UNCHECKED_CAST")
+    operator fun <T> get(field: Field<T>): T = if (field.id in all) all[field.id] as T else field.start
+    fun <T> with(field: Field<T>, value: T) = Answers(all + (field.id to value))
+    fun has(field: Field<*>) = field.id in all
+    val isEmpty get() = all.isEmpty()
+    /** Apart from the long text. */
+    fun isSame(other: Answers, words: Words?) = (all - listOfNotNull(words?.id).toSet()) == (other.all - listOfNotNull(words?.id).toSet())
+}

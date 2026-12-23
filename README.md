@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 19 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 26 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -49,6 +49,13 @@ TinyBench's tools as a native Android app, with no web views. It follows
 |---|---|
 | **PDF to Text** | Copies or saves the words, also from scans |
 | **Image to Text** | Reads English, French, German and Spanish |
+| **Word Counter** | Counts words, characters, sentences and reading time |
+| **Case Converter** | UPPER, lower, Title, camelCase, snake_case and more |
+| **Text Cleaner** | Trims, sorts and tidies lines |
+| **Find and Replace** | Changes words everywhere, also with patterns |
+| **Slug Generator** | Turns titles into web addresses |
+| **Lorem Ipsum Generator** | Placeholder text to fill a page |
+| **Markdown Editor** | Write, preview and save as a web page |
 
 </details>
 
@@ -66,7 +73,7 @@ straight on to the next tool.
 | 🚫 **No internet permission** | Android itself stops the app from sending anything |
 | 🔒 **No permissions at all** | It only sees the files you choose |
 | 🙈 **No account, ads or analytics** | Nobody knows what you use it for |
-| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over |
+| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over. Only a Markdown draft is kept, until you delete it |
 
 `scripts/check-permissions.ps1` fails if a permission ever gets in.
 
@@ -97,6 +104,7 @@ In `app/src/main/java/tools/tinybench/android`:
 |---|---|
 | `core/` | The tools' logic, with no screens |
 | `job/` | One job from files to results (`ToolJob`), the list of tools (`ToolKind`), saving and sharing |
+| `desk/` | Tools that take typed text: what each asks and makes (`Desk`), and one that is open (`DeskJob`) |
 | `ui/` | The look (`Theme`), the three tabs (`Root`), a tool's screen and the viewer |
 | `generated/` | Names, icons and colours from the iOS app and the website, made by `scripts/sync.ps1` |
 

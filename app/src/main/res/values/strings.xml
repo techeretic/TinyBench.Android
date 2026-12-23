@@ -15,7 +15,7 @@
     <string name="category_text">Text</string>
     <string name="category_pdf_summary">Merge, split, sign, redact, compress and more</string>
     <string name="category_images_summary">Shrink, convert, clean and cut out photos</string>
-    <string name="category_text_summary">Copy the words out of PDFs and photos</string>
+    <string name="category_text_summary">Copy, count, clean, change and write text</string>
     <string name="unfolded">Unfolded</string>
     <string name="folded">Folded</string>
     <string name="show_tools">show the tools</string>
@@ -24,14 +24,14 @@
     <string name="start_with_a_file">Start with\na file</string>
     <string name="choose_first">Choose it first, then see which tools work with it.</string>
     <string name="files">Files</string>
-    <string name="files_detail">Choose PDFs or photos from any folder</string>
+    <string name="files_detail">Choose PDFs, photos or texts from any folder</string>
     <string name="photos_title">Photos</string>
     <string name="photos_detail">Pick from your library</string>
     <string name="whats_next">What’s next?</string>
 
     <string name="your_files">Your files</string>
     <string name="promise_long">Every tool works on this device. The app sends nothing: no uploads, no account, no analytics.</string>
-    <string name="promise_copies">It works on copies, and deletes them when you finish. Your originals are never changed.</string>
+    <string name="promise_copies">It works on copies, and deletes them when you finish. Your originals are never changed. Only a draft in Markdown Editor is kept, until you delete it.</string>
     <string name="fonts">Fonts</string>
     <string name="libraries">Open-source code</string>
     <string name="version">Version %1$s (%2$d)</string>
@@ -53,7 +53,7 @@
     <string name="move_up">Move %s up</string>
     <string name="move_down">Move %s down</string>
     <string name="pages_and_size">%1$s · %2$s</string>
-    <string name="no_tool">No tool here works with these files together. Choose only PDFs or only photos.</string>
+    <string name="no_tool">No tool here works with these files together. Choose only PDFs, only photos or only texts.</string>
 
     <string name="merge_headline">Merge\nPDF</string>
     <string name="merge_summary">Combine several PDFs into one, in any order.</string>
