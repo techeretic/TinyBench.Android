@@ -5,7 +5,7 @@ Read `README.md` first. Rules that are easy to miss:
 - **iOS is the reference** for design, words and behaviour. Use Android's own way for back, pickers, sharing and permissions,
   and write each difference down in `docs/PARITY.md`.
 - **No permissions, no networking, no analytics.** `scripts/check-permissions.ps1` must pass.
-- **Don't edit `generated/`, `tool_*.xml` or the fonts.** Run `scripts/sync-from-ios.ps1 -Ios <checkout>`. `scripts/source.json`
+- **Don't edit `generated/`, `tool_*.xml` or the fonts.** Run `scripts/sync.ps1 -Ios <checkout> -Site <checkout>`. `scripts/source.json`
   says which commits they came from.
 - **A new tool** is a case in `ToolKind`, its options in `ToolOptions` and `Options`, and its work in `ToolJob.pdfs` or `ToolJob.photo`. Never show
   a tool that isn't built.

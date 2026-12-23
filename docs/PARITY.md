@@ -24,6 +24,162 @@ Compared with TinyBench.iOS `6b3561a` (its README, `ToolKind` and screens), on 2
 | Sign & Fill PDF | Ready | **Ready** | Damaged files are repaired by PdfBox without saying so. Handwriting is Android's own font. With permanent answers, empty fields that the file has no picture for lose their box |
 | PDF to Text | Ready | **Ready** | Scans are read right away, where iOS asks first. Columns come in the order they were written, which iOS puts right |
 
+## Every tool on the website
+
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 19 ready, 64 to do, 24 that need a decision. None is known not to fit a phone.
+
+### PDF
+
+| Tool | Android | Why |
+|---|---|---|
+| Merge PDF | **Ready** |  |
+| Split PDF | **Ready** |  |
+| Rotate PDF | **Ready** |  |
+| Organize PDF Pages | **Ready** |  |
+| Add Page Numbers | **Ready** |  |
+| Watermark PDF | **Ready** |  |
+| Sign & Fill PDF | **Ready** |  |
+| Redact PDF | **Ready** |  |
+| Compress PDF | **Ready** |  |
+| Protect PDF | **Ready** |  |
+| Unlock PDF | **Ready** |  |
+| Images to PDF | **Ready** |  |
+| PDF to Images | **Ready** |  |
+| PDF to Text | **Ready** |  |
+| Make PDF Searchable | To do | If Tesseract and PdfBox can do it well |
+| PDF Metadata Editor | To do |  |
+
+### Images
+
+| Tool | Android | Why |
+|---|---|---|
+| Image Compressor | **Ready** |  |
+| EXIF Viewer & Remover | **Ready** |  |
+| HEIC & RAW Converter | **Ready** |  |
+| Image to Text (OCR) | **Ready** |  |
+| Background Remover | **Ready** |  |
+| Image Converter | To do |  |
+| Object Eraser | Needs a decision | Needs a new model, as a large or optional download |
+| Portrait Blur | Needs a decision | Needs a new model, as a large or optional download |
+| Blur Faces & Plates | Needs a decision | Needs a new model, as a large or optional download |
+| Image Upscaler | Needs a decision | Needs a new model, as a large or optional download |
+| Photo Noise Remover | To do |  |
+| Fit This Upload | To do |  |
+| Image Resizer | To do |  |
+| Photo Editor | To do |  |
+| Collage Maker | To do |  |
+| Passport & ID Photo Maker | Needs a decision | Needs a new model, as a large or optional download |
+| Add Text & Watermark to Images | To do |  |
+| Image Compare | To do |  |
+| Image Splitter | To do |  |
+| Screenshot Beautifier | To do |  |
+| Crop & Rotate Image | To do |  |
+| Image Color Picker | To do |  |
+| Favicon Generator | To do |  |
+
+### Text
+
+| Tool | Android | Why |
+|---|---|---|
+| Word Counter | To do | iOS has it, and is the reference |
+| Case Converter | To do | iOS has it, and is the reference |
+| Text Cleaner | To do | iOS has it, and is the reference |
+| Find and Replace | To do | iOS has it, and is the reference |
+| Slug Generator | To do | iOS has it, and is the reference |
+| Lorem Ipsum Generator | To do | iOS has it, and is the reference |
+| Markdown Editor | To do | iOS has it, and is the reference |
+
+### Utilities
+
+| Tool | Android | Why |
+|---|---|---|
+| QR Code Generator | To do |  |
+| Unit Converter | To do |  |
+| Focus Timer | To do | Without alerts while the app is closed: those need a permission |
+| Date Calculator | To do |  |
+| Time Zone Converter | To do |  |
+| Invoice Generator | To do |  |
+| Barcode Generator | To do |  |
+
+### Security
+
+| Tool | Android | Why |
+|---|---|---|
+| Password Generator | To do |  |
+| Find Personal Info | To do |  |
+| Certificate Decoder | To do |  |
+| SSH Key Generator | To do |  |
+| Hash Generator | To do |  |
+| Encrypt / Decrypt | To do |  |
+| TOTP / 2FA Codes | To do |  |
+
+### Design
+
+| Tool | Android | Why |
+|---|---|---|
+| Color Converter | To do |  |
+| Contrast Checker | To do |  |
+| SVG Optimizer | To do |  |
+| Gradient Generator | To do |  |
+| Palette Generator | To do |  |
+| Box Shadow Generator | To do |  |
+
+### Developer
+
+| Tool | Android | Why |
+|---|---|---|
+| JSON Formatter | To do |  |
+| JSON Query | To do |  |
+| JSON Schema Validator & Generator | To do |  |
+| XML Formatter & XPath Tester | To do |  |
+| Fake Data Generator | To do |  |
+| Base64 Encode / Decode | To do |  |
+| URL Encode / Decode | To do |  |
+| JWT Decoder | To do |  |
+| Regex Tester | To do |  |
+| Diff Checker | To do |  |
+| UUID Generator | To do |  |
+| CSV Viewer & Converter | To do |  |
+| API Tester | Needs a decision | Needs internet, which the app promises not to have |
+| Timestamp Converter | To do |  |
+| YAML ⇄ JSON | To do |  |
+| SQL Formatter | To do |  |
+| Cron Explainer | To do |  |
+| cURL Converter | To do |  |
+| HTML Entities | To do |  |
+| JSON to TypeScript | To do |  |
+| Subnet Calculator | To do |  |
+| chmod Calculator | To do |  |
+| Number Base Converter | To do |  |
+
+### Media
+
+| Tool | Android | Why |
+|---|---|---|
+| Audio Trimmer | Needs a decision | May need a new library for sound and video |
+| Noise Remover | Needs a decision | Needs a new model for voices, and work on sound |
+| Voice Recorder | Needs a decision | Needs the microphone permission |
+| Screen Recorder | Needs a decision | Needs a recording notice, and a service that keeps running |
+| Compress Video | Needs a decision | May need a new library for sound and video |
+| Trim & Cut Video | Needs a decision | May need a new library for sound and video |
+| Convert Video | Needs a decision | May need a new library for sound and video |
+| Extract Audio from Video | Needs a decision | May need a new library for sound and video |
+| Video to GIF | Needs a decision | May need a new library for sound and video |
+
+### AI
+
+| Tool | Android | Why |
+|---|---|---|
+| Transcribe Audio & Video | Needs a decision | Needs a new model, as a large or optional download |
+| Translate | Needs a decision | Needs a new model, as a large or optional download |
+| Alt Text Generator | Needs a decision | Needs a new model, as a large or optional download |
+| Token Counter | Needs a decision | Needs word lists of several MB for each tokenizer |
+| Text to Speech | Needs a decision | Needs a new model, as a large or optional download |
+| Summarize & Rewrite | Needs a decision | Needs a new model, as a large or optional download |
+| Ask Your Documents | Needs a decision | Needs a new model, as a large or optional download |
+| AI Chat | Needs a decision | Needs internet, which the app promises not to have |
+| MCP Server Tester | Needs a decision | Needs internet, which the app promises not to have |
+
 ## The app around the tools
 
 | Part | Android | Notes |

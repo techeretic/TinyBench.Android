@@ -98,7 +98,7 @@ In `app/src/main/java/tools/tinybench/android`:
 | `core/` | The tools' logic, with no screens |
 | `job/` | One job from files to results (`ToolJob`), the list of tools (`ToolKind`), saving and sharing |
 | `ui/` | The look (`Theme`), the three tabs (`Root`), a tool's screen and the viewer |
-| `generated/` | Names, icons and colours from the iOS app, made by `scripts/sync-from-ios.ps1` |
+| `generated/` | Names, icons and colours from the iOS app and the website, made by `scripts/sync.ps1` |
 
 The pictures on this page come from `docs/art/art.html`. Run `scripts/make-art.ps1` after changing it.
 
