@@ -16,15 +16,15 @@ object TextFile {
     /** More than a thick book. */
     const val MOST = 5_000_000
 
-    fun read(file: File): String {
-        if (file.length() > MOST) throw TextProblem(TextProblem.Kind.TOO_BIG)
+    fun read(file: File, most: Int = MOST): String {
+        if (file.length() > most) throw TextProblem(TextProblem.Kind.TOO_BIG)
         val bytes = try { file.readBytes() } catch (_: IOException) { throw TextProblem(TextProblem.Kind.UNREADABLE) }
-        return text(bytes)
+        return text(bytes, most)
     }
 
     /** Lines always end with \n, however the file did it. */
-    fun text(bytes: ByteArray): String {
-        if (bytes.size > MOST) throw TextProblem(TextProblem.Kind.TOO_BIG)
+    fun text(bytes: ByteArray, most: Int = MOST): String {
+        if (bytes.size > most) throw TextProblem(TextProblem.Kind.TOO_BIG)
         return tidy(marked(bytes) ?: unmarked(bytes) ?: throw TextProblem(TextProblem.Kind.NOT_TEXT))
     }
 

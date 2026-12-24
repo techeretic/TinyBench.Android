@@ -5,13 +5,26 @@ sealed interface Json {
     data class Object(val members: Map<String, Json>) : Json
     data class Array(val items: List<Json>) : Json
     data class Text(val value: String) : Json
-    data class Number(val written: String) : Json { val value get() = written.toDouble() }
+    data class Number(val written: String) : Json {
+        val value get() = written.toDouble()
+        /** To compare: every digit counts. One with a huge exponent would need too much memory, so that is only as exact as a Double. */
+        val exact: java.math.BigDecimal get() = if ((written.substringAfter('e', "").ifEmpty { written.substringAfter('E', "0") }.toIntOrNull() ?: Int.MAX_VALUE) in -400..400) written.toBigDecimal() else java.math.BigDecimal(value.takeIf { it.isFinite() } ?: (Double.MAX_VALUE * if (value < 0) -1 else 1))
+        val isWhole get() = exact.let { it.signum() == 0 || it.stripTrailingZeros().scale() <= 0 }
+    }
     data class Bool(val value: Boolean) : Json
     data object Null : Json
 
     operator fun get(name: String): Json? = (this as? Object)?.members?.get(name)
     val text get() = (this as? Text)?.value
     val number get() = (this as? Number)?.value
+
+    /** 1 and 1.0 are the same, and so are objects with their members in another order. */
+    fun isSame(other: Json): Boolean = when (this) {
+        is Number -> other is Number && (written == other.written || exact.compareTo(other.exact) == 0)
+        is Array -> other is Array && items.size == other.items.size && items.indices.all { items[it].isSame(other.items[it]) }
+        is Object -> other is Object && members.size == other.members.size && members.all { (name, value) -> other.members[name]?.isSame(value) == true }
+        else -> this == other
+    }
 
     /** [indent] is what each level starts with. Null is all on one line. */
     fun write(indent: String? = null, sortsKeys: Boolean = false): String = StringBuilder().also { add(it, indent, sortsKeys, 0) }.toString()
@@ -63,7 +76,17 @@ sealed interface Json {
 
         fun read(text: String): Json = Reader(text).read()
 
-        fun quote(value: String) = StringBuilder().also { quote(value, it) }.toString()
+        /** A number as short as it can be, and as JavaScript writes it: 100 and not 100.0. */
+    fun written(value: Double): String {
+        if (value == 0.0) return "0"
+        val size = kotlin.math.abs(value)
+        val exact = java.math.BigDecimal(value.toString()).stripTrailingZeros()
+        if (size >= 1e-6 && size < 1e21) return exact.toPlainString()
+        val digits = exact.unscaledValue().abs().toString(); val power = digits.length - 1 - exact.scale()
+        return (if (value < 0) "-" else "") + digits[0] + (if (digits.length > 1) "." + digits.drop(1) else "") + "e" + (if (power < 0) "-" else "+") + kotlin.math.abs(power)
+    }
+
+    fun quote(value: String) = StringBuilder().also { quote(value, it) }.toString()
 
         private fun quote(value: String, to: StringBuilder) {
             to.append('"')

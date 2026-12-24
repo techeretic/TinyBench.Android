@@ -78,15 +78,17 @@ function Remove-Sample($name) {
     Invoke-Adb shell content call --uri content://media --method scan_file --arg "/sdcard/Download/$name" | Out-Null
 }
 function Open-Tool($name, [switch]$Dark) {
+    # Signs such as arrows do not survive the way from the device.
+    $title = "^$([regex]::Escape($name) -replace '[^\x00-\x7F]+', '.+')$"
     Invoke-Adb shell cmd uimode night $(if ($Dark) { 'yes' } else { 'no' }) | Out-Null
     Invoke-Adb shell am start -S -W -n "$App/.MainActivity" | Out-Null
     Start-Sleep -Milliseconds 600
     # The groups on the home screen are folded at first. The two tools that make text are not in the group of the site.
-    if (-not (Find-Node "^$([regex]::Escape($name))$")) {
+    if (-not (Find-Node $title)) {
         $group = if ($name -in "Image to Text (OCR)", "PDF to Text") { "text" } else { (Select-String -Path (Join-Path $Repo "app\src\main\java\tools\tinybench\android\generated\Catalog.kt") -Pattern "`"$([regex]::Escape($name))`", `"(\w+)`"").Matches[0].Groups[1].Value }
         Tap "^$group$"
     }
-    Tap "^$([regex]::Escape($name))$"
+    Tap $title
 }
 
 if (-not $script:Device) { $script:Device = Get-Emulators | Select-Object -First 1 }

@@ -28,17 +28,21 @@ import tools.tinybench.android.desk.CodeMaker
 import tools.tinybench.android.desk.ColorConverter
 import tools.tinybench.android.desk.ContrastChecker
 import tools.tinybench.android.desk.CronReader
+import tools.tinybench.android.desk.CurlConverter
 import tools.tinybench.android.desk.DateCalculator
 import tools.tinybench.android.desk.Desk
 import tools.tinybench.android.desk.DiffChecker
 import tools.tinybench.android.desk.Encrypter
 import tools.tinybench.android.desk.EntityMaker
+import tools.tinybench.android.desk.FakeMaker
 import tools.tinybench.android.desk.FaviconMaker
 import tools.tinybench.android.desk.FocusTimer
 import tools.tinybench.android.desk.GradientMaker
 import tools.tinybench.android.desk.HashMaker
 import tools.tinybench.android.desk.InfoFinder
 import tools.tinybench.android.desk.InvoiceMaker
+import tools.tinybench.android.desk.JsonFormatter
+import tools.tinybench.android.desk.JsonQuery
 import tools.tinybench.android.desk.Lorem
 import tools.tinybench.android.desk.MarkdownEditor
 import tools.tinybench.android.desk.ModeCalculator
@@ -47,19 +51,25 @@ import tools.tinybench.android.desk.PasswordMaker
 import tools.tinybench.android.desk.QrMaker
 import tools.tinybench.android.desk.RegexTester
 import tools.tinybench.android.desk.Replacing
+import tools.tinybench.android.desk.SchemaChecker
 import tools.tinybench.android.desk.ShadowMaker
 import tools.tinybench.android.desk.Slugs
+import tools.tinybench.android.desk.SqlFormatter
 import tools.tinybench.android.desk.SshKeyMaker
 import tools.tinybench.android.desk.SubnetCalculator
 import tools.tinybench.android.desk.SvgMaker
+import tools.tinybench.android.desk.TableViewer
 import tools.tinybench.android.desk.TextCleaning
 import tools.tinybench.android.desk.TimeZones
 import tools.tinybench.android.desk.Timestamps
 import tools.tinybench.android.desk.TokenReader
+import tools.tinybench.android.desk.TypeMaker
 import tools.tinybench.android.desk.UnitConverter
 import tools.tinybench.android.desk.UrlEncoder
 import tools.tinybench.android.desk.UuidMaker
 import tools.tinybench.android.desk.WordCounter
+import tools.tinybench.android.desk.XmlFormatter
+import tools.tinybench.android.desk.YamlConverter
 import tools.tinybench.android.generated.Catalog
 import tools.tinybench.android.generated.SiteTool
 
@@ -211,6 +221,16 @@ enum class ToolKind(
     SUBNETS("subnet-calculator", R.string.subnet_headline, R.string.subnet_summary, R.string.subnet_tagline, SubnetCalculator),
     CHMOD("chmod-calculator", R.string.chmod_headline, R.string.chmod_summary, R.string.chmod_tagline, ModeCalculator),
     RADIX("number-base-converter", R.string.radix_headline, R.string.radix_summary, R.string.radix_tagline, BaseConverter),
+    JSON("json-formatter", R.string.json_headline, R.string.json_summary, R.string.json_tagline, JsonFormatter),
+    JSON_QUERY("json-query", R.string.query_headline, R.string.query_summary, R.string.query_tagline, JsonQuery),
+    SCHEMAS("json-schema-validator", R.string.schema_headline, R.string.schema_summary, R.string.schema_tagline, SchemaChecker),
+    TYPESCRIPT("json-to-typescript", R.string.typescript_headline, R.string.typescript_summary, R.string.typescript_tagline, TypeMaker),
+    YAML("yaml-json", R.string.yaml_headline, R.string.yaml_summary, R.string.yaml_tagline, YamlConverter),
+    SQL("sql-formatter", R.string.sql_headline, R.string.sql_summary, R.string.sql_tagline, SqlFormatter),
+    CURL("curl-converter", R.string.curl_headline, R.string.curl_summary, R.string.curl_tagline, CurlConverter),
+    TABLES("csv-viewer", R.string.csv_headline, R.string.csv_summary, R.string.csv_tagline, TableViewer),
+    XML("xml-formatter", R.string.xml_headline, R.string.xml_summary, R.string.xml_tagline, XmlFormatter),
+    FAKE_DATA("fake-data-generator", R.string.fake_headline, R.string.fake_summary, R.string.fake_tagline, FakeMaker),
     ;
 
     constructor(slug: String, headline: Int, summary: Int, tagline: Int, desk: Desk) : this(slug, headline, summary, tagline, 0, desk = desk)

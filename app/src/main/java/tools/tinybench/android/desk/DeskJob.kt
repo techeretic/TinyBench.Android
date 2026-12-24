@@ -338,7 +338,7 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     private companion object {
         val TYPES = mapOf(
-            "html" to "text/html", "css" to "text/css", "csv" to "text/csv", "json" to "application/json", "xml" to "text/xml", "svg" to "image/svg+xml", "md" to "text/markdown",
+            "html" to "text/html", "css" to "text/css", "csv" to "text/csv", "json" to "application/json", "xml" to "text/xml", "svg" to "image/svg+xml", "md" to "text/markdown", "yaml" to "application/yaml", "sql" to "application/sql", "js" to "text/javascript", "ts" to "text/plain", "py" to "text/x-python",
         )
     }
 }

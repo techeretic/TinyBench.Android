@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 72 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 82 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -114,6 +114,16 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Subnet Calculator** | Ranges, masks and splits of IPv4 networks |
 | **chmod Calculator** | File permissions as digits, letters and a command |
 | **Number Base Converter** | Whole numbers of any size in base 2 to 36 |
+| **JSON Formatter** | Easy to read, in order or minified, and where it is wrong |
+| **JSON Query** | Values from JSON with JSONPath |
+| **JSON Schema Validator & Generator** | Checks JSON against a schema, or makes one from examples |
+| **JSON to TypeScript** | Types from an example |
+| **YAML ⇄ JSON** | Both ways, with validation |
+| **SQL Formatter** | Queries in 14 dialects, formatted or on one line |
+| **cURL Converter** | A command as fetch, axios or Python code |
+| **CSV Viewer & Converter** | Sort, filter and look through a table, and save it as CSV, TSV, JSON or Markdown |
+| **XML Formatter & XPath Tester** | Format, search and convert XML |
+| **Fake Data Generator** | Tables of made-up data that fit together, as JSON, CSV or SQL |
 
 </details>
 

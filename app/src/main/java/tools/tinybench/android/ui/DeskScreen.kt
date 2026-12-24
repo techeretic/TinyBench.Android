@@ -233,7 +233,7 @@ private fun Outcome(job: DeskJob, use: (ToolKind, String) -> Unit) = Column(vert
         return@Column
     }
     Blocks(job, made.blocks)
-    val isEmpty = job.desk.words != null && job.text.isEmpty()
+    val isEmpty = job.desk.words != null && job.text.isEmpty() && job.desk.document?.let { it in job.desk.parts(job.answers) && job.answers[it] != null } != true
     val isUsable = !isEmpty && !job.isUpdating && made.words?.isEmpty() != true
     if (made.words != null || job.files.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

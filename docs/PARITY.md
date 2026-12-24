@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 72 ready, 11 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 82 ready, 1 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -135,26 +135,26 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 72 ready, 11 to do, 2
 
 | Tool | Android | Why |
 |---|---|---|
-| JSON Formatter | To do |  |
-| JSON Query | To do |  |
-| JSON Schema Validator & Generator | To do |  |
-| XML Formatter & XPath Tester | To do |  |
-| Fake Data Generator | To do |  |
+| JSON Formatter | **Ready** | Says what is wrong in the app's own words, with line and column. A schema is checked in JSON Schema Validator, through Use in another tool |
+| JSON Query | **Ready** | Lists the first 100 matches, where the website lists 500; the result has all. The examples are only offered with the sample |
+| JSON Schema Validator & Generator | **Ready** | The line of a problem is given, but a tap doesn't jump to it. Passes the official tests of the three drafts |
+| XML Formatter & XPath Tester | **Ready** | Has an XPath 1.0 reader of its own. Lists the first 100 matches, and marks them in the formatted document |
+| Fake Data Generator | **Ready** | The same seed gives the website's data. One table and one field are open at a time. A reference stays when a table or field gets another name |
 | Base64 Encode / Decode | **Ready** | Swap is **Replace text with result**, which also turns the direction. An image or another file in Base64 gets a message of its own |
 | URL Encode / Decode | **Ready** | Swap is **Replace text with result**, which also turns the direction |
 | JWT Decoder | **Ready** | As on the website, only signatures with a shared secret can be checked |
 | Regex Tester | **Ready** | Patterns work as in JavaScript, with the app's own reader. It shows the text around one match, and Next match goes on. One that would take forever is stopped |
 | Diff Checker | **Ready** | The changed text can be opened from a file, too. Long texts that are mostly the same have no limit |
 | UUID Generator | **Ready** |  |
-| CSV Viewer & Converter | To do |  |
+| CSV Viewer & Converter | **Ready** | A file can have up to 30 MB. The first 60 columns are shown, and the first 20 rows, with the rest behind View all. Copy is for texts of up to 2 MB, and Save for all |
 | API Tester | Needs a decision | Needs internet, which the app promises not to have |
 | Timestamp Converter | **Ready** | An empty field is now, and ticks, in place of two Now buttons |
-| YAML ⇄ JSON | To do |  |
-| SQL Formatter | To do |  |
+| YAML ⇄ JSON | **Ready** | Swap is **Replace text with result**, which also turns the direction |
+| SQL Formatter | **Ready** | Has a formatter of its own, so lines can break in other places than on the website |
 | Cron Explainer | **Ready** | The sentence is written by the app itself, so its words differ from the website's |
-| cURL Converter | To do |  |
+| cURL Converter | **Ready** | Says so if the request has a password or key in it |
 | HTML Entities | **Ready** | Swap is **Replace text with result**, which also turns the direction |
-| JSON to TypeScript | To do |  |
+| JSON to TypeScript | **Ready** | A list of addresses gives the type Address, where the website writes Addresse |
 | Subnet Calculator | **Ready** | Lists the first 100 parts, where the website lists 256, and always the one with the address |
 | chmod Calculator | **Ready** | The file's name is quoted if the shell would misread it |
 | Number Base Converter | **Ready** | One field and a choice of its base, where the website has a field for each base |
