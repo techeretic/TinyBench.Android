@@ -441,8 +441,8 @@ class CronWords(private val say: Resources, private val locale: Locale) {
 }
 
 object DiffChecker : Desk() {
-    override val words = Words(label = R.string.diff_original, hint = R.string.diff_original_hint)
-    val changed = Line("changed", R.string.diff_changed, isLong = true)
+    override val words = Words(label = R.string.diff_original, hint = R.string.diff_original_hint, isExact = true)
+    val changed = Line("changed", R.string.diff_changed, isLong = true, isExact = true)
     private val ignoresSpaces = Switch("ignore-spaces", R.string.diff_spaces)
     private val ignoresCase = Switch("ignore-case", R.string.diff_case)
     override val document = Document("changed-file", R.string.diff_open, listOf("text/*", "application/*"))
@@ -471,7 +471,7 @@ object DiffChecker : Desk() {
 }
 
 object RegexTester : Desk() {
-    override val words = Words(label = R.string.regex_text)
+    override val words = Words(label = R.string.regex_text, isExact = true)
     val pattern = Line("pattern", R.string.regex_pattern, isCode = true, example = "(\\w+)@(\\w+)\\.com")
     private val replacement = Line("replacement", R.string.regex_replace, isCode = true)
     private val flags = linkedMapOf(

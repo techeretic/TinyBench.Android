@@ -43,7 +43,8 @@ fun WritingBox(job: DeskJob, isTyping: Boolean, modifier: Modifier = Modifier, f
                     typeface = if (words.isCode) Typeface.MONOSPACE else ResourcesCompat.getFont(context, R.font.inter_regular)
                     // What someone types is what the tool gets.
                     inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
-                        if (words.isCode) InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD else InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                        if (words.isCode) InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                        else if (words.isExact) InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS else InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                     if (words.isCode) typeface = Typeface.MONOSPACE
                     show(job.text, changes)
                     addTextChangedListener(object : TextWatcher {

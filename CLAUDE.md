@@ -11,6 +11,7 @@ Read `README.md` first. Rules that are easy to miss:
   a tool that isn't built.
 - **A new tool that takes typed text or numbers** is a `Desk` in `desk/`: it names its fields and makes its result, and `DeskScreen` draws the rest.
   Its answers live in `DeskJob`. `make` runs again after every letter, so it must be quick, and call `work.goOn()` in long loops.
+  A field for a link, code or anything that must stay as typed gets `isExact`, or the keyboard changes its capitals.
 - **A tool is done** when its logic has tests, lint passes, and someone has used it in the emulator, in light and dark, with a
   good file and a bad one. Then update `docs/PARITY.md`.
 - **State that must survive turning the phone** goes in `ToolJob` or `AppModel`, not in `remember`.

@@ -63,7 +63,7 @@ private fun source() = Choice("source", R.string.work_on, listOf(false, true), f
 
 object HashMaker : Desk() {
     private val isFile = source()
-    private val text = Line("text", R.string.text, isLong = true)
+    private val text = Line("text", R.string.text, isLong = true, isExact = true)
     override val document = Document("file", R.string.choose_file)
     private val key = Line("key", R.string.hmac_key, example = null, suggests = KeyboardType.Password, isCode = true)
     private val isBase64 = Choice("output", R.string.write_as, listOf(false, true), false) { if (it) "Base64" else getString(R.string.hexadecimal) }

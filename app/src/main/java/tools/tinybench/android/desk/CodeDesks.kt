@@ -22,7 +22,7 @@ internal fun svg(name: String, text: String) = MadeFile("$name.svg", "image/svg+
 
 object QrMaker : Desk() {
     private val isWifi = Choice("kind", R.string.code_for, listOf(false, true), false) { getString(if (it) R.string.wifi else R.string.link_or_text) }
-    private val text = Line("text", R.string.link_or_text, example = "https://example.com", isLong = true)
+    private val text = Line("text", R.string.link_or_text, example = "https://example.com", isLong = true, isExact = true)
     private val network = Line("network", R.string.network_name)
     private val security = Choice("security", R.string.security, listOf("WPA", "WEP", "nopass"), "WPA") { if (it == "nopass") getString(R.string.none) else it }
     private val password = Line("password", R.string.password, suggests = KeyboardType.Password, isHidden = true)

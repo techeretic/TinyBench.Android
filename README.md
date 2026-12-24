@@ -1,5 +1,5 @@
-<p align="center"><img src="docs/images/hero.png" alt="TinyBench.Tools for Android. Your files stay home. 19 PDF and image tools that run on your phone. No account, no ads, no uploads. 0 bytes sent."></p>
-<p align="center"><img src="docs/images/badges.png" alt="Android 10 and up. 19 tools. 0 permissions. Kotlin and Compose. 0 bytes sent."></p>
+<p align="center"><img src="docs/images/hero.png" alt="TinyBench.Tools for Android. Your files stay home. 83 tools that run on your phone. No account, no ads, no uploads. 0 bytes sent."></p>
+<p align="center"><img src="docs/images/badges.png" alt="Android 10 and up. 83 tools. 0 permissions. Kotlin and Compose. 0 bytes sent."></p>
 
 <p align="center">
   <a href="https://tinybench.tools"><b>Website</b></a> ·
@@ -17,7 +17,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 
 ## 🟥 The toolbox
 
-<p align="center"><img src="docs/images/tools.png" alt="The 13 PDF tools in red, the 4 image tools in green and the 2 text tools in yellow, all listed below."></p>
+<p align="center"><img src="docs/images/tools.png" alt="All 83 tools by group: 15 PDF, 17 Images, 9 Text, 7 Utilities, 7 Security, 6 Design and 22 Developer. They are listed below."></p>
 
 <details>
 <summary><b>What each tool does</b></summary>
@@ -130,7 +130,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 
 ## 🟨 How it looks
 
-<p align="center"><img src="docs/images/screens.png" alt="Four screens: the toolbox with its three blocks, the PDF block unfolded, Organize PDF Pages with a grid of pages, and Redact PDF in dark mode with a box over a word."></p>
+<p align="center"><img src="docs/images/screens.png" alt="Four screens: the toolbox with a block for each group of tools, the PDF block unfolded, Organize PDF Pages with a grid of pages, and Redact PDF in dark mode with a box over a word."></p>
 
 The whole toolbox fits on one screen: three blocks that unfold with a tap. Light and dark, phones and tablets. Start from a tool, from a file, or from the share sheet of another app, and send a result
 straight on to the next tool.

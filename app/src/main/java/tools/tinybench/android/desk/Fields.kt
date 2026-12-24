@@ -19,13 +19,14 @@ sealed class Field<T>(val id: String, @param:StringRes val label: Int, start: T)
 }
 
 /** The long text a tool works on, in a box of its own. */
-class Words(id: String = "text", @StringRes label: Int = R.string.your_text, @param:StringRes val hint: Int = R.string.type_or_paste, val isCode: Boolean = false) :
+class Words(id: String = "text", @StringRes label: Int = R.string.your_text, @param:StringRes val hint: Int = R.string.type_or_paste, val isCode: Boolean = false, val isExact: Boolean = isCode) :
     Field<String>(id, label, "")
 
-/** One line, or a few with [isLong]. [suggests] is for the kind of keyboard only: anything can be typed. */
+/** One line, or a few with [isLong]. [suggests] is for the kind of keyboard only: anything can be typed. With [isExact], the keyboard
+ * changes no capitals or words, as in a link. */
 class Line(
     id: String, @StringRes label: Int, start: String = "", val example: String? = null, val suggests: KeyboardType = KeyboardType.Text,
-    val isHidden: Boolean = false, val isCode: Boolean = false, val isLong: Boolean = false, /** Any color CSS knows, typed or picked. */ val isColor: Boolean = false,
+    val isHidden: Boolean = false, val isCode: Boolean = false, val isExact: Boolean = isCode, val isLong: Boolean = false, /** Any color CSS knows, typed or picked. */ val isColor: Boolean = false,
 ) : Field<String>(id, label, start)
 
 /** A few choices next to each other, or a list to open if there are more. [begin] is for what depends on the phone's language. */

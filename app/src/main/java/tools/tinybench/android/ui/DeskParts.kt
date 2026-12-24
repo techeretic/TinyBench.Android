@@ -123,7 +123,7 @@ private fun LineView(line: Line, typed: String, change: (String) -> Unit) {
     if (line.isLong) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(label, Modifier.clearAndSetSemantics { }, style = Theme.smallStrong, color = Theme.ink)
-            LongField(typed, change, label, line.id, line.example, line.isCode, least = 104.dp)
+            LongField(typed, change, label, line.id, line.example, line.isCode, line.isExact, least = 104.dp)
         }
     } else if (line.isHidden) {
         var isShown by remember { mutableStateOf(false) }
@@ -137,13 +137,13 @@ private fun LineView(line: Line, typed: String, change: (String) -> Unit) {
 
 /** A few lines to type in. It takes every character as it is typed, line ends too. */
 @Composable
-fun LongField(typed: String, change: (String) -> Unit, label: String, tag: String, example: String? = null, isCode: Boolean = false, lines: Int = 5, least: Dp = 48.dp) {
+fun LongField(typed: String, change: (String) -> Unit, label: String, tag: String, example: String? = null, isCode: Boolean = false, isExact: Boolean = isCode, lines: Int = 5, least: Dp = 48.dp) {
     val style = if (isCode) Theme.body.copy(fontFamily = FontFamily.Monospace) else Theme.body
     BasicTextField(
         typed, change, Modifier.fillMaxWidth().testTag(tag).semantics { contentDescription = label },
         textStyle = style.copy(color = Theme.ink), cursorBrush = SolidColor(Theme.ink), maxLines = lines,
         keyboardOptions = KeyboardOptions(
-            if (isCode) KeyboardCapitalization.None else KeyboardCapitalization.Sentences, autoCorrectEnabled = !isCode,
+            if (isExact) KeyboardCapitalization.None else KeyboardCapitalization.Sentences, autoCorrectEnabled = !isExact,
             keyboardType = if (isCode) KeyboardType.Ascii else KeyboardType.Text,
         ),
         decorationBox = { field ->
