@@ -1,5 +1,6 @@
 package tools.tinybench.android.job
 
+import tools.tinybench.android.desk.HandOver
 import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -285,6 +286,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         }
         return total?.let { Plan.Count(it) }
     }
+    /** For Redact PDF, from Find Personal Info: what to box as soon as the PDF is read. */
+    var boxes: HandOver? = null
     private val workspace = Workspace(context)
     private val scope = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext.job))
     private val editor = if (kind == ToolKind.EDIT_PHOTO) Editing(scope, File(context.filesDir, "looks.txt")) { problem = Problem(describe(it)) } else null
@@ -363,7 +366,11 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 if (kind == ToolKind.ORGANIZE && state is State.Pdf && items.any { it.id == item.id }) {
                     arrangement = PageArrangement(state.summary.pages)
                 }
-                if (kind == ToolKind.REDACT && state is State.Pdf && items.any { it.id == item.id }) redacting = Redacting(state.summary.pages)
+                if (kind == ToolKind.REDACT && state is State.Pdf && items.any { it.id == item.id }) {
+                    redacting = Redacting(state.summary.pages).let { new -> boxes?.let { new.add(it.found, it.words) } ?: new }
+                    if ((boxes?.missing ?: 0) > 0) problem = Problem(R.string.some_not_boxed)
+                    boxes = null
+                }
                 val small = withContext(Dispatchers.Default) {
                     runCatching { if (kind.takesPdfs) PdfFiles.firstPage(file, THUMBNAIL) else ImageFiles.picture(file, THUMBNAIL) }.getOrNull()
                 }

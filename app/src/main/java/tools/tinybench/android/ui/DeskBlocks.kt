@@ -130,7 +130,7 @@ fun CopyButton(job: DeskJob, name: String, tag: String, isShort: Boolean = false
     val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf<Int?>(null) }
     val isCopied = copied == job.number
-    val copy = { scope.launch { runCatching { Exporting.copy(context, words()) }.onSuccess { copied = job.number }.onFailure { job.problem = R.string.cant_copy } }; Unit }
+    val copy = { scope.launch { runCatching { Exporting.copy(context, words(), job.made.isSecret) }.onSuccess { copied = job.number }.onFailure { job.problem = R.string.cant_copy } }; Unit }
     val says = stringResource(if (isCopied) R.string.copied else R.string.copy)
     if (isShort) SymbolButton(if (isCopied) R.drawable.ic_check else R.drawable.ic_copy, "$says, $name", Modifier.testTag(tag), copy)
     else SmallButton(says, if (isCopied) R.drawable.ic_check else R.drawable.ic_copy, "$says, $name", tag, onClick = copy)

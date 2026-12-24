@@ -1,0 +1,167 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="one_moment">One moment…</string>
+    <string name="kind">Kind</string>
+    <string name="work_on">Work on</string>
+    <string name="file">File</string>
+    <string name="choose_file">Choose a file</string>
+    <plurals name="bytes_count"><item quantity="one">%d byte</item><item quantity="other">%d bytes</item></plurals>
+
+    <string name="password_headline">Password\nGenerator</string>
+    <string name="password_summary">Strong random passwords, and passphrases that are easy to remember.</string>
+    <string name="password_tagline">Random, and never sent anywhere</string>
+    <string name="passphrase">Passphrase</string>
+    <string name="length">Length</string>
+    <string name="words_title">Words</string>
+    <string name="signs_lower">a–z</string>
+    <string name="signs_upper">A–Z</string>
+    <string name="signs_digits">0–9</string>
+    <string name="signs_symbols">Symbols</string>
+    <string name="avoid_alike">Avoid look-alikes (l, 1, O, 0)</string>
+    <string name="word_separator">Between words (up to 3 characters)</string>
+    <string name="separated_by">Separated by %s</string>
+    <string name="capitalize_words">Capitalize words</string>
+    <string name="choose_signs">Choose at least one kind of character under Options.</string>
+    <string name="copy_password">Copy password</string>
+    <string name="another_one">Another</string>
+    <string name="weak">Weak</string>
+    <string name="fair">Fair</string>
+    <string name="very_strong">Very strong</string>
+    <string name="strength_bits" tools:ignore="PluralsCandidate">%1$s, about %2$d bits</string>
+
+    <string name="hash_headline">Hash\nGenerator</string>
+    <string name="hash_summary">SHA-1, SHA-256, SHA-384, SHA-512 and HMAC for text or files.</string>
+    <string name="hash_tagline">Fingerprints of texts and files</string>
+    <string name="hmac_key">HMAC key (leave empty for a plain hash)</string>
+    <string name="write_as">Write as</string>
+    <string name="hexadecimal">Hex</string>
+    <string name="capital_letters">Uppercase</string>
+    <string name="hashes">Hashes</string>
+    <string name="hmacs">HMACs</string>
+    <string name="about_hashes">MD5 isn’t offered because it’s no longer secure. SHA-1 is shown for compatibility only.</string>
+
+    <string name="encrypt_headline">Encrypt /\nDecrypt</string>
+    <string name="encrypt_summary">Password-protect text or files with AES-256.</string>
+    <string name="encrypt_tagline">Lock a text or file with a password</string>
+    <string name="encrypt">Encrypt</string>
+    <string name="decrypt">Decrypt</string>
+    <string name="text_to_encrypt">Text to encrypt</string>
+    <string name="encrypted_text">Encrypted text</string>
+    <string name="confirm_password">Confirm password</string>
+    <string name="passwords_differ">The passwords don’t match.</string>
+    <string name="about_encryption">AES-256-GCM with a key made from your password (PBKDF2-SHA-256, 600,000 rounds). The website can open what you make here, and the other way around. If you lose the password, the data can’t be recovered.</string>
+    <string name="encrypted">Encrypted</string>
+    <string name="decrypted">Decrypted</string>
+    <string name="empty_text">The text is empty.</string>
+    <string name="not_encrypted_here">This isn’t something encrypted by this tool, or it was cut off. Choose the .enc file that this tool made.</string>
+    <string name="no_encrypted_text">That doesn’t look like encrypted text from this tool. Paste all of it.</string>
+    <string name="wrong_or_changed">Wrong password, or the data has been changed.</string>
+    <string name="too_big_to_encrypt">This file is too large. Files up to 40 MB work here.</string>
+
+    <string name="totp_headline">TOTP / 2FA\nCodes</string>
+    <string name="totp_summary">Generate and test two-factor authentication codes.</string>
+    <string name="totp_tagline">Test two-factor sign-in</string>
+    <string name="totp_secret">Secret (Base32)</string>
+    <string name="new_secret">New secret</string>
+    <string name="not_base32">A secret uses only the letters A–Z and digits 2–7 (Base32).</string>
+    <string name="issuer">Issuer</string>
+    <string name="account">Account</string>
+    <string name="signs_count">Digits</string>
+    <string name="changes_every">Changes every</string>
+    <string name="algorithm">Algorithm</string>
+    <plurals name="seconds_count"><item quantity="one">%d second</item><item quantity="other">%d seconds</item></plurals>
+    <plurals name="digits_count"><item quantity="one">%d digit</item><item quantity="other">%d digits</item></plurals>
+    <string name="about_totp">Most apps (Google Authenticator, 1Password, Authy) expect 6 digits, 30 seconds and SHA-1.</string>
+    <string name="check_a_code">Check a code from your app</string>
+    <string name="code_matches">Matches the current code.</string>
+    <string name="code_is_near">Matches the previous or next code: a clock is slightly off, which most servers allow.</string>
+    <string name="code_is_wrong">Doesn’t match. Check the secret, digits, seconds and algorithm.</string>
+    <string name="current_code">Current code</string>
+    <plurals name="seconds_left"><item quantity="one">%d second left</item><item quantity="other">%d seconds left</item></plurals>
+    <string name="codes_around">Previous %1$s · next %2$s</string>
+    <string name="totp_picture">QR code to add this secret to an authenticator app</string>
+    <string name="scan_this">Scan this with an authenticator app.</string>
+    <string name="to_type_in">To copy</string>
+
+    <string name="certificate_headline">Certificate\nDecoder</string>
+    <string name="certificate_summary">Read an SSL/TLS certificate, chain or CSR: names, dates, key and fingerprints.</string>
+    <string name="certificate_tagline">What a certificate says</string>
+    <string name="certificate_text">Certificate, chain or request</string>
+    <string name="certificate_hint">Paste text that starts with -----BEGIN CERTIFICATE-----, or open a .pem, .crt, .cer, .der or .csr file.</string>
+    <string name="about_certificates">This shows what a certificate says. It doesn’t check signatures, or whether the certificate is trusted or revoked.</string>
+    <string name="not_a_certificate">This doesn’t look like a certificate. Paste text that starts with -----BEGIN CERTIFICATE-----, or open the file.</string>
+    <string name="not_a_certificate_file">There is no certificate in this file that can be read.</string>
+    <string name="is_a_private_key">This is a private key, not a certificate. It was not decoded. Keep it secret, and don’t paste it anywhere you don’t trust.</string>
+    <string name="cant_decode">This %s can’t be decoded. It may be damaged or cut off, so copy all of it again.</string>
+    <string name="certificate">Certificate</string>
+    <string name="ca_certificate">CA certificate</string>
+    <string name="certificate_request">Certificate request</string>
+    <string name="nobody_named">(no subject)</string>
+    <string name="empty_value">(empty)</string>
+    <string name="subject_name">Subject</string>
+    <string name="certificate_issuer">Issued by</string>
+    <string name="self_signed">Self-signed (subject and issuer are the same)</string>
+    <string name="issued_by_one">Also here: %s</string>
+    <string name="valid_from">Valid from</string>
+    <string name="valid_until">Valid until</string>
+    <string name="public_key">Public key</string>
+    <string name="signature_kind">Signature</string>
+    <string name="format_version">Version</string>
+    <string name="extensions">Extensions</string>
+    <string name="critical_one">%s (critical)</string>
+    <string name="cant_be_shown">Can’t be shown</string>
+    <string name="fingerprints">Fingerprints</string>
+    <string name="only_first" tools:ignore="PluralsCandidate">Only the first %1$d of %2$d are shown.</string>
+    <plurals name="starts_in_days"><item quantity="one">Not valid yet: starts in %d day</item><item quantity="other">Not valid yet: starts in %d days</item></plurals>
+    <plurals name="expired_days_ago"><item quantity="one">Expired %d day ago</item><item quantity="other">Expired %d days ago</item></plurals>
+    <plurals name="valid_days_left"><item quantity="one">Valid: %d day left</item><item quantity="other">Valid: %d days left</item></plurals>
+
+    <string name="ssh_headline">SSH Key\nGenerator</string>
+    <string name="ssh_summary">Make an Ed25519 or RSA SSH key pair in OpenSSH format.</string>
+    <string name="ssh_tagline">A new pair of keys</string>
+    <string name="key_type">Key type</string>
+    <string name="key_comment">Comment</string>
+    <string name="generate_keys">Generate key pair</string>
+    <string name="about_rsa">RSA keys take a moment to make, longest for 4096. Ed25519 is shorter, faster and the usual choice today.</string>
+    <string name="about_ssh">Keys are made on this phone and not kept. Once you leave, the private key is gone unless you saved it.</string>
+    <string name="about_public_key">Put this on servers and sites you log in to, for example in ~/.ssh/authorized_keys. It’s safe to share.</string>
+    <string name="private_key">Private key</string>
+    <string name="about_private_key">Keep this secret, and don’t share it with anyone. Save it as ~/.ssh/%1$s, then run chmod 600 ~/.ssh/%1$s. It has no passphrase. To add one, run ssh-keygen -p -f ~/.ssh/%1$s.</string>
+    <string name="fingerprint">Fingerprint</string>
+    <string name="about_fingerprint">ssh-keygen -l and servers show the same for this key, so you can check that it’s the same one.</string>
+    <string name="key_drawing">Randomart image of the key</string>
+
+    <string name="pii_headline">Find\nPersonal Info</string>
+    <string name="pii_summary">Find and redact emails, phone, card and ID numbers, addresses and passwords.</string>
+    <string name="pii_tagline">Check a text or PDF before you share it</string>
+    <string name="text_to_check">Text to check</string>
+    <string name="choose_pdf_or_text">Choose a PDF or text file</string>
+    <string name="what_to_redact">What to redact</string>
+    <string name="replace_by">Replace with</string>
+    <string name="its_label">[LABEL]</string>
+    <string name="all_kinds">All kinds</string>
+    <string name="some_kinds" tools:ignore="PluralsCandidate">%1$d of %2$d kinds</string>
+    <string name="pii_names">Names</string>
+    <string name="pii_emails">Emails</string>
+    <string name="pii_phones">Phone numbers</string>
+    <string name="pii_addresses">Addresses</string>
+    <string name="pii_cards">Card numbers</string>
+    <string name="pii_banks">Bank accounts</string>
+    <string name="pii_ids">ID numbers</string>
+    <string name="pii_ips">IP addresses</string>
+    <string name="pii_secrets">Keys and passwords</string>
+    <string name="pii_births">Dates of birth</string>
+    <string name="about_names">Names can be missed: only those after a label, greeting or title are found (“Name:”, “Dear”, “Dr.”), and the same names elsewhere in the text. Read the result before you share it.</string>
+    <string name="nothing_personal">No personal information found in the chosen kinds.</string>
+    <plurals name="items_to_redact"><item quantity="one">%d item to redact</item><item quantity="other">%d items to redact</item></plurals>
+    <plurals name="unchecked_pages"><item quantity="one">Page %s has no text, so it wasn’t checked. It may be a scan: draw boxes by hand in Redact PDF.</item><item quantity="other">Pages %s have no text, so they weren’t checked. They may be scans: draw boxes by hand in Redact PDF.</item></plurals>
+    <string name="pdf_is_silent">This PDF has no text, so it may be a scan. Draw boxes by hand in Redact PDF.</string>
+    <string name="pdf_unreadable_here">This PDF can’t be read. It may be damaged, so choose another copy of it.</string>
+    <string name="found_here">Found</string>
+    <string name="tap_to_keep">Untick what you want to keep.</string>
+    <string name="on_page">page %d</string>
+    <string name="open_in_redact">Open in Redact PDF</string>
+    <string name="about_redacting">Redact PDF opens with a box over each item. Check them, then save: pages with boxes are rebuilt, so the text under them is really gone.</string>
+    <string name="some_not_boxed">Some of what was found couldn’t be located on its page. Look through the pages, and draw boxes over it by hand.</string>
+    <string name="redacted_text">Redacted text</string>
+    <string name="copy_redacted">Copy redacted text</string>
+</resources>

@@ -46,9 +46,11 @@ class Tint(id: String, @StringRes label: Int, start: Int) : Field<Int>(id, label
 class Day(id: String, @StringRes label: Int, private val begin: () -> LocalDate = LocalDate::now) : Field<LocalDate>(id, label, begin()) { override val start get() = begin() }
 class Clock(id: String, @StringRes label: Int, private val begin: () -> LocalTime) : Field<LocalTime>(id, label, begin()) { override val start get() = begin() }
 
-/** A file of any kind, of which the job has a copy. */
-data class Picked(val name: String, val file: File)
-class Document(id: String, @StringRes label: Int, val types: List<String> = listOf("*/*")) : Field<Picked?>(id, label, null)
+/** A file of any kind, of which the job has a copy. [content] is what the tool read from it. */
+data class Picked(val name: String, val file: File, val content: Any? = null)
+class Document(id: String, @StringRes label: Int, val types: List<String> = listOf("*/*")) : Field<Picked?>(id, label, null) {
+    fun takes(type: String?) = type != null && types.any { it == type || it == "*/*" || (it.endsWith("/*") && type.startsWith(it.dropLast(1))) }
+}
 
 /** Kept with the answers, but nothing on the screen. */
 abstract class Hidden<T>(id: String, start: T) : Field<T>(id, 0, start)
@@ -58,7 +60,9 @@ class Section(@param:StringRes val title: Int) : Part
 class Heading(val words: Resources.() -> String) : Part
 class Hint(val words: Resources.() -> String) : Part { constructor(@StringRes text: Int) : this({ getString(text) }) }
 /** A button that changes what is chosen. */
-class Act(val id: String, @param:StringRes val label: Int, @param:DrawableRes val symbol: Int? = null, val change: (Answers) -> Answers) : Part
+class Act(
+    val id: String, @param:StringRes val label: Int, @param:DrawableRes val symbol: Int? = null, val isMain: Boolean = false, val isReady: Boolean = true, val change: (Answers) -> Answers,
+) : Part
 /** Something only one tool has. */
 class Drawn(val content: @Composable (DeskJob) -> Unit) : Part
 

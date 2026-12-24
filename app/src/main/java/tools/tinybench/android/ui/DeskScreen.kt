@@ -228,6 +228,10 @@ fun OptionsButton(summary: String, open: () -> Unit) {
 @Composable
 private fun Outcome(job: DeskJob, use: (ToolKind, String) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
     val made = job.made
+    if (job.desk.isSlow && job.isUpdating) {
+        Text(stringResource(R.string.one_moment), Modifier.testTag("one-moment").semantics { liveRegion = LiveRegionMode.Polite }, style = Theme.bodyStrong, color = Theme.ink)
+        return@Column
+    }
     Blocks(job, made.blocks)
     val isEmpty = job.desk.words != null && job.text.isEmpty()
     val isUsable = !isEmpty && !job.isUpdating && made.words?.isEmpty() != true
@@ -243,7 +247,7 @@ private fun Outcome(job: DeskJob, use: (ToolKind, String) -> Unit) = Column(vert
             }
         }
     }
-    val given = made.text ?: made.words?.takeIf { job.desk.words == null } ?: job.text
+    val given = if (made.isSecret) "" else made.text ?: made.words?.takeIf { job.desk.words == null } ?: job.text
     val others = if (given.isEmpty()) emptyList() else ToolKind.fitting(listOf("text/plain")) - job.kind
     if (others.isNotEmpty()) UseElsewhere(others, isUsable) { use(it, given) }
     Text(
@@ -296,22 +300,21 @@ private fun WaysOut(job: DeskJob, enabled: Boolean) {
         BlockButton(
             stringResource(if (isCopied) R.string.copied else made.copyWords ?: R.string.copy_result), Modifier.testTag("copy").semantics { liveRegion = LiveRegionMode.Polite },
             if (isCopied) R.drawable.ic_check else R.drawable.ic_copy, primary = true, enabled = enabled,
-        ) { out(R.string.cant_copy) { Exporting.copy(context, words); copied = job.number } }
+        ) { out(R.string.cant_copy) { Exporting.copy(context, words, made.isSecret); copied = job.number } }
     }
-    Pair(
-        {
+    val share: @Composable (Modifier) -> Unit = {
             OneOf(stringResource(R.string.share), it, "share", R.drawable.ic_share, enabled, job.files) { files ->
                 val words = made.words ?: job.text.takeIf { made.files.isEmpty() }
                 if (made.files.isEmpty() && words != null && words.length < 100_000) {
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, words), null))
                 } else out(R.string.cant_save) { Exporting.share(context, job.write(files), files.map { file -> file.mime }) }
             }
-        },
-        {
+    }
+    val save: @Composable (Modifier) -> Unit = {
             val isSaved = saved == job.number
             OneOf(stringResource(if (isSaved) R.string.saved_to_files else R.string.save_to_files), it, "save-to-files", if (isSaved) R.drawable.ic_check else R.drawable.ic_folder, enabled, job.files) { asked = it.toList() }
-        },
-    )
+    }
+    if (made.canShare && made.canSave) Pair(share, save) else if (made.canShare) share(Modifier.fillMaxWidth()) else if (made.canSave) save(Modifier.fillMaxWidth())
 }
 
 /** A button for all the files, or a menu if they are the same thing in several kinds. */

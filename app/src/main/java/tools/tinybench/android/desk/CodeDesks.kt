@@ -53,7 +53,7 @@ object QrMaker : Desk() {
     }
 
     /** Whole pixels for each module, so it stays sharp. What is left over goes to the margin. */
-    private fun draw(code: QrCode, side: Int, ink: Int, ground: Int): Bitmap {
+    internal fun draw(code: QrCode, side: Int, ink: Int = BLACK, ground: Int = WHITE): Bitmap {
         val module = max(1, side / (code.size + 4))
         val whole = max(side, code.size + 4)
         val start = (whole - module * code.size) / 2

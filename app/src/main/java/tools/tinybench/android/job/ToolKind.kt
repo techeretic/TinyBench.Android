@@ -21,16 +21,23 @@ import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.core.Watermark
 import tools.tinybench.android.desk.BarcodeMaker
 import tools.tinybench.android.desk.CaseConverter
+import tools.tinybench.android.desk.CertificateReader
+import tools.tinybench.android.desk.CodeMaker
 import tools.tinybench.android.desk.Desk
 import tools.tinybench.android.desk.DateCalculator
+import tools.tinybench.android.desk.Encrypter
 import tools.tinybench.android.desk.FaviconMaker
 import tools.tinybench.android.desk.FocusTimer
+import tools.tinybench.android.desk.HashMaker
+import tools.tinybench.android.desk.InfoFinder
 import tools.tinybench.android.desk.InvoiceMaker
 import tools.tinybench.android.desk.Lorem
 import tools.tinybench.android.desk.MarkdownEditor
+import tools.tinybench.android.desk.PasswordMaker
 import tools.tinybench.android.desk.QrMaker
 import tools.tinybench.android.desk.Replacing
 import tools.tinybench.android.desk.Slugs
+import tools.tinybench.android.desk.SshKeyMaker
 import tools.tinybench.android.desk.TextCleaning
 import tools.tinybench.android.desk.TimeZones
 import tools.tinybench.android.desk.UnitConverter
@@ -161,6 +168,13 @@ enum class ToolKind(
     BARCODE("barcode-generator", R.string.barcode_headline, R.string.barcode_summary, R.string.barcode_tagline, BarcodeMaker),
     FOCUS("focus-timer", R.string.focus_headline, R.string.focus_summary, R.string.focus_tagline, FocusTimer),
     INVOICE("invoice-generator", R.string.invoice_headline, R.string.invoice_summary, R.string.invoice_tagline, InvoiceMaker),
+    PASSWORDS("password-generator", R.string.password_headline, R.string.password_summary, R.string.password_tagline, PasswordMaker),
+    PERSONAL_INFO("find-personal-info", R.string.pii_headline, R.string.pii_summary, R.string.pii_tagline, InfoFinder),
+    CERTIFICATES("certificate-decoder", R.string.certificate_headline, R.string.certificate_summary, R.string.certificate_tagline, CertificateReader),
+    SSH_KEYS("ssh-key-generator", R.string.ssh_headline, R.string.ssh_summary, R.string.ssh_tagline, SshKeyMaker),
+    HASHES("hash-generator", R.string.hash_headline, R.string.hash_summary, R.string.hash_tagline, HashMaker),
+    ENCRYPT("encrypt-decrypt", R.string.encrypt_headline, R.string.encrypt_summary, R.string.encrypt_tagline, Encrypter),
+    CODES("totp-generator", R.string.totp_headline, R.string.totp_summary, R.string.totp_tagline, CodeMaker),
     ;
 
     constructor(slug: String, headline: Int, summary: Int, tagline: Int, desk: Desk) : this(slug, headline, summary, tagline, 0, desk = desk)
@@ -173,7 +187,7 @@ enum class ToolKind(
         /** Tools that can work on files of all these types. */
         fun fitting(types: List<String?>) = entries.filter { kind ->
             if (types.isEmpty()) false
-            else if (kind.desk != null) kind.desk.suitsAnyText && types.all(::isText)
+            else if (kind.desk != null) (kind.desk.suitsAnyText && types.all(::isText)) || (types.size == 1 && kind.desk.document?.takes(types[0]) == true)
             else types.size <= kind.most && types.all { if (kind.takesPdfs) it == PDF else it?.startsWith("image/") == true }
         }
 

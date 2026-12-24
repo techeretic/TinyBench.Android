@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 47 ready, 36 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 54 ready, 29 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -112,13 +112,13 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 47 ready, 36 to do, 2
 
 | Tool | Android | Why |
 |---|---|---|
-| Password Generator | To do |  |
-| Find Personal Info | To do |  |
-| Certificate Decoder | To do |  |
-| SSH Key Generator | To do |  |
-| Hash Generator | To do |  |
-| Encrypt / Decrypt | To do |  |
-| TOTP / 2FA Codes | To do |  |
+| Password Generator | **Ready** | The same words, characters and strength. A copied password is marked as secret, so Android doesn’t show it. |
+| Find Personal Info | **Ready** | The same patterns, but not the model that finds names, places and organizations anywhere: that is a download (see the decision list). It says that names can be missed. Also looks in form fields, notes and links of a PDF. Pages without text are named, as Make PDF Searchable isn’t here yet. |
+| Certificate Decoder | **Ready** | The same, with up to 25 certificates at once. No sample. |
+| SSH Key Generator | **Ready** | The same formats, checked with ssh-keygen. Changing the kind or comment asks for a new key. Private keys can be saved and copied, not shared. |
+| Hash Generator | **Ready** | The same. Large files are read bit by bit. |
+| Encrypt / Decrypt | **Ready** | The same format, so each can open what the other made. Files up to 40 MB, as all of it has to be in memory. |
+| TOTP / 2FA Codes | **Ready** | The same. Nothing is kept: it is for testing, not an authenticator app. |
 
 ### Design
 

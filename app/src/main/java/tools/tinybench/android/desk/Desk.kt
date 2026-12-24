@@ -34,8 +34,20 @@ abstract class Desk {
     open fun isTicking(answers: Answers) = false
     /** For a choice that adds to a list, and is then open for another one. */
     open fun settled(answers: Answers) = answers
+    /** What it is opened with. */
+    open fun begin() = Answers()
+    /** Where a file goes that is shared with the app, for a tool that works on files of any size or kind. */
+    open val document: Document? get() = null
     /** What becomes of a chosen file, for a tool that takes something from it and doesn't need it any longer. Not on the main thread. */
     open fun taken(document: Document, file: File): ((Answers) -> Answers)? = null
+    /** What the tool needs of a chosen file each time, so that it is only read once. Not on the main thread. Can throw [Refused]. */
+    open fun read(document: Document, name: String, file: File): Any? = null
+    /** The answers with a file that was just chosen. */
+    open fun withFile(answers: Answers, document: Document, picked: Picked) = answers.with(document, picked)
+    /** What a file says that goes in the box for the long text, if it isn't a text itself. */
+    open fun textOf(file: File): String? = null
+    /** It takes a moment, so its old result goes at once when the answers change. */
+    open val isSlow get() = false
     /** The answers a second later. */
     open fun ticked(answers: Answers) = answers
     /** What to have again the next time, in the app's own files. Null for a tool that keeps nothing. */
@@ -47,6 +59,9 @@ abstract class Desk {
     /** It has other answers than when it was opened, which Start over would drop. */
     open fun canStartOver(answers: Answers) = !answers.isEmpty
 }
+
+/** A file that a tool can't work with, and why. */
+class Refused(@param:StringRes val words: Int) : Exception()
 
 /** What a tool can use while it works. */
 class Work(val say: Resources, val goOn: () -> Unit) {
@@ -70,6 +85,10 @@ data class Made(
     val files: List<MadeFile> = emptyList(),
     /** What the Copy button says. */
     val copyWords: Int? = null,
+    /** Not shown when it is copied, and not offered to other tools. */
+    val isSecret: Boolean = false,
+    val canShare: Boolean = true,
+    val canSave: Boolean = true,
     /** Something for a part of the screen that only this tool has. */
     val extra: Any? = null,
 )

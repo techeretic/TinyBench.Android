@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 47 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 54 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -80,6 +80,16 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Barcode Generator** | Eight kinds, for products, labels and shipping |
 | **Focus Timer** | Work and breaks in turn |
 | **Invoice Generator** | Invoices as PDF, with items, tax and discount |
+
+| 🟪 Security | |
+|---|---|
+| **Password Generator** | Random passwords, and passphrases that are easy to remember |
+| **Find Personal Info** | Finds and redacts emails, numbers, addresses and passwords in a text or PDF |
+| **Certificate Decoder** | What a certificate, chain or request says |
+| **SSH Key Generator** | Ed25519 and RSA keys in OpenSSH format |
+| **Hash Generator** | SHA-1 to SHA-512 and HMAC, of texts and files |
+| **Encrypt / Decrypt** | A text or file locked with a password, also for the website |
+| **TOTP / 2FA Codes** | Test codes for two-factor sign-in |
 
 </details>
 

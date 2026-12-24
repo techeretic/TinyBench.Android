@@ -61,6 +61,17 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { try { copies.joinAll() } finally { old.close() } }
     }
 
+    /** Goes on in Redact PDF, with boxes over what was found. */
+    fun redact(old: DeskJob) {
+        val over = old.handOver ?: return
+        old.handOver = null
+        val new = ToolJob(ToolKind.REDACT, getApplication(), viewModelScope).also { it.boxes = over }
+        val copies = new.add(listOf(Uri.fromFile(over.file)))
+        desk = null
+        job = new
+        viewModelScope.launch { try { copies.joinAll() } finally { old.close() } }
+    }
+
     /** Going back ends the job. */
     fun closeJob() {
         job?.close()

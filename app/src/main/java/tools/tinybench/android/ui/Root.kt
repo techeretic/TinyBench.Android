@@ -41,6 +41,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -83,6 +84,7 @@ fun Root(model: AppModel) {
         key(job) { ToolScreen(job, back = model::closeJob, startOver = { model.open(job.kind) }, use = { model.use(job, it) }) }
     } else if (desk != null) {
         BackHandler { model.closeJob() }
+        LaunchedEffect(desk.handOver) { if (desk.handOver != null) model.redact(desk) }
         key(desk) { DeskScreen(desk, back = model::closeJob, startOver = { if (desk.isKeeping) desk.startOver() else model.open(desk.kind) }, use = { kind, text -> model.open(kind, text = text) }) }
     } else {
         BackHandler(model.place != Place.TOOLS) { model.place = Place.TOOLS }

@@ -52,6 +52,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.LocalTime
@@ -101,7 +102,7 @@ private fun PartView(job: DeskJob, part: Part) {
         is Section -> Label(part.title)
         is Heading -> Label(part.words(LocalResources.current))
         is Hint -> Text(part.words(LocalResources.current), style = Theme.small, color = Theme.muted)
-        is Act -> BlockButton(stringResource(part.label), Modifier.testTag(part.id), part.symbol) { job.change(part.change) }
+        is Act -> BlockButton(stringResource(part.label), Modifier.testTag(part.id), part.symbol, part.isMain, part.isReady) { job.change(part.change) }
         is Drawn -> part.content(job)
         is Switch -> Box(Modifier.testTag(part.id)) { Toggle(stringResource(part.label), answers[part]) { job.set(part, it) } }
         is Amount -> AmountView(part, answers[part]) { job.set(part, it) }
@@ -122,7 +123,7 @@ private fun LineView(line: Line, typed: String, change: (String) -> Unit) {
     if (line.isLong) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(label, Modifier.clearAndSetSemantics { }, style = Theme.smallStrong, color = Theme.ink)
-            LongField(typed, change, label, line.id, line.example, line.isCode)
+            LongField(typed, change, label, line.id, line.example, line.isCode, least = 104.dp)
         }
     } else if (line.isHidden) {
         var isShown by remember { mutableStateOf(false) }
@@ -136,7 +137,7 @@ private fun LineView(line: Line, typed: String, change: (String) -> Unit) {
 
 /** A few lines to type in. It takes every character as it is typed, line ends too. */
 @Composable
-fun LongField(typed: String, change: (String) -> Unit, label: String, tag: String, example: String? = null, isCode: Boolean = false, lines: Int = 5) {
+fun LongField(typed: String, change: (String) -> Unit, label: String, tag: String, example: String? = null, isCode: Boolean = false, lines: Int = 5, least: Dp = 48.dp) {
     val style = if (isCode) Theme.body.copy(fontFamily = FontFamily.Monospace) else Theme.body
     BasicTextField(
         typed, change, Modifier.fillMaxWidth().testTag(tag).semantics { contentDescription = label },
@@ -146,7 +147,7 @@ fun LongField(typed: String, change: (String) -> Unit, label: String, tag: Strin
             keyboardType = if (isCode) KeyboardType.Ascii else KeyboardType.Text,
         ),
         decorationBox = { field ->
-            Box(Modifier.background(Theme.surface).border(Theme.rule, Theme.ink).defaultMinSize(minHeight = 48.dp).padding(horizontal = 12.dp, vertical = 12.dp)) {
+            Box(Modifier.background(Theme.surface).border(Theme.rule, Theme.ink).defaultMinSize(minHeight = least).padding(horizontal = 12.dp, vertical = 12.dp)) {
                 if (typed.isEmpty() && example != null) Text(example, style = style, color = Theme.muted)
                 field()
             }

@@ -6,6 +6,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PersistableBundle
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
@@ -65,7 +66,14 @@ object Exporting {
     /** Android can't pass on very long texts, and throws then. */
     fun copy(context: Context, file: File) = copy(context, file.readText())
 
-    fun copy(context: Context, text: String) = context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("TinyBench", text))
+    /** [isSecret] keeps Android from showing it. */
+    fun copy(context: Context, text: String, isSecret: Boolean = false) {
+        val clip = ClipData.newPlainText("TinyBench", text)
+        if (isSecret) clip.description.extras = PersistableBundle().apply { putBoolean(SENSITIVE, true) }
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+    }
+    /** `ClipDescription.EXTRA_IS_SENSITIVE`, which older versions of Android don't know but some keyboards do. */
+    private const val SENSITIVE = "android.content.extra.IS_SENSITIVE"
 
     fun write(context: Context, file: File, to: Uri) = write(context, to) { out -> file.inputStream().use { it.copyTo(out) } }
 

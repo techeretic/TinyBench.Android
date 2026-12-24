@@ -25,6 +25,7 @@ import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
 import tools.tinybench.android.core.DraftFile
 import tools.tinybench.android.core.FileName
+import tools.tinybench.android.core.PdfSearch
 import tools.tinybench.android.core.Workspace
 import tools.tinybench.android.core.text.TextFile
 import tools.tinybench.android.core.text.TextProblem
@@ -34,7 +35,7 @@ import tools.tinybench.android.job.ToolKind
 class DeskJob(val kind: ToolKind, private val context: Context, parent: CoroutineScope) {
     val desk: Desk = kind.desk ?: error("$kind works on files")
     /** Not compared: that would hold up typing in a long text. */
-    var answers by mutableStateOf(Answers(), referentialEqualityPolicy())
+    var answers by mutableStateOf(desk.begin(), referentialEqualityPolicy())
         private set
     val text get() = desk.words?.let { answers[it] }.orEmpty()
     /** Goes up when the text was changed by anything but typing, so the box shows it. */
@@ -57,12 +58,16 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         private set
     var isReading by mutableStateOf(false)
         private set
+    /** Where to go on with a file, and what to do with it there. */
+    var handOver by mutableStateOf<HandOver?>(null)
     @get:StringRes var problem by mutableStateOf<Int?>(null)
     /** What is open over the screen, kept here so that it stays when the phone turns. */
     var open by mutableStateOf<String?>(null)
     /** Goes up with every change, and says of which one the result is. */
     private var edits = 0
     private var madeOf = -1
+    /** The result is of what someone typed and chose last. */
+    val isSettled get() = !isReading && madeOf == edits
 
     private val scope = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext.job))
     private val workspace by lazy { hasFiles = true; Workspace(context) }
@@ -222,6 +227,7 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** Several files become one text. */
     fun take(files: List<Uri>): Job {
+        desk.document?.let { if (files.size == 1) return pick(it, files[0]) }
         isReading = true
         return scope.launch {
             try {
@@ -229,13 +235,15 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                     val names = files.map(workspace::nameOf)
                     val texts = files.mapIndexed { index, uri ->
                         val file = workspace.bringIn(uri, names[index])
-                        try { TextFile.read(file) } finally { file.parentFile?.deleteRecursively() }
+                        try { desk.textOf(file) ?: TextFile.read(file) } finally { file.parentFile?.deleteRecursively() }
                     }
                     texts.joinToString("\n\n") to names.first()
                 }
                 receive(text, first)
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: Refused) {
+                problem = e.words
             } catch (e: TextProblem) {
                 problem = when (e.kind) {
                     TextProblem.Kind.NOT_TEXT -> R.string.not_text
@@ -251,24 +259,34 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     }
 
     /** Copies in a file that isn't read as text. */
-    fun pick(field: Document, uri: Uri) = scope.launch {
+    fun pick(field: Document, uri: Uri): Job {
         isReading = true
-        try {
-            val (picked, taken) = withContext(Dispatchers.IO) { workspace.nameOf(uri).let { Picked(it, workspace.bringIn(uri, it)) }.let { it to desk.taken(field, it.file) } }
-            if (taken != null) {
-                picked.file.parentFile?.deleteRecursively()
-                change(taken)
-                return@launch
+        return scope.launch {
+            try {
+                val (picked, taken) = withContext(Dispatchers.IO) {
+                    val name = workspace.nameOf(uri)
+                    val file = workspace.bringIn(uri, name)
+                    try { Picked(name, file, desk.read(field, name, file)) to desk.taken(field, file) } catch (e: Exception) { file.parentFile?.deleteRecursively(); throw e }
+                }
+                if (taken != null) {
+                    picked.file.parentFile?.deleteRecursively()
+                    change(taken)
+                    return@launch
+                }
+                val old = answers[field]
+                val reader = making
+                change { desk.withFile(it, field, picked) }
+                reader?.join()
+                old?.file?.parentFile?.deleteRecursively()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Refused) {
+                problem = e.words
+            } catch (_: Exception) {
+                problem = R.string.cant_open_file
+            } finally {
+                isReading = false
             }
-            val old = answers[field]
-            set(field, picked)
-            old?.file?.parentFile?.deleteRecursively()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            problem = R.string.cant_open_file
-        } finally {
-            isReading = false
         }
     }
 
@@ -306,9 +324,11 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             val waiting = launch { delay(300); if (!isTick) isUpdating = true }
             val new = withContext(Dispatchers.Default) { desk.make(given, Work(context.resources) { ensureActive() }) }
             waiting.cancel()
+            // What someone just copied is still the same a second later.
+            val isSame = isTick && new.words != null && new.words == made.words
             made = new
             madeOf = edit
-            number++
+            if (!isSame) number++
             isUpdating = false
         }
     }
@@ -319,3 +339,6 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         )
     }
 }
+
+/** A PDF for Redact PDF, with what to box and what it says there. [missing] is how much couldn't be found on its page. */
+class HandOver(val file: File, val found: PdfSearch.Found, val words: List<String>, val missing: Int)
