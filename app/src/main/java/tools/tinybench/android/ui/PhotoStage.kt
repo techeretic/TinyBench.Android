@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -22,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import tools.tinybench.android.job.ToolJob
@@ -36,7 +39,9 @@ fun ColumnScope.PhotoStudio(job: ToolJob, photo: @Composable BoxScope.() -> Unit
     Rule()
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         val tall = maxHeight
-        if (maxWidth > maxHeight || maxHeight < 480.dp) {
+        // Without the keyboard, or everything would move, and typing would end, just as it opens.
+        val room = maxHeight + with(LocalDensity.current) { WindowInsets.ime.getBottom(this).toDp() }
+        if (maxWidth > room || room < 480.dp) {
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxHeight().background(Theme.sunken), content = photo)
                 Box(Modifier.width(Theme.rule).fillMaxHeight().background(Theme.ink))

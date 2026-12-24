@@ -14,6 +14,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -59,7 +60,11 @@ import tools.tinybench.android.core.FormField
 import tools.tinybench.android.core.FormField.Value
 import tools.tinybench.android.core.PageMark
 import tools.tinybench.android.core.SignablePdf
+import tools.tinybench.android.core.Adjustment
 import tools.tinybench.android.core.ImageFiles
+import tools.tinybench.android.core.PhotoEdit
+import tools.tinybench.android.core.PhotoLook
+import tools.tinybench.android.job.Editing
 import tools.tinybench.android.core.PdfInfo
 import tools.tinybench.android.core.PixelArea
 import tools.tinybench.android.core.PhotoMark
@@ -92,14 +97,16 @@ class AppTest {
     }
 
     /** The keyboard makes the page smaller, so a button could move just as it is tapped. */
-    private fun rename(name: String) {
-        val field = result("file-name")
-        field.performTextReplacement(name)
+    private fun rename(name: String) = type(result("file-name"), name)
+    private fun type(field: SemanticsNodeInteraction, text: String) {
+        field.performTextReplacement(text)
         fun hasKeyboard() = ViewCompat.getRootWindowInsets(screen.activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
         // A device with its own keys may never show one.
         runCatching { screen.waitUntil(3_000) { hasKeyboard() } }
         field.performImeAction()
         screen.waitUntil(5_000) { !hasKeyboard() }
+        // It is still sliding away then.
+        do { val before = field.fetchSemanticsNode().boundsInRoot; Thread.sleep(250); screen.waitForIdle() } while (field.fetchSemanticsNode().boundsInRoot != before)
     }
 
     private fun editor(tag: String) = screen.onNodeWithTag(tag).also {
@@ -455,6 +462,60 @@ class AppTest {
         val output = model.job!!.outputs.single()
         assertEquals("Flag, colors.css", output.file.name)
         assertEquals(":root {\n  --color-1: #ff0000;\n  --color-2: #0000ff;\n}\n", output.file.readText())
+    }
+
+    @Test fun editsPhotos() {
+        File(screen.activity.filesDir, "looks.txt").delete()
+        open(Samples.photo(folder, "One.jpg"), Samples.photo(folder, "Two.jpg"), kind = ToolKind.EDIT_PHOTO)
+        screen.waitUntil(20_000) { model.job!!.editing?.shown != null }
+        val now = model.job!!.editing!!
+        assertEquals(2, now.photos.size)
+        screen.onNodeWithText("Black and white").performScrollTo().performClick()
+        assertEquals(PhotoLook.BLACK_AND_WHITE.edit, now.edit)
+        screen.onNodeWithContentDescription("Next photo").performScrollTo().performClick()
+        screen.onNodeWithTag("edited-photo").assertTextContains("Photo 2 of 2", substring = true)
+        // Only this photo is turned.
+        screen.waitUntil(10_000) { now.plain != null }
+        screen.onNodeWithTag("open-crop").performScrollTo().performClick()
+        screen.onNodeWithTag("rotate-right").performScrollTo().performClick()
+        screen.onNodeWithTag("crop-done").performClick()
+        run()
+        val (one, two) = model.job!!.outputs.map { ImageFiles.picture(it.file) }
+        assertEquals(listOf("One, edited.jpg", "Two, edited.jpg"), model.job!!.outputs.map { it.file.name })
+        assertEquals(one.width to one.height, two.height to two.width)
+        one.getPixel(one.width / 3, one.height / 3).let { assertTrue(maxOf(Color.red(it), Color.green(it), Color.blue(it)) - minOf(Color.red(it), Color.green(it), Color.blue(it)) < 12) }
+    }
+
+    @Test fun keepsALookAndGradesColors() {
+        File(screen.activity.filesDir, "looks.txt").delete()
+        open(Samples.photo(folder, "One.jpg"), kind = ToolKind.EDIT_PHOTO)
+        screen.waitUntil(20_000) { model.job!!.editing?.shown != null }
+        val now = model.job!!.editing!!
+        screen.runOnIdle { now.set(PhotoEdit().with(Adjustment.EXPOSURE, 20)) }
+        type(screen.onNodeWithTag("look-name").performScrollTo(), "Mine")
+        screen.onNodeWithTag("keep-look").performScrollTo().performClick()
+        assertEquals(listOf(Editing.OwnLook("Mine", now.edit)), now.ownLooks)
+        screen.waitUntil(5_000) { File(screen.activity.filesDir, "looks.txt").let { it.exists() && it.readText() == "EXPOSURE=20\tMine" } }
+        val table = File(folder, "invert.cube").apply { writeText("LUT_3D_SIZE 2\n" + (0..7).joinToString("\n") { "${1 - (it and 1)} ${1 - (it shr 1 and 1)} ${1 - (it shr 2)}" }) }
+        val broken = File(folder, "broken.cube").apply { writeText("LUT_1D_SIZE 4\n") }
+        runBlocking(Dispatchers.Main) { model.job!!.pickColors(Uri.fromFile(table)) }
+        assertEquals("invert", now.table?.name)
+        runBlocking(Dispatchers.Main) { model.job!!.pickColors(Uri.fromFile(broken)) }
+        screen.onNodeWithTag("problem").assertTextContains("1D", substring = true)
+        assertEquals("invert", now.table?.name)
+        File(screen.activity.filesDir, "looks.txt").delete()
+    }
+
+    @Test fun removesNoise() {
+        open(Samples.photo(folder, "Night.jpg"), kind = ToolKind.REMOVE_NOISE)
+        screen.waitUntil(20_000) { model.job!!.cleaning?.shown != null }
+        val now = model.job!!.cleaning!!
+        assertTrue(now.isAutomatic)
+        screen.runOnIdle { now.set(now.mix.copy(grain = 100)) }
+        assertFalse(now.isAutomatic)
+        run()
+        assertEquals("Night, denoised.jpg", model.job!!.outputs.single().file.name)
+        assertEquals(now.photo.width, model.job!!.outputs.single().image!!.width)
     }
 
     @Test fun comparesTwoPhotos() {

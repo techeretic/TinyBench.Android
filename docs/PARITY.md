@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 36 ready, 47 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 38 ready, 45 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -70,10 +70,10 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 36 ready, 47 to do, 2
 | Portrait Blur | Needs a decision | Needs a new model, as a large or optional download |
 | Blur Faces & Plates | Needs a decision | Needs a new model, as a large or optional download |
 | Image Upscaler | Needs a decision | Needs a new model, as a large or optional download |
-| Photo Noise Remover | To do |  |
+| Photo Noise Remover | **Ready** | Only the website’s Classic mode. Its AI mode needs a model to be downloaded: see the decision list. Works and saves with 8 bits per color, and of camera RAW files uses the picture that the camera put in them |
 | Fit This Upload | **Ready** | Takes several photos at once. Without the switch, no details are kept |
 | Image Resizer | **Ready** | Date, camera and location come along, as in the app's other photo tools. The website leaves them out |
-| Photo Editor | To do |  |
+| Photo Editor | **Ready** | Android can’t save AVIF on every phone this app runs on, so that is left out. Photos keep their date, camera and location, which the website takes out unless asked |
 | Collage Maker | **Ready** | Two fingers make a photo larger. Buttons and screen reader actions replace the website’s keys. A file that can’t be read is left out |
 | Passport & ID Photo Maker | Needs a decision | Needs a new model, as a large or optional download |
 | Add Text & Watermark to Images | **Ready** | Uses this phone’s own fonts. Two lines at most. Photos keep their date, camera and location, which the website takes out |

@@ -30,6 +30,8 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tools.tinybench.android.R
+import tools.tinybench.android.core.NoiseMix
+import tools.tinybench.android.core.ColorTable
 import tools.tinybench.android.core.Collage
 import tools.tinybench.android.core.BackgroundRemover
 import tools.tinybench.android.core.FileName
@@ -280,6 +282,12 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     }
     private val workspace = Workspace(context)
     private val scope = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext.job))
+    private val editor = if (kind == ToolKind.EDIT_PHOTO) Editing(scope, File(context.filesDir, "looks.txt")) { problem = Problem(describe(it)) } else null
+    /** Photos whose light and colors are changed. */
+    val editing get() = editor?.takeIf { it.photos.isNotEmpty() }
+    private val cleaner = if (kind == ToolKind.REMOVE_NOISE) Cleaning(scope) { problem = Problem(describe(it)) } else null
+    /** Photos that lose their noise. */
+    val cleaning get() = cleaner?.takeIf { it.photos.isNotEmpty() }
     private var running: Job? = null
 
     /** Ends the job. Its files go once nothing uses them any more. */
@@ -357,6 +365,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 update(item.id) { it.copy(state = State.Failed(R.string.cant_read)) }
             }
             collect()
+            gather()
         }
     }
 
@@ -374,6 +383,34 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     private val smallCopies = mutableMapOf<String, Bitmap>()
 
     /** Puts new photos in the collage once all are read, so that they stay in the order they were picked in. */
+    /** Color grading from a .cube file. */
+    suspend fun pickColors(uri: Uri) {
+        val file = bringIn(uri) ?: return
+        try {
+            val table = withContext(Dispatchers.Default) { file.useLines { ColorTable.read(it, FileName.withoutExtension(file.name)) } }
+            editor?.grade(table)
+        } catch (e: ColorTable.Problem) {
+            problem = Problem(e.text)
+        } catch (_: IOException) {
+            problem = Problem(R.string.cant_read)
+        } catch (_: OutOfMemoryError) {
+            problem = Problem(R.string.table_no_size)
+        }
+    }
+
+    /** Shows all photos at once, in the order they were picked in. */
+    private suspend fun gather() {
+        if (editor == null && cleaner == null || items.any { it.state == State.Reading } || editing != null || cleaning != null) return
+        val ready = items.filter { it.state is State.Photo && it.file != null }
+        if (ready.isEmpty()) return
+        fun size(item: Item) = (item.state as State.Photo).summary
+        editor?.add(ready.map { Editing.Photo(it.id, it.file!!, it.name, PhotoCrop(size(it).width, size(it).height)) })
+        val speeds = if (cleaner != null) withContext(Dispatchers.IO) { ready.map { NoiseMix.isoOf(it.file!!) } } else emptyList()
+        cleaner?.takeIf { it.photos.isEmpty() }?.add(ready.mapIndexed { index, it -> Cleaning.Photo(it.id, it.file!!, it.name, size(it).width, size(it).height, speeds[index]) })
+        // The list of files isn't seen any more, so a file that can't be read has to be told about.
+        if (items.removeAll { it.state is State.Failed }) problem = Problem(R.string.some_left_out)
+    }
+
     private fun collect() {
         val collage = collaging ?: return
         if (items.any { it.state == State.Reading }) return
@@ -475,6 +512,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         part = 0f
         items.indices.forEach { items[it] = items[it].copy(trouble = null) }
         val chosen = options
+        cleaner?.rest()
         // Only this run still has the password, and it is gone when the run is over.
         forgetPassword()
         running = scope.launch {
@@ -497,6 +535,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 started?.close()
                 started = null
                 isWorking = false
+                cleaning?.load()
             }
         }
     }
@@ -736,7 +775,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         return Output(to, "text/plain", null, text = PdfText.write(text, to))
     }
 
-    private fun photo(item: Item, file: File, options: ToolOptions, taken: Set<String>): Output {
+    private suspend fun photo(item: Item, file: File, options: ToolOptions, taken: Set<String>): Output {
         val image = (item.state as State.Photo).summary
         val place = { ending: String ->
             val plain = FileName.clean(FileName.withoutExtension(item.name), ending)
@@ -774,6 +813,13 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
                 made = workspace.newFile(FileName.unique(FileName.adding("cropped", item.name), format.extension, taken))
                 try { ImageFiles.save(picture, file, made, format, 92) } finally { picture.recycle() }
+            }
+            ToolKind.EDIT_PHOTO, ToolKind.REMOVE_NOISE -> {
+                if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                val picture = editor?.let { all -> all.make(all.photos.first { it.id == item.id }) } ?: cleaner!!.let { all -> all.make(all.photos.first { it.id == item.id }) }
+                format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
+                made = workspace.newFile(FileName.unique(FileName.adding(if (editor != null) "edited" else "denoised", item.name), format.extension, taken))
+                try { ImageFiles.save(picture, file, made, format, options.finish) } finally { picture.recycle() }
             }
             ToolKind.MARK -> {
                 if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)

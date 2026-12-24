@@ -125,6 +125,8 @@ enum class ToolKind(
     COLLAGE("collage-maker", R.string.collage_headline, R.string.collage_summary, R.string.collage_tagline, R.plurals.make_collage, fewest = 2, most = Collage.MOST),
     MARK("add-text-watermark", R.string.mark_headline, R.string.mark_summary, R.string.mark_tagline, R.plurals.mark_photos),
     PICK_COLORS("image-color-picker", R.string.pick_headline, R.string.pick_summary, R.string.pick_tagline, R.plurals.save_colors, takesOne = true),
+    EDIT_PHOTO("photo-editor", R.string.editor_headline, R.string.editor_summary, R.string.editor_tagline, R.plurals.save_edited),
+    REMOVE_NOISE("photo-noise-remover", R.string.noise_headline, R.string.noise_summary, R.string.noise_tagline, R.plurals.remove_noise),
     CONVERT(
         "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
     ),
