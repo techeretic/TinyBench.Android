@@ -1,6 +1,8 @@
 package tools.tinybench.android.ui
 
 import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.annotation.StringRes
@@ -52,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.roundToInt
@@ -59,10 +62,12 @@ import tools.tinybench.android.R
 import tools.tinybench.android.desk.Act
 import tools.tinybench.android.desk.Amount
 import tools.tinybench.android.desk.Choice
+import tools.tinybench.android.desk.Clock
 import tools.tinybench.android.desk.Day
 import tools.tinybench.android.desk.DeskJob
 import tools.tinybench.android.desk.Document
 import tools.tinybench.android.desk.Drawn
+import tools.tinybench.android.desk.Heading
 import tools.tinybench.android.desk.Hidden
 import tools.tinybench.android.desk.Hint
 import tools.tinybench.android.desk.Line
@@ -94,6 +99,7 @@ private fun PartView(job: DeskJob, part: Part) {
     val answers = job.answers
     when (part) {
         is Section -> Label(part.title)
+        is Heading -> Label(part.words(LocalResources.current))
         is Hint -> Text(part.words(LocalResources.current), style = Theme.small, color = Theme.muted)
         is Act -> BlockButton(stringResource(part.label), Modifier.testTag(part.id), part.symbol) { job.change(part.change) }
         is Drawn -> part.content(job)
@@ -102,6 +108,7 @@ private fun PartView(job: DeskJob, part: Part) {
         is Line -> LineView(part, answers[part]) { job.set(part, it) }
         is Choice<*> -> ChoiceView(job, part)
         is Day -> DayView(part, answers[part]) { job.set(part, it) }
+        is Clock -> ClockView(part, answers[part]) { job.set(part, it) }
         is Tint -> TintView(job, part)
         is Document -> DocumentView(job, part)
         // The box for the long text is above these.
@@ -207,6 +214,14 @@ private fun DayView(day: Day, value: LocalDate, change: (LocalDate) -> Unit) {
     val context = LocalContext.current
     PickerButton(stringResource(day.label), value.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), day.id) {
         DatePickerDialog(context, { _, year, month, date -> change(LocalDate.of(year, month + 1, date)) }, value.year, value.monthValue - 1, value.dayOfMonth).show()
+    }
+}
+
+@Composable
+private fun ClockView(clock: Clock, value: LocalTime, change: (LocalTime) -> Unit) {
+    val context = LocalContext.current
+    PickerButton(stringResource(clock.label), value.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)), clock.id) {
+        TimePickerDialog(context, { _, hour, minute -> change(LocalTime.of(hour, minute)) }, value.hour, value.minute, DateFormat.is24HourFormat(context)).show()
     }
 }
 

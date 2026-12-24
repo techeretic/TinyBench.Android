@@ -7,13 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.input.KeyboardType
 import java.io.File
 import java.time.LocalDate
+import java.time.LocalTime
 import tools.tinybench.android.R
 
 /** Something on a tool's screen, above its result. */
 sealed interface Part
 
 /** Something someone types or chooses. [id] finds it in [Answers], and in tests. */
-sealed class Field<T>(val id: String, @param:StringRes val label: Int, val start: T) : Part
+sealed class Field<T>(val id: String, @param:StringRes val label: Int, start: T) : Part {
+    open val start: T = start
+}
 
 /** The long text a tool works on, in a box of its own. */
 class Words(id: String = "text", @StringRes label: Int = R.string.your_text, @param:StringRes val hint: Int = R.string.type_or_paste, val isCode: Boolean = false) :
@@ -25,9 +28,10 @@ class Line(
     val isHidden: Boolean = false, val isCode: Boolean = false, val isLong: Boolean = false,
 ) : Field<String>(id, label, start)
 
-/** A few choices next to each other, or a list to open if there are more. */
-class Choice<T : Any>(id: String, @StringRes label: Int, val values: List<T>, start: T, val isList: Boolean = values.size > 4, val name: Resources.(T) -> String) :
-    Field<T>(id, label, start)
+/** A few choices next to each other, or a list to open if there are more. [begin] is for what depends on the phone's language. */
+class Choice<T : Any>(
+    id: String, @StringRes label: Int, val values: List<T>, start: T, val isList: Boolean = values.size > 4, private val begin: (() -> T)? = null, val name: Resources.(T) -> String,
+) : Field<T>(id, label, start) { override val start get() = begin?.invoke() ?: super.start }
 
 class Switch(id: String, @StringRes label: Int, start: Boolean = false) : Field<Boolean>(id, label, start)
 
@@ -38,7 +42,9 @@ class Amount(id: String, @StringRes label: Int, val range: IntRange, start: Int,
 /** A color, as 0xAARRGGBB. */
 class Tint(id: String, @StringRes label: Int, start: Int) : Field<Int>(id, label, start)
 
-class Day(id: String, @StringRes label: Int, start: LocalDate) : Field<LocalDate>(id, label, start)
+/** [begin] is asked each time, as the app can be open for days. */
+class Day(id: String, @StringRes label: Int, private val begin: () -> LocalDate = LocalDate::now) : Field<LocalDate>(id, label, begin()) { override val start get() = begin() }
+class Clock(id: String, @StringRes label: Int, private val begin: () -> LocalTime) : Field<LocalTime>(id, label, begin()) { override val start get() = begin() }
 
 /** A file of any kind, of which the job has a copy. */
 data class Picked(val name: String, val file: File)
@@ -48,6 +54,8 @@ class Document(id: String, @StringRes label: Int, val types: List<String> = list
 abstract class Hidden<T>(id: String, start: T) : Field<T>(id, 0, start)
 
 class Section(@param:StringRes val title: Int) : Part
+/** A title that says a number. */
+class Heading(val words: Resources.() -> String) : Part
 class Hint(val words: Resources.() -> String) : Part { constructor(@StringRes text: Int) : this({ getString(text) }) }
 /** A button that changes what is chosen. */
 class Act(val id: String, @param:StringRes val label: Int, @param:DrawableRes val symbol: Int? = null, val change: (Answers) -> Answers) : Part

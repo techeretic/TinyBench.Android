@@ -122,7 +122,7 @@ fun DeskScreen(job: DeskJob, back: () -> Unit, startOver: () -> Unit, use: (Tool
 private fun TopBar(job: DeskJob, back: () -> Unit, startOver: () -> Unit) =
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         IconButton(back) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Theme.ink) }
-        if (!job.answers.isEmpty && !job.desk.keepsDraft) {
+        if (!job.desk.keepsDraft && job.desk.canStartOver(job.answers)) {
             TextButton(startOver, Modifier.testTag("start-over"), shape = RectangleShape) {
                 SymbolText(stringResource(R.string.start_over), R.drawable.ic_again, Theme.ink)
             }

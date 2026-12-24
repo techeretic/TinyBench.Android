@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 40 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 47 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -70,6 +70,16 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Slug Generator** | Turns titles into web addresses |
 | **Lorem Ipsum Generator** | Placeholder text to fill a page |
 | **Markdown Editor** | Write, preview and save as a web page |
+
+| ⬛ Utilities | |
+|---|---|
+| **Unit Converter** | Length, weight, temperature, area, data and more |
+| **Date Calculator** | Days between dates, or a date some days or months away |
+| **Time Zone Converter** | The time in many cities, and an hour that suits all of them |
+| **QR Code Generator** | For links, texts and Wi-Fi, as a picture or drawing |
+| **Barcode Generator** | Eight kinds, for products, labels and shipping |
+| **Focus Timer** | Work and breaks in turn |
+| **Invoice Generator** | Invoices as PDF, with items, tax and discount |
 
 </details>
 

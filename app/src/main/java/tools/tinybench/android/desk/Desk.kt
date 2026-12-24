@@ -4,6 +4,7 @@ import android.content.res.Resources
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import java.io.File
 import java.io.OutputStream
 import java.util.Locale
 
@@ -23,12 +24,28 @@ abstract class Desk {
     abstract fun make(answers: Answers, work: Work): Made
     /** For a text that is the result already: without the choices that would act a second time. */
     open fun afterReplacing(answers: Answers) = answers
+    /** Where a text goes that is shared with the app. */
+    open val shared: Field<String>? get() = words
     /** Offered for any text that is shared with the app. */
-    open val suitsAnyText get() = words != null
-    /** The result changes with the time. */
+    open val suitsAnyText get() = shared != null
     /** Its text is still there the next time, until someone deletes it. */
     open val keepsDraft get() = false
+    /** The result changes with the time. */
     open fun isTicking(answers: Answers) = false
+    /** For a choice that adds to a list, and is then open for another one. */
+    open fun settled(answers: Answers) = answers
+    /** What becomes of a chosen file, for a tool that takes something from it and doesn't need it any longer. Not on the main thread. */
+    open fun taken(document: Document, file: File): ((Answers) -> Answers)? = null
+    /** The answers a second later. */
+    open fun ticked(answers: Answers) = answers
+    /** What to have again the next time, in the app's own files. Null for a tool that keeps nothing. */
+    open fun toKeep(answers: Answers): String? = null
+    /** The other way around. It can be from an older version of the app. */
+    open fun fromKept(text: String): Answers = Answers()
+    /** What stays after Start over. */
+    open fun afterStartingOver(answers: Answers) = Answers()
+    /** It has other answers than when it was opened, which Start over would drop. */
+    open fun canStartOver(answers: Answers) = !answers.isEmpty
 }
 
 /** What a tool can use while it works. */
@@ -78,7 +95,7 @@ sealed interface Block {
     data class Trouble(val text: String) : Block
     data class Note(val text: String) : Block
     data class Good(val text: String) : Block
-    data class Picture(val bitmap: Bitmap, val description: String) : Block
+    data class Picture(val bitmap: Bitmap, val description: String, /** Paper, to read. */ val isPage: Boolean = false) : Block
     data class Table(val title: String?, val head: List<String>, val rows: List<List<String>>) : Block
     class Drawn(val content: @Composable (DeskJob) -> Unit) : Block
 }

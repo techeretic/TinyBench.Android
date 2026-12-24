@@ -71,6 +71,10 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** Null for a tool that keeps nothing. */
     private val draft = if (desk.keepsDraft) DraftFile(context) else null
+    /** The answers someone would not want to give again. */
+    private val kept = DraftFile(File(context.noBackupFilesDir, "${kind.slug}.txt"))
+    private var unkept: Pair<String, Int>? = null
+    private var keeping: Job? = null
     private var unsaved: Pair<String, Int>? = null
     private var saving: Job? = null
     var isDraftUnreadable by mutableStateOf(false)
@@ -84,6 +88,7 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     init {
         // It is small and on the device, and nothing may be typed before it is there.
         if (draft != null) try { draft.read()?.let { answers = answers.with(desk.words!!, it) } } catch (_: IOException) { isDraftUnreadable = true }
+        else if (desk.toKeep(answers) != null) try { kept.read()?.let { answers = desk.fromKept(it) } } catch (_: Exception) { } // Then it starts anew.
         update()
     }
 
@@ -100,8 +105,18 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         return try { draft?.write(text, number); true } catch (_: IOException) { false }
     }
 
+    private fun keepAnswers() {
+        val text = desk.toKeep(answers) ?: return
+        if (unkept?.first == text) return
+        unkept = text to kept.nextNumber()
+        keeping?.cancel()
+        keeping = scope.launch { delay(500); withContext(NonCancellable + Dispatchers.IO) { writeAnswers() } }
+    }
+
+    private fun writeAnswers() { unkept?.let { (text, number) -> try { kept.write(text, number) } catch (_: IOException) { } } }
+
     /** Before Android may stop the app. */
-    fun saveNow() { if (draft != null && !isDraftUnreadable) isDraftNotSaved = !save() }
+    fun saveNow() { writeAnswers(); if (draft != null && !isDraftUnreadable) isDraftNotSaved = !save() }
 
     fun deleteDraft() {
         try { draft?.write("", draft.nextNumber()) } catch (_: IOException) { problem = R.string.cant_delete_draft; return }
@@ -139,8 +154,19 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     fun <T> set(field: Field<T>, value: T) = change { it.with(field, value) }
 
+    val isKeeping get() = desk.toKeep(answers) != null
+
+    /** Everything as at first, but for what the tool keeps for the next time. */
+    fun startOver() {
+        change(desk::afterStartingOver)
+        before = null
+        changes++
+        writeAnswers()
+    }
+
     fun change(to: (Answers) -> Answers) {
-        answers = to(answers)
+        answers = desk.settled(to(answers))
+        keepAnswers()
         update()
     }
 
@@ -155,7 +181,7 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** Another text in its place, which can be undone. */
     fun replace(text: String, name: String? = null, options: (Answers) -> Answers = { it }) {
-        val words = desk.words ?: return
+        val words = desk.words ?: return change { all -> desk.shared?.let { all.with(it, text) } ?: all }
         before = answers.takeIf { it[words].isNotEmpty() }
         answers = options(answers.with(words, text))
         after = answers
@@ -228,7 +254,12 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     fun pick(field: Document, uri: Uri) = scope.launch {
         isReading = true
         try {
-            val picked = withContext(Dispatchers.IO) { workspace.nameOf(uri).let { Picked(it, workspace.bringIn(uri, it)) } }
+            val (picked, taken) = withContext(Dispatchers.IO) { workspace.nameOf(uri).let { Picked(it, workspace.bringIn(uri, it)) }.let { it to desk.taken(field, it.file) } }
+            if (taken != null) {
+                picked.file.parentFile?.deleteRecursively()
+                change(taken)
+                return@launch
+            }
             val old = answers[field]
             set(field, picked)
             old?.file?.parentFile?.deleteRecursively()
@@ -257,7 +288,10 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         files.map { made -> workspace.newFile(made.name).also { file -> file.outputStream().use(made.write) } }
     }
 
-    fun tick() = update(isTick = true)
+    fun tick() {
+        val next = desk.ticked(answers)
+        if (next !== answers) change { next } else update(isTick = true)
+    }
 
     /** Works out the result again. Only the newest answers count. */
     private fun update(isTick: Boolean = false) {

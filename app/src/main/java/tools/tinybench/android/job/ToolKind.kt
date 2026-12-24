@@ -19,14 +19,21 @@ import tools.tinybench.android.core.Resizing
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.core.Watermark
+import tools.tinybench.android.desk.BarcodeMaker
 import tools.tinybench.android.desk.CaseConverter
 import tools.tinybench.android.desk.Desk
+import tools.tinybench.android.desk.DateCalculator
 import tools.tinybench.android.desk.FaviconMaker
+import tools.tinybench.android.desk.FocusTimer
+import tools.tinybench.android.desk.InvoiceMaker
 import tools.tinybench.android.desk.Lorem
 import tools.tinybench.android.desk.MarkdownEditor
+import tools.tinybench.android.desk.QrMaker
 import tools.tinybench.android.desk.Replacing
 import tools.tinybench.android.desk.Slugs
 import tools.tinybench.android.desk.TextCleaning
+import tools.tinybench.android.desk.TimeZones
+import tools.tinybench.android.desk.UnitConverter
 import tools.tinybench.android.desk.WordCounter
 import tools.tinybench.android.generated.Catalog
 import tools.tinybench.android.generated.SiteTool
@@ -146,7 +153,15 @@ enum class ToolKind(
     FIND_REPLACE("find-replace", R.string.replace_headline, R.string.replace_summary, R.string.replace_tagline, Replacing),
     SLUGS("slug-generator", R.string.slug_headline, R.string.slug_summary, R.string.slug_tagline, Slugs),
     LOREM_IPSUM("lorem-ipsum", R.string.lorem_headline, R.string.lorem_summary, R.string.lorem_tagline, Lorem),
-    MARKDOWN("markdown-editor", R.string.markdown_headline, R.string.markdown_summary, R.string.markdown_tagline, MarkdownEditor);
+    MARKDOWN("markdown-editor", R.string.markdown_headline, R.string.markdown_summary, R.string.markdown_tagline, MarkdownEditor),
+    UNITS("unit-converter", R.string.units_headline, R.string.units_summary, R.string.units_tagline, UnitConverter),
+    DATES("date-calculator", R.string.dates_headline, R.string.dates_summary, R.string.dates_tagline, DateCalculator),
+    ZONES("time-zone-converter", R.string.zones_headline, R.string.zones_summary, R.string.zones_tagline, TimeZones),
+    QR_CODE("qr-code-generator", R.string.qr_headline, R.string.qr_summary, R.string.qr_tagline, QrMaker),
+    BARCODE("barcode-generator", R.string.barcode_headline, R.string.barcode_summary, R.string.barcode_tagline, BarcodeMaker),
+    FOCUS("focus-timer", R.string.focus_headline, R.string.focus_summary, R.string.focus_tagline, FocusTimer),
+    INVOICE("invoice-generator", R.string.invoice_headline, R.string.invoice_summary, R.string.invoice_tagline, InvoiceMaker),
+    ;
 
     constructor(slug: String, headline: Int, summary: Int, tagline: Int, desk: Desk) : this(slug, headline, summary, tagline, 0, desk = desk)
 

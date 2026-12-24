@@ -148,7 +148,7 @@ fun SymbolButton(@DrawableRes symbol: Int, @StringRes name: Int, enabled: Boolea
 fun SymbolButton(@DrawableRes symbol: Int, name: String, modifier: Modifier = Modifier, onClick: () -> Unit) = SymbolButton(symbol, name, modifier, true, onClick)
 
 @Composable
-private fun SymbolButton(@DrawableRes symbol: Int, name: String, modifier: Modifier = Modifier, enabled: Boolean, onClick: () -> Unit) =
+fun SymbolButton(@DrawableRes symbol: Int, name: String, modifier: Modifier = Modifier, enabled: Boolean, onClick: () -> Unit) =
     IconButton(onClick, modifier, enabled = enabled) {
         Icon(painterResource(symbol), name, tint = if (enabled) Theme.ink else Theme.muted.copy(alpha = 0.5f))
     }

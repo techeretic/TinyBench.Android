@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 40 ready, 43 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 47 ready, 36 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -100,13 +100,13 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 40 ready, 43 to do, 2
 
 | Tool | Android | Why |
 |---|---|---|
-| QR Code Generator | To do |  |
-| Unit Converter | To do |  |
-| Focus Timer | To do | Without alerts while the app is closed: those need a permission |
-| Date Calculator | To do |  |
-| Time Zone Converter | To do |  |
-| Invoice Generator | To do |  |
-| Barcode Generator | To do |  |
+| QR Code Generator | **Ready** | The picture keeps whole pixels for every module, so its size can be a little under what was asked |
+| Unit Converter | **Ready** | Shows every unit of the measure at once. Reads numbers the way the phone writes them |
+| Focus Timer | **Ready** | No alert while the app is closed: that needs a permission. Can keep the screen on while it runs |
+| Date Calculator | **Ready** |  |
+| Time Zone Converter | **Ready** | The cities are the ones Android knows by their time zone |
+| Invoice Generator | **Ready** | Any script works in the PDF. Up to 100 items |
+| Barcode Generator | **Ready** | The digits are in one line under the bars for every kind |
 
 ### Security
 

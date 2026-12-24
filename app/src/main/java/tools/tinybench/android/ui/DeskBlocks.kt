@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -63,7 +64,8 @@ fun Blocks(job: DeskJob, blocks: List<Block>) {
         is Block.Trouble -> Text(block.text, Modifier.testTag("trouble").semantics { liveRegion = LiveRegionMode.Polite }, style = Theme.bodyStrong, color = Theme.danger)
         is Block.Good -> Text(block.text, Modifier.testTag("good").semantics { liveRegion = LiveRegionMode.Polite }, style = Theme.bodyStrong, color = Theme.success)
         is Block.Note -> Text(block.text, Modifier.testTag("note"), style = Theme.small, color = Theme.muted)
-        is Block.Picture -> Box(Modifier.fillMaxWidth().border(Theme.rule, Theme.ink).background(Theme.surface).padding(16.dp), Alignment.Center) {
+        is Block.Picture -> if (block.isPage) Image(block.bitmap.asImageBitmap(), block.description, Modifier.testTag("picture").fillMaxWidth().border(Theme.rule, Theme.ink), contentScale = ContentScale.FillWidth, filterQuality = FilterQuality.Medium)
+        else Box(Modifier.fillMaxWidth().border(Theme.rule, Theme.ink).background(Theme.surface).padding(16.dp), Alignment.Center) {
             Image(block.bitmap.asImageBitmap(), block.description, Modifier.testTag("picture").heightIn(max = 320.dp), filterQuality = if (block.bitmap.width < 400) FilterQuality.None else FilterQuality.Medium)
         }
         is Block.Table -> TableView(block)

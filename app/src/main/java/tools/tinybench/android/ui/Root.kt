@@ -83,7 +83,7 @@ fun Root(model: AppModel) {
         key(job) { ToolScreen(job, back = model::closeJob, startOver = { model.open(job.kind) }, use = { model.use(job, it) }) }
     } else if (desk != null) {
         BackHandler { model.closeJob() }
-        key(desk) { DeskScreen(desk, back = model::closeJob, startOver = { model.open(desk.kind) }, use = { kind, text -> model.open(kind, text = text) }) }
+        key(desk) { DeskScreen(desk, back = model::closeJob, startOver = { if (desk.isKeeping) desk.startOver() else model.open(desk.kind) }, use = { kind, text -> model.open(kind, text = text) }) }
     } else {
         BackHandler(model.place != Place.TOOLS) { model.place = Place.TOOLS }
         Scaffold(
