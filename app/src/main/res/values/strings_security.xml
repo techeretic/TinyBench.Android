@@ -153,8 +153,8 @@
     <string name="about_names">Names can be missed: only those after a label, greeting or title are found (“Name:”, “Dear”, “Dr.”), and the same names elsewhere in the text. Read the result before you share it.</string>
     <string name="nothing_personal">No personal information found in the chosen kinds.</string>
     <plurals name="items_to_redact"><item quantity="one">%d item to redact</item><item quantity="other">%d items to redact</item></plurals>
-    <plurals name="unchecked_pages"><item quantity="one">Page %s has no text, so it wasn’t checked. It may be a scan: draw boxes by hand in Redact PDF.</item><item quantity="other">Pages %s have no text, so they weren’t checked. They may be scans: draw boxes by hand in Redact PDF.</item></plurals>
-    <string name="pdf_is_silent">This PDF has no text, so it may be a scan. Draw boxes by hand in Redact PDF.</string>
+    <plurals name="unchecked_pages"><item quantity="one">Page %s has no text, so it wasn’t checked. It may be a scan: use Make PDF Searchable first, and then check it again.</item><item quantity="other">Pages %s have no text, so they weren’t checked. They may be scans: use Make PDF Searchable first, and then check it again.</item></plurals>
+    <string name="pdf_is_silent">This PDF has no text, so it may be a scan. Use Make PDF Searchable first, and then check it again.</string>
     <string name="pdf_unreadable_here">This PDF can’t be read. It may be damaged, so choose another copy of it.</string>
     <string name="found_here">Found</string>
     <string name="tap_to_keep">Untick what you want to keep.</string>

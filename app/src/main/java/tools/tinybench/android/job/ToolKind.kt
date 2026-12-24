@@ -152,6 +152,9 @@ enum class ToolKind(
         "pdf-to-text", R.string.pdf_to_text_headline, R.string.pdf_to_text_summary, R.string.pdf_to_text_tagline, R.plurals.get_text,
         takesPdfs = true, makesPdfs = false, takesOne = true, makesText = true,
     ),
+    SEARCHABLE(
+        "searchable-pdf", R.string.searchable_headline, R.string.searchable_summary, R.string.searchable_tagline, R.plurals.make_searchable, takesPdfs = true,
+    ),
     RESIZE("image-resizer", R.string.resizer_headline, R.string.resizer_summary, R.string.resizer_tagline, R.plurals.resize_photos),
     CROP("image-cropper", R.string.crop_headline, R.string.crop_summary, R.string.crop_tagline, R.plurals.crop_photo, takesOne = true),
     COMPRESS(
@@ -321,6 +324,8 @@ data class ToolOptions(
     val marksPages: Boolean = false,
     /** Of the text in a photo or scan. */
     val language: PhotoText.Language = PhotoText.Language.usual,
+    /** Pages that have text already are left as they are. */
+    val skipsText: Boolean = true,
     val password: String = "",
     val repeated: String = "",
     val tiling: Tiling = Tiling(),

@@ -3,12 +3,17 @@ package tools.tinybench.android
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.view.children
 import androidx.lifecycle.ViewModelProvider
@@ -43,7 +48,8 @@ class DeveloperDeskTest {
     private fun change(work: () -> Unit) { work(); settle() }
     private fun type(tag: String, text: String) = change { screen.onNodeWithTag(tag).performScrollTo().performTextReplacement(text) }
     private fun write(text: String) = change { screen.runOnUiThread { job.replace(text) } }
-    private fun tap(tag: String) = change { screen.onNodeWithTag(tag).performScrollTo().performClick() }
+    /** Not by a place on the screen: after typing, the keyboard can still be on its way, and moves the button from under a tap. */
+    private fun tap(tag: String) = change { screen.onNode(hasClickAction() and (hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag)))).performScrollTo().performSemanticsAction(SemanticsActions.OnClick) }
     @Suppress("UNCHECKED_CAST")
     private fun <T> set(id: String, value: T) = change { screen.runOnUiThread { job.set((job.desk.parts(job.answers) + job.desk.options(job.answers)).first { (it as? Field<*>)?.id == id } as Field<T>, value) } }
     private fun rows() = job.made.blocks.filterIsInstance<Block.Rows>().flatMap { it.rows }.associate { it.id to it.value }

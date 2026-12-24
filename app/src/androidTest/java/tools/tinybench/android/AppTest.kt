@@ -8,6 +8,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.SystemClock
 import android.view.InputDevice
@@ -71,6 +73,7 @@ import tools.tinybench.android.core.PhotoMark
 import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.Tiling
 import tools.tinybench.android.job.ToolKind
+import tools.tinybench.android.core.PdfText
 
 @RunWith(AndroidJUnit4::class)
 class AppTest {
@@ -838,6 +841,35 @@ class AppTest {
         run()
         screen.onNodeWithTag("problem").assertIsDisplayed()
         assertEquals(R.string.no_text_in_photo, model.job!!.problem!!.text)
+    }
+
+    @Test fun makesAScanSearchable() {
+        fun scan(name: String, words: String) = File(folder, name).also { file ->
+            val picture = createBitmap(1240, 1754)
+            Canvas(picture).apply { drawColor(Color.WHITE); drawText(words, 150f, 400f, Paint().apply { textSize = 60f }) }
+            val document = PdfDocument()
+            val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
+            page.canvas.drawBitmap(picture, null, Rect(0, 0, 595, 842), null)
+            document.finishPage(page)
+            file.outputStream().use(document::writeTo)
+            document.close()
+        }
+        open(scan("Letter.pdf", "Gate 14 opens at noon"), kind = ToolKind.SEARCHABLE)
+        screen.onNodeWithText("English").assertIsDisplayed()
+        run()
+        result("reading-notes").assertIsDisplayed()
+        screen.onNodeWithText("Read 1 page: 5 words.").assertExists()
+        val made = model.job!!.outputs.single().file
+        assertEquals("Letter, searchable.pdf", made.name)
+        assertEquals("Gate 14 opens at noon", PdfText.read(made).pages.single().text)
+
+        val copy = File(folder, "Again.pdf").also { made.copyTo(it, overwrite = true) }
+        open(copy, kind = ToolKind.SEARCHABLE)
+        run()
+        assertEquals(R.string.all_have_text, model.job!!.problem!!.text)
+        open(scan("Blank.pdf", ""), kind = ToolKind.SEARCHABLE)
+        run()
+        assertEquals(R.string.nothing_readable, model.job!!.problem!!.text)
     }
 
     @Test fun removesABackground() {

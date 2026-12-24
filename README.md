@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 82 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 83 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -38,6 +38,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **PDF Metadata Editor** | Changes or removes the title, author, dates and other hidden details |
 | **Images to PDF** | Puts photos and scans in one PDF |
 | **PDF to Images** | Saves every page as a picture |
+| **Make PDF Searchable** | Puts the words of scanned pages behind them, to search, select and copy |
 
 | 🟩 Images | |
 |---|---|

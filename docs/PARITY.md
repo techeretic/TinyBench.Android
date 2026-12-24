@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 82 ready, 1 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 83 ready, 0 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -53,7 +53,7 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 82 ready, 1 to do, 24
 | Images to PDF | **Ready** |  |
 | PDF to Images | **Ready** |  |
 | PDF to Text | **Ready** |  |
-| Make PDF Searchable | To do | If Tesseract and PdfBox can do it well |
+| Make PDF Searchable | **Ready** | The languages are in the app: English, French, German and Spanish, where the site offers more as downloads. Several PDFs at once. A large page is read with fewer dots, and blank pages are named in the result |
 | PDF Metadata Editor | **Ready** | "Remove all metadata" also clears what apps noted about single pages and pictures, which the website leaves. Dates that nobody changed keep their time zone |
 
 ### Images
@@ -113,7 +113,7 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 82 ready, 1 to do, 24
 | Tool | Android | Why |
 |---|---|---|
 | Password Generator | **Ready** | The same words, characters and strength. A copied password is marked as secret, so Android doesn’t show it. |
-| Find Personal Info | **Ready** | The same patterns, but not the model that finds names, places and organizations anywhere: that is a download (see the decision list). It says that names can be missed. Also looks in form fields, notes and links of a PDF. Pages without text are named, as Make PDF Searchable isn’t here yet. |
+| Find Personal Info | **Ready** | The same patterns, but not the model that finds names, places and organizations anywhere: that is a download (see the decision list). It says that names can be missed. Also looks in form fields, notes and links of a PDF. Pages without text are named, and it points to Make PDF Searchable for them. |
 | Certificate Decoder | **Ready** | The same, with up to 25 certificates at once. No sample. |
 | SSH Key Generator | **Ready** | The same formats, checked with ssh-keygen. Changing the kind or comment asks for a new key. Private keys can be saved and copied, not shared. |
 | Hash Generator | **Ready** | The same. Large files are read bit by bit. |

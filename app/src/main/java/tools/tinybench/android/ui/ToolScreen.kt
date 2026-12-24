@@ -85,6 +85,7 @@ import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.job.Exporting
 import tools.tinybench.android.core.PhotoText
+import tools.tinybench.android.core.SearchablePdf
 import tools.tinybench.android.job.Backdrop
 import tools.tinybench.android.job.Shrink
 import tools.tinybench.android.job.SplitBy
@@ -438,6 +439,11 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
                 Note(R.string.language_note)
             }
         }
+        ToolKind.SEARCHABLE -> {
+            LanguageChoices(options.language) { set(options.copy(language = it)) }
+            Toggle(stringResource(R.string.skip_text), options.skipsText) { set(options.copy(skipsText = it)) }
+            Note(R.string.searchable_note)
+        }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
         ToolKind.PDF_INFO -> InfoOptions(job)
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
@@ -639,6 +645,7 @@ private fun Result(job: ToolJob, isWide: Boolean, use: (ToolKind) -> Unit, view:
                         style = Theme.bodyStrong, color = Theme.danger,
                     )
                 }
+                single?.reading?.let { ReadingNotes(it) }
                 single?.redaction?.let { RedactionNotes(it) }
                 single?.warning?.let { Note(it) }
                 if (!isWide && single?.canBeViewed == true) {
@@ -721,3 +728,13 @@ private fun NameField(name: String, change: (String) -> Unit, commit: () -> Unit
     ) { focus.clearFocus() }
 }
 
+
+/** What Make PDF Searchable read, and what it couldn't. */
+@Composable
+private fun ReadingNotes(result: SearchablePdf.Result) = Column(Modifier.testTag("reading-notes"), Arrangement.spacedBy(8.dp)) {
+    val words = pluralStringResource(R.plurals.words_read, result.words, result.words)
+    Text(pluralStringResource(R.plurals.pages_read, result.read, result.read, words), style = Theme.bodyStrong, color = Theme.ink)
+    if (result.skipped > 0) Text(pluralStringResource(R.plurals.pages_with_text, result.skipped, result.skipped), style = Theme.small, color = Theme.muted)
+    if (result.silent.isNotEmpty()) Text(pluralStringResource(R.plurals.pages_without_text, result.silent.size, PdfText.words(result.silent)), style = Theme.small, color = Theme.muted)
+    Text(stringResource(R.string.looks_the_same), style = Theme.small, color = Theme.muted)
+}

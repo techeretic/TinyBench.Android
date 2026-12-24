@@ -63,6 +63,7 @@ import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.core.RangeProblem
 import tools.tinybench.android.core.PhotoCrop
 import tools.tinybench.android.core.PhotoText
+import tools.tinybench.android.core.SearchablePdf
 import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.core.TextSummary
 import tools.tinybench.android.core.Workspace
@@ -118,6 +119,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         @param:StringRes val warning: Int? = null,
         /** What is gone, and what is still there. */
         val redaction: PdfRedactor.Result? = null,
+        /** What was read to make it searchable. */
+        val reading: SearchablePdf.Result? = null,
         val password: String? = null,
         val id: String = UUID.randomUUID().toString(),
     ) {
@@ -775,6 +778,14 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val text = PdfText.write(found.joined(options.marksPages), to)
                 listOf(Output(to, "text/plain", null, text = text, scans = found.scans))
             }
+            ToolKind.SEARCHABLE -> {
+                val to = place(FileName.adding("searchable", item.name))
+                var page = 0f
+                val made = PhotoText(context, options.language) { goOn(); part = page + it / summary.pages }.use { reader ->
+                    SearchablePdf.make(file, to, options.skipsText, ::memory, { goOn(); page = it; part = it }, reader::words)
+                }
+                listOf(output(to, made.summary, isSigned = made.brokeSignature).copy(reading = made))
+            }
             ToolKind.PDF_TO_IMAGES -> {
                 val pages = options.pictured(summary.pages)
                 val made = PdfToImages.write(
@@ -956,7 +967,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         PdfProblem.Kind.PROTECTED -> R.string.pdf_protected
         PdfProblem.Kind.UNKNOWN_LOCK -> R.string.no_password
         PdfProblem.Kind.WRONG_PASSWORD -> R.string.wrong_password
-        PdfProblem.Kind.NO_TEXT -> R.string.no_text
+        PdfProblem.Kind.NO_TEXT -> if (kind == ToolKind.SEARCHABLE) R.string.nothing_readable else R.string.no_text
+        PdfProblem.Kind.HAS_TEXT -> R.string.all_have_text
         PdfProblem.Kind.NOT_SAFE -> R.string.not_safe
         PdfProblem.Kind.EMPTY -> R.string.pdf_empty
         PdfProblem.Kind.TOO_BIG -> when {

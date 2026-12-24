@@ -489,8 +489,18 @@
     <string name="look_through">Look through all pages before you share this.</string>
     <string name="lost_fields">Form fields that are on a boxed page too are gone from these pages: %s.</string>
     <string name="lost_media">Files, sounds and videos attached to pages were left out.</string>
+
+    <string name="searchable_headline">Make PDF\nSearchable</string>
+    <string name="searchable_summary">Add a hidden text layer to scanned PDFs with OCR, so you can search, select and copy their text.</string>
+    <string name="searchable_tagline">Find words in scanned pages</string>
+    <plurals name="make_searchable"><item quantity="one">Make searchable</item><item quantity="other">Make %d PDFs searchable</item></plurals>
+    <string name="skip_text">Skip pages that already have text</string>
+    <string name="searchable_note">Each page takes a few seconds. Handwriting usually can’t be read, and there can be mistakes in the text.</string>
+    <string name="nothing_readable">No text could be read on these pages. Check the language, or scan them again, sharp and in even light.</string>
+    <string name="all_have_text">Every page already has text, so this PDF can be searched as it is. To read the pages anyway, turn off “Skip pages that already have text”.</string>
+    <plurals name="words_read"><item quantity="one">%d word</item><item quantity="other">%d words</item></plurals>
+    <plurals name="pages_read"><item quantity="one">Read %1$d page: %2$s.</item><item quantity="other">Read %1$d pages: %2$s.</item></plurals>
+    <plurals name="pages_with_text"><item quantity="one">%d page already had text and stays as it was.</item><item quantity="other">%d pages already had text and stay as they were.</item></plurals>
+    <plurals name="pages_without_text"><item quantity="one">No text could be read on page %s.</item><item quantity="other">No text could be read on pages %s.</item></plurals>
+    <string name="looks_the_same">The pages look the same. The text is hidden behind them, to search, select and copy.</string>
 </resources>
-
-
-
-

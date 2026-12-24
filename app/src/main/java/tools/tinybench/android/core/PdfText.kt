@@ -68,7 +68,7 @@ data class PdfText(val pages: List<Page>) {
             )
         }
 
-        private fun text(document: PDDocument, number: Int): String = try {
+        internal fun text(document: PDDocument, number: Int): String = try {
             PageText.tidy(PageReader(number).getText(document))
         } catch (e: IOException) {
             throw PdfProblem(PdfProblem.Kind.UNREADABLE, e)
