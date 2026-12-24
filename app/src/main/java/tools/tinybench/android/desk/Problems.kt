@@ -4,6 +4,7 @@ import android.content.res.Resources
 import tools.tinybench.android.R
 import tools.tinybench.android.core.data.XmlProblem
 import tools.tinybench.android.core.data.XmlProblem.Kind
+import tools.tinybench.android.core.pattern.PatternProblem
 
 /** "12 bytes", "3.4 kB" */
 fun Resources.size(bytes: Long): String {
@@ -40,4 +41,27 @@ fun XmlProblem.words(say: Resources): String {
         Kind.TOO_LARGE -> say.getString(R.string.xml_large)
     }
     return if (kind == Kind.EMPTY) what else say.getString(R.string.at_line, line, column, what)
+}
+
+/** What is wrong with a pattern, and what to do about it. */
+fun PatternProblem.words(say: Resources): String {
+    val text = when (kind) {
+        PatternProblem.Kind.OPEN_GROUP -> R.string.pattern_open_group
+        PatternProblem.Kind.STRAY_CLOSING -> R.string.pattern_stray_closing
+        PatternProblem.Kind.OPEN_SET -> R.string.pattern_open_set
+        PatternProblem.Kind.ENDS_IN_BACKSLASH -> R.string.pattern_ends_in_backslash
+        PatternProblem.Kind.BACKWARDS -> R.string.pattern_backwards
+        PatternProblem.Kind.BAD_NAME -> R.string.pattern_bad_name
+        PatternProblem.Kind.BARE_SIGN -> R.string.pattern_bare_sign
+        PatternProblem.Kind.NOTHING_TO_REPEAT -> R.string.pattern_nothing_to_repeat
+        PatternProblem.Kind.UNKNOWN_ESCAPE -> R.string.pattern_unknown_escape
+        PatternProblem.Kind.UNKNOWN_PROPERTY -> R.string.pattern_unknown_property
+        PatternProblem.Kind.UNKNOWN_GROUP -> R.string.pattern_unknown_group
+        PatternProblem.Kind.SAME_NAME -> R.string.pattern_same_name
+        PatternProblem.Kind.OTHER_KIND -> R.string.pattern_other_kind
+        PatternProblem.Kind.TOO_SLOW -> R.string.pattern_too_slow
+        PatternProblem.Kind.TOO_BIG -> R.string.pattern_too_big
+        PatternProblem.Kind.RESULT_TOO_LONG -> R.string.pattern_result_too_long
+    }
+    return say.getString(text, part)
 }

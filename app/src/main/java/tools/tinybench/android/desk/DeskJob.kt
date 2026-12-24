@@ -170,7 +170,10 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     }
 
     fun change(to: (Answers) -> Answers) {
+        val old = text
         answers = desk.settled(to(answers))
+        // A sample, say. The box only takes another text when it is told.
+        if (desk.words != null && text != old) { before = null; changes++ }
         keepAnswers()
         update()
     }
@@ -227,7 +230,7 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** Several files become one text. */
     fun take(files: List<Uri>): Job {
-        desk.document?.let { if (files.size == 1) return pick(it, files[0]) }
+        desk.document?.let { if (files.size == 1 && desk.opensDocument) return pick(it, files[0]) }
         isReading = true
         return scope.launch {
             try {

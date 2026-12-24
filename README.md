@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 60 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 72 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -99,6 +99,21 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Gradient Generator** | Linear, radial and conic gradients as CSS |
 | **Box Shadow Generator** | Layered shadows as CSS |
 | **SVG Optimizer** | The same drawing in a smaller file |
+
+| 🟦 Developer | |
+|---|---|
+| **Base64 Encode / Decode** | Text to Base64 and back, also URL-safe |
+| **URL Encode / Decode** | Percent-encoding, and the parts of a URL |
+| **JWT Decoder** | What a token says, until when, and if its signature is right |
+| **Regex Tester** | JavaScript patterns with matches, groups and replacing |
+| **Diff Checker** | What changed between two texts, line by line |
+| **UUID Generator** | v4 and v7, up to 1,000 at a time |
+| **Timestamp Converter** | Unix time to dates and back, in any time zone |
+| **Cron Explainer** | What a cron expression means, and its next runs |
+| **HTML Entities** | Text for a web page and back |
+| **Subnet Calculator** | Ranges, masks and splits of IPv4 networks |
+| **chmod Calculator** | File permissions as digits, letters and a command |
+| **Number Base Converter** | Whole numbers of any size in base 2 to 36 |
 
 </details>
 

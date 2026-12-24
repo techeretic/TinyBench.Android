@@ -38,6 +38,8 @@ abstract class Desk {
     open fun begin() = Answers()
     /** Where a file goes that is shared with the app, for a tool that works on files of any size or kind. */
     open val document: Document? get() = null
+    /** Open a file under the long text, and files from other apps, are for [document] and not for the text. */
+    open val opensDocument get() = true
     /** What becomes of a chosen file, for a tool that takes something from it and doesn't need it any longer. Not on the main thread. */
     open fun taken(document: Document, file: File): ((Answers) -> Answers)? = null
     /** What the tool needs of a chosen file each time, so that it is only read once. Not on the main thread. Can throw [Refused]. */

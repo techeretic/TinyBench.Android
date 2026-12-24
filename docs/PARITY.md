@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 60 ready, 23 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 72 ready, 11 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -140,24 +140,24 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 60 ready, 23 to do, 2
 | JSON Schema Validator & Generator | To do |  |
 | XML Formatter & XPath Tester | To do |  |
 | Fake Data Generator | To do |  |
-| Base64 Encode / Decode | To do |  |
-| URL Encode / Decode | To do |  |
-| JWT Decoder | To do |  |
-| Regex Tester | To do |  |
-| Diff Checker | To do |  |
-| UUID Generator | To do |  |
+| Base64 Encode / Decode | **Ready** | Swap is **Replace text with result**, which also turns the direction. An image or another file in Base64 gets a message of its own |
+| URL Encode / Decode | **Ready** | Swap is **Replace text with result**, which also turns the direction |
+| JWT Decoder | **Ready** | As on the website, only signatures with a shared secret can be checked |
+| Regex Tester | **Ready** | Patterns work as in JavaScript, with the app's own reader. It shows the text around one match, and Next match goes on. One that would take forever is stopped |
+| Diff Checker | **Ready** | The changed text can be opened from a file, too. Long texts that are mostly the same have no limit |
+| UUID Generator | **Ready** |  |
 | CSV Viewer & Converter | To do |  |
 | API Tester | Needs a decision | Needs internet, which the app promises not to have |
-| Timestamp Converter | To do |  |
+| Timestamp Converter | **Ready** | An empty field is now, and ticks, in place of two Now buttons |
 | YAML ⇄ JSON | To do |  |
 | SQL Formatter | To do |  |
-| Cron Explainer | To do |  |
+| Cron Explainer | **Ready** | The sentence is written by the app itself, so its words differ from the website's |
 | cURL Converter | To do |  |
-| HTML Entities | To do |  |
+| HTML Entities | **Ready** | Swap is **Replace text with result**, which also turns the direction |
 | JSON to TypeScript | To do |  |
-| Subnet Calculator | To do |  |
-| chmod Calculator | To do |  |
-| Number Base Converter | To do |  |
+| Subnet Calculator | **Ready** | Lists the first 100 parts, where the website lists 256, and always the one with the address |
+| chmod Calculator | **Ready** | The file's name is quoted if the shell would misread it |
+| Number Base Converter | **Ready** | One field and a choice of its base, where the website has a field for each base |
 
 ### Media
 

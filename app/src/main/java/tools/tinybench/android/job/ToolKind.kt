@@ -13,40 +13,52 @@ import tools.tinybench.android.core.PageNumbers
 import tools.tinybench.android.core.PdfCompressor
 import tools.tinybench.android.core.PdfToImages
 import tools.tinybench.android.core.PdfToImages.Resolution
-import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.PhotoMark
+import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.Resizing
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.core.Watermark
-import tools.tinybench.android.desk.SvgMaker
-import tools.tinybench.android.desk.ShadowMaker
-import tools.tinybench.android.desk.GradientMaker
-import tools.tinybench.android.desk.PaletteMaker
-import tools.tinybench.android.desk.ContrastChecker
-import tools.tinybench.android.desk.ColorConverter
 import tools.tinybench.android.desk.BarcodeMaker
+import tools.tinybench.android.desk.Base64Tool
+import tools.tinybench.android.desk.BaseConverter
 import tools.tinybench.android.desk.CaseConverter
 import tools.tinybench.android.desk.CertificateReader
 import tools.tinybench.android.desk.CodeMaker
-import tools.tinybench.android.desk.Desk
+import tools.tinybench.android.desk.ColorConverter
+import tools.tinybench.android.desk.ContrastChecker
+import tools.tinybench.android.desk.CronReader
 import tools.tinybench.android.desk.DateCalculator
+import tools.tinybench.android.desk.Desk
+import tools.tinybench.android.desk.DiffChecker
 import tools.tinybench.android.desk.Encrypter
+import tools.tinybench.android.desk.EntityMaker
 import tools.tinybench.android.desk.FaviconMaker
 import tools.tinybench.android.desk.FocusTimer
+import tools.tinybench.android.desk.GradientMaker
 import tools.tinybench.android.desk.HashMaker
 import tools.tinybench.android.desk.InfoFinder
 import tools.tinybench.android.desk.InvoiceMaker
 import tools.tinybench.android.desk.Lorem
 import tools.tinybench.android.desk.MarkdownEditor
+import tools.tinybench.android.desk.ModeCalculator
+import tools.tinybench.android.desk.PaletteMaker
 import tools.tinybench.android.desk.PasswordMaker
 import tools.tinybench.android.desk.QrMaker
+import tools.tinybench.android.desk.RegexTester
 import tools.tinybench.android.desk.Replacing
+import tools.tinybench.android.desk.ShadowMaker
 import tools.tinybench.android.desk.Slugs
 import tools.tinybench.android.desk.SshKeyMaker
+import tools.tinybench.android.desk.SubnetCalculator
+import tools.tinybench.android.desk.SvgMaker
 import tools.tinybench.android.desk.TextCleaning
 import tools.tinybench.android.desk.TimeZones
+import tools.tinybench.android.desk.Timestamps
+import tools.tinybench.android.desk.TokenReader
 import tools.tinybench.android.desk.UnitConverter
+import tools.tinybench.android.desk.UrlEncoder
+import tools.tinybench.android.desk.UuidMaker
 import tools.tinybench.android.desk.WordCounter
 import tools.tinybench.android.generated.Catalog
 import tools.tinybench.android.generated.SiteTool
@@ -187,6 +199,18 @@ enum class ToolKind(
     GRADIENT("gradient-generator", R.string.gradient_headline, R.string.gradient_summary, R.string.gradient_tagline, GradientMaker),
     SHADOW("box-shadow-generator", R.string.shadow_headline, R.string.shadow_summary, R.string.shadow_tagline, ShadowMaker),
     SVG("svg-optimizer", R.string.svg_headline, R.string.svg_summary, R.string.svg_tagline, SvgMaker),
+    BASE64("base64", R.string.base64_headline, R.string.base64_summary, R.string.base64_tagline, Base64Tool),
+    URLS("url-encoder", R.string.url_headline, R.string.url_summary, R.string.url_tagline, UrlEncoder),
+    TOKENS("jwt-decoder", R.string.jwt_headline, R.string.jwt_summary, R.string.jwt_tagline, TokenReader),
+    REGEX("regex-tester", R.string.regex_headline, R.string.regex_summary, R.string.regex_tagline, RegexTester),
+    DIFF("diff-checker", R.string.diff_headline, R.string.diff_summary, R.string.diff_tagline, DiffChecker),
+    TIMESTAMPS("timestamp-converter", R.string.timestamp_headline, R.string.timestamp_summary, R.string.timestamp_tagline, Timestamps),
+    UUIDS("uuid-generator", R.string.uuid_headline, R.string.uuid_summary, R.string.uuid_tagline, UuidMaker),
+    CRON("cron-explainer", R.string.cron_headline, R.string.cron_summary, R.string.cron_tagline, CronReader),
+    ENTITIES("html-entities", R.string.entities_headline, R.string.entities_summary, R.string.entities_tagline, EntityMaker),
+    SUBNETS("subnet-calculator", R.string.subnet_headline, R.string.subnet_summary, R.string.subnet_tagline, SubnetCalculator),
+    CHMOD("chmod-calculator", R.string.chmod_headline, R.string.chmod_summary, R.string.chmod_tagline, ModeCalculator),
+    RADIX("number-base-converter", R.string.radix_headline, R.string.radix_summary, R.string.radix_tagline, BaseConverter),
     ;
 
     constructor(slug: String, headline: Int, summary: Int, tagline: Int, desk: Desk) : this(slug, headline, summary, tagline, 0, desk = desk)

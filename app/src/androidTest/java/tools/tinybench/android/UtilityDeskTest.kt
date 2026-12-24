@@ -1,6 +1,7 @@
 package tools.tinybench.android
 
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -43,7 +44,9 @@ class UtilityDeskTest {
     @After fun close() { screen.runOnUiThread { model.closeJob() }; screen.waitForIdle(); nothingKept() }
 
     private fun open(kind: ToolKind, text: String = "") { screen.runOnUiThread { model.open(kind, text = text) }; settle() }
-    private fun settle(last: Int = -1) = screen.waitUntil(10_000) { job.number > maxOf(last, 0) && !job.isUpdating }
+    private fun settle(last: Int = -1) = try { screen.waitUntil(10_000) { job.number > maxOf(last, 0) && !job.isUpdating } } catch (e: ComposeTimeoutException) {
+        throw AssertionError("Still result ${job.number} after $last, updating: ${job.isUpdating}, settled: ${job.isSettled}", e)
+    }
     private fun change(work: () -> Unit) { val last = job.number; work(); settle(last) }
     private fun type(tag: String, text: String) = change { screen.onNodeWithTag(tag).performScrollTo().performTextReplacement(text) }
     private fun tap(tag: String) = change { screen.onNodeWithTag(tag).performScrollTo().performClick() }

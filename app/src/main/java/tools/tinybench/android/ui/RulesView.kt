@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -29,11 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import tools.tinybench.android.R
-import tools.tinybench.android.core.pattern.PatternProblem
-import tools.tinybench.android.core.pattern.PatternProblem.Kind
 import tools.tinybench.android.core.text.FindReplace
 import tools.tinybench.android.desk.DeskJob
 import tools.tinybench.android.desk.Replacing
+import tools.tinybench.android.desk.words
 
 /**
  * Find and Replace's rules, above the result. The one that someone works on is open, and the others are a row each, so many rules don't
@@ -84,7 +84,7 @@ private fun RuleOutcome(rule: FindReplace.Rule, step: FindReplace.Step?, isShort
         !rule.isOn -> stringResource(if (isShort) R.string.off else R.string.rule_off)
         rule.find.isEmpty() -> stringResource(if (isShort) R.string.nothing_to_find else R.string.type_find)
         step == null -> stringResource(R.string.looking)
-        step.problem != null -> if (isShort) stringResource(R.string.rule_broken) else patternProblem(step.problem)
+        step.problem != null -> if (isShort) stringResource(R.string.rule_broken) else step.problem.words(LocalResources.current)
         step.count == 0 -> stringResource(R.string.no_matches)
         else -> pluralStringResource(R.plurals.matches, step.count, step.count)
     }
@@ -135,23 +135,3 @@ fun MarkedText(parts: List<Pair<String, Boolean>>, tag: String) {
     )
 }
 
-/** What to do about it. */
-@Composable
-fun patternProblem(problem: PatternProblem): String = when (problem.kind) {
-    Kind.OPEN_GROUP -> stringResource(R.string.pattern_open_group)
-    Kind.STRAY_CLOSING -> stringResource(R.string.pattern_stray_closing)
-    Kind.OPEN_SET -> stringResource(R.string.pattern_open_set)
-    Kind.ENDS_IN_BACKSLASH -> stringResource(R.string.pattern_ends_in_backslash)
-    Kind.BACKWARDS -> stringResource(R.string.pattern_backwards)
-    Kind.BAD_NAME -> stringResource(R.string.pattern_bad_name)
-    Kind.BARE_SIGN -> stringResource(R.string.pattern_bare_sign, problem.part)
-    Kind.NOTHING_TO_REPEAT -> stringResource(R.string.pattern_nothing_to_repeat, problem.part)
-    Kind.UNKNOWN_ESCAPE -> stringResource(R.string.pattern_unknown_escape, problem.part)
-    Kind.UNKNOWN_PROPERTY -> stringResource(R.string.pattern_unknown_property, problem.part)
-    Kind.UNKNOWN_GROUP -> stringResource(R.string.pattern_unknown_group, problem.part)
-    Kind.SAME_NAME -> stringResource(R.string.pattern_same_name, problem.part)
-    Kind.OTHER_KIND -> stringResource(R.string.pattern_other_kind, problem.part)
-    Kind.TOO_SLOW -> stringResource(R.string.pattern_too_slow)
-    Kind.TOO_BIG -> stringResource(R.string.pattern_too_big)
-    Kind.RESULT_TOO_LONG -> stringResource(R.string.pattern_result_too_long)
-}

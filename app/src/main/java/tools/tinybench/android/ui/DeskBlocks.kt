@@ -8,12 +8,14 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -231,10 +233,11 @@ private fun TableView(block: Block.Table) = Column(verticalArrangement = Arrange
     if (block.title != null) Label(block.title)
     Row(Modifier.horizontalScroll(rememberScrollState()).testTag("table").border(Theme.rule, Theme.ink).background(Theme.surface)) {
         for (column in block.head.indices) {
-            Column {
+            // As wide as its widest cell, so the heads have no gaps.
+            Column(Modifier.width(IntrinsicSize.Max)) {
                 for ((index, cell) in (listOf(block.head[column]) + block.rows.map { it.getOrElse(column) { "" } }).withIndex()) {
                     Text(
-                        cell.ifEmpty { " " }, Modifier.widthIn(min = 56.dp, max = 260.dp).background(if (index == 0) Theme.sunken else Theme.surface).padding(horizontal = 10.dp, vertical = 8.dp),
+                        cell.ifEmpty { " " }, Modifier.widthIn(min = 56.dp, max = 260.dp).fillMaxWidth().background(if (index == 0) Theme.sunken else Theme.surface).padding(horizontal = 10.dp, vertical = 8.dp),
                         style = if (index == 0) Theme.smallStrong else Theme.small, color = Theme.ink, maxLines = 1,
                     )
                 }
