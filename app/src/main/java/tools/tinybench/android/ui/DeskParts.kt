@@ -106,7 +106,7 @@ private fun PartView(job: DeskJob, part: Part) {
         is Drawn -> part.content(job)
         is Switch -> Box(Modifier.testTag(part.id)) { Toggle(stringResource(part.label), answers[part]) { job.set(part, it) } }
         is Amount -> AmountView(part, answers[part]) { job.set(part, it) }
-        is Line -> LineView(part, answers[part]) { job.set(part, it) }
+        is Line -> if (part.isColor) ColorLine(job, part) else LineView(part, answers[part]) { job.set(part, it) }
         is Choice<*> -> ChoiceView(job, part)
         is Day -> DayView(part, answers[part]) { job.set(part, it) }
         is Clock -> ClockView(part, answers[part]) { job.set(part, it) }

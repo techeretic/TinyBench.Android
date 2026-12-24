@@ -81,9 +81,10 @@ function Open-Tool($name, [switch]$Dark) {
     Invoke-Adb shell cmd uimode night $(if ($Dark) { 'yes' } else { 'no' }) | Out-Null
     Invoke-Adb shell am start -S -W -n "$App/.MainActivity" | Out-Null
     Start-Sleep -Milliseconds 600
-    # The home screen's groups are folded at first.
+    # The groups on the home screen are folded at first. The two tools that make text are not in the group of the site.
     if (-not (Find-Node "^$([regex]::Escape($name))$")) {
-        foreach ($group in Get-Nodes | Where-Object { $_.'content-desc' -eq '' -and $_.text -match '^(PDF|Images|Text|Utilities|Security|Design|Developer)$' } | Sort-Object { -[int]([regex]::Match($_.bounds, ',(\d+)').Groups[1].Value) }) { Push-Node $group }
+        $group = if ($name -in "Image to Text (OCR)", "PDF to Text") { "text" } else { (Select-String -Path (Join-Path $Repo "app\src\main\java\tools\tinybench\android\generated\Catalog.kt") -Pattern "`"$([regex]::Escape($name))`", `"(\w+)`"").Matches[0].Groups[1].Value }
+        Tap "^$group$"
     }
     Tap "^$([regex]::Escape($name))$"
 }

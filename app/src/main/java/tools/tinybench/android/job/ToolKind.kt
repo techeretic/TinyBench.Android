@@ -19,6 +19,12 @@ import tools.tinybench.android.core.Resizing
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.core.Watermark
+import tools.tinybench.android.desk.SvgMaker
+import tools.tinybench.android.desk.ShadowMaker
+import tools.tinybench.android.desk.GradientMaker
+import tools.tinybench.android.desk.PaletteMaker
+import tools.tinybench.android.desk.ContrastChecker
+import tools.tinybench.android.desk.ColorConverter
 import tools.tinybench.android.desk.BarcodeMaker
 import tools.tinybench.android.desk.CaseConverter
 import tools.tinybench.android.desk.CertificateReader
@@ -175,6 +181,12 @@ enum class ToolKind(
     HASHES("hash-generator", R.string.hash_headline, R.string.hash_summary, R.string.hash_tagline, HashMaker),
     ENCRYPT("encrypt-decrypt", R.string.encrypt_headline, R.string.encrypt_summary, R.string.encrypt_tagline, Encrypter),
     CODES("totp-generator", R.string.totp_headline, R.string.totp_summary, R.string.totp_tagline, CodeMaker),
+    COLORS("color-converter", R.string.color_headline, R.string.color_summary, R.string.color_tagline, ColorConverter),
+    CONTRAST("contrast-checker", R.string.contrast_headline, R.string.contrast_summary, R.string.contrast_tagline, ContrastChecker),
+    PALETTE("palette-generator", R.string.palette_headline, R.string.palette_summary, R.string.palette_tagline, PaletteMaker),
+    GRADIENT("gradient-generator", R.string.gradient_headline, R.string.gradient_summary, R.string.gradient_tagline, GradientMaker),
+    SHADOW("box-shadow-generator", R.string.shadow_headline, R.string.shadow_summary, R.string.shadow_tagline, ShadowMaker),
+    SVG("svg-optimizer", R.string.svg_headline, R.string.svg_summary, R.string.svg_tagline, SvgMaker),
     ;
 
     constructor(slug: String, headline: Int, summary: Int, tagline: Int, desk: Desk) : this(slug, headline, summary, tagline, 0, desk = desk)

@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 54 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 60 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -90,6 +90,15 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Hash Generator** | SHA-1 to SHA-512 and HMAC, of texts and files |
 | **Encrypt / Decrypt** | A text or file locked with a password, also for the website |
 | **TOTP / 2FA Codes** | Test codes for two-factor sign-in |
+
+| 🌸 Design | |
+|---|---|
+| **Color Converter** | Any CSS color as HEX, RGB, HSL and OKLCH, with tints and shades |
+| **Contrast Checker** | Whether text can be read on a background, by WCAG 2 |
+| **Palette Generator** | Colors that go together, as CSS variables or for Tailwind |
+| **Gradient Generator** | Linear, radial and conic gradients as CSS |
+| **Box Shadow Generator** | Layered shadows as CSS |
+| **SVG Optimizer** | The same drawing in a smaller file |
 
 </details>
 

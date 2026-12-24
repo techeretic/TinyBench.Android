@@ -162,7 +162,7 @@ fun Pair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -
 @Composable
 fun <T> Choices(title: String, values: List<T>, selected: T, name: @Composable (T) -> String, choose: (T) -> Unit) =
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, Modifier.semantics { heading() }, style = Theme.smallStrong, color = Theme.ink)
+        if (title.isNotEmpty()) Text(title, Modifier.semantics { heading() }, style = Theme.smallStrong, color = Theme.ink)
         val choice: @Composable (T, Modifier) -> Unit = { value, modifier ->
             val isChosen = value == selected
             Box(

@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 54 ready, 29 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 60 ready, 23 to do, 24 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -124,12 +124,12 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 54 ready, 29 to do, 2
 
 | Tool | Android | Why |
 |---|---|---|
-| Color Converter | To do |  |
-| Contrast Checker | To do |  |
-| SVG Optimizer | To do |  |
-| Gradient Generator | To do |  |
-| Palette Generator | To do |  |
-| Box Shadow Generator | To do |  |
+| Color Converter | **Ready** | The same. Reads CSS colors with its own code, checked against Chrome, apart from wide color spaces such as display-p3. |
+| Contrast Checker | **Ready** | The same. The ratio is cut off after two places, so a fail never looks like a pass. |
+| SVG Optimizer | **Ready** | SVGO is a JavaScript library, so its main steps are written anew. Left out: moving attributes between groups and shapes, putting style sheets into elements, removing unknown attributes, paths outside of the drawing and reused paths. Files get a little less small, and where a style sheet, script or animation could depend on a part, it stays. |
+| Gradient Generator | **Ready** | The same. |
+| Palette Generator | **Ready** | The same. A tap on a scale opens its steps, as eleven next to each other are too small to tap. |
+| Box Shadow Generator | **Ready** | The same. |
 
 ### Developer
 

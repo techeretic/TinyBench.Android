@@ -29,6 +29,9 @@
                 <data android:mimeType="text/*" />
             </intent-filter>
         </activity>
+        <!-- The preview of SVG files is a web page. It must not report anything to Google either. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

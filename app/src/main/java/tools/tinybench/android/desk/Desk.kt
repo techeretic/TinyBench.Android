@@ -74,6 +74,8 @@ data class Made(
     val blocks: List<Block> = emptyList(),
     /** What Copy, Share and Save to Files give. Null if there is no single text. */
     val words: String? = null,
+    /** What Share and Save to Files give, if that is something else than Copy does. */
+    val saved: String? = null,
     /** The text someone gave, changed: it can go back in the box, or on to another tool. */
     val text: String? = null,
     /** The most important part in one line, which stays in sight while someone types. */

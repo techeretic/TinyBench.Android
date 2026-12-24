@@ -292,7 +292,7 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** What the result is called when it is saved. */
     val files: List<MadeFile> get() = made.files.ifEmpty {
-        val words = made.words ?: return@ifEmpty if (desk.words != null) listOf(textFile(text, "txt", made.fileWord)) else emptyList()
+        val words = made.saved ?: made.words ?: return@ifEmpty if (desk.words != null) listOf(textFile(text, "txt", made.fileWord)) else emptyList()
         listOf(textFile(words, made.ending, made.fileWord))
     }
 
