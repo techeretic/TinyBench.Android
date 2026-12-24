@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 38 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 40 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -54,6 +54,8 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Add Text & Watermark** | Puts a text, logo or captions on photos |
 | **Photo Editor** | Changes light and color, with looks and color tables |
 | **Photo Noise Remover** | Cleans grain and speckles out of night photos |
+| **Screenshot Beautifier** | Puts a background, a shadow and a window frame around a screenshot |
+| **Favicon Generator** | Makes the icons of a website from a letter or a picture |
 | **Image Color Picker** | Gives the code of any color in a photo, and its main colors |
 | **Background Remover** | Cuts out people and things |
 

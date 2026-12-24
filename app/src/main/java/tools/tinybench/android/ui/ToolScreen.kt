@@ -102,7 +102,7 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit, use: (Tool
         Modifier.background(Theme.background).takesDrops(if (job.kind.takesPdfs) ToolKind.PDF else "image/*", !job.isWorking && !job.isFinished, job::drop),
     ) {
         // A page that is being worked on needs all the room, and a phone on its side is too low.
-        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null || job.crop != null || job.comparing != null || job.collage != null || job.picking != null || job.editing != null || job.cleaning != null)
+        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null || job.crop != null || job.comparing != null || job.collage != null || job.styling != null || job.picking != null || job.editing != null || job.cleaning != null)
         val isWide = !isEditing && maxWidth >= 700.dp && maxHeight >= 480.dp
         val side = minOf(460.dp, maxWidth * 0.46f)
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -158,6 +158,8 @@ private fun Controls(job: ToolJob, isWide: Boolean, modifier: Modifier, back: ()
         PhotoEditor(job)
     } else if (job.cleaning != null) {
         NoiseRemover(job)
+    } else if (job.styling != null) {
+        Beautifier(job)
     } else if (job.comparing != null) {
         Comparer(job)
     } else if (job.arrangement != null) {

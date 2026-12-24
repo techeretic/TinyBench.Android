@@ -21,6 +21,7 @@ import tools.tinybench.android.core.TurnWhich
 import tools.tinybench.android.core.Watermark
 import tools.tinybench.android.desk.CaseConverter
 import tools.tinybench.android.desk.Desk
+import tools.tinybench.android.desk.FaviconMaker
 import tools.tinybench.android.desk.Lorem
 import tools.tinybench.android.desk.MarkdownEditor
 import tools.tinybench.android.desk.Replacing
@@ -127,6 +128,8 @@ enum class ToolKind(
     PICK_COLORS("image-color-picker", R.string.pick_headline, R.string.pick_summary, R.string.pick_tagline, R.plurals.save_colors, takesOne = true),
     EDIT_PHOTO("photo-editor", R.string.editor_headline, R.string.editor_summary, R.string.editor_tagline, R.plurals.save_edited),
     REMOVE_NOISE("photo-noise-remover", R.string.noise_headline, R.string.noise_summary, R.string.noise_tagline, R.plurals.remove_noise),
+    BEAUTIFY("screenshot-beautifier", R.string.beauty_headline, R.string.beauty_summary, R.string.beauty_tagline, R.plurals.save_screenshot, takesOne = true),
+    FAVICON("favicon-generator", R.string.favicon_headline, R.string.favicon_summary, R.string.favicon_tagline, FaviconMaker),
     CONVERT(
         "heic-raw-converter", R.string.convert_headline, R.string.convert_summary, R.string.convert_tagline, R.plurals.convert_photos,
     ),

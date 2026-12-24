@@ -518,6 +518,20 @@ class AppTest {
         assertEquals(now.photo.width, model.job!!.outputs.single().image!!.width)
     }
 
+    @Test fun stylesAScreenshot() {
+        open(Samples.photo(folder, "Screen.png"), kind = ToolKind.BEAUTIFY)
+        screen.waitUntil(20_000) { model.job!!.styling?.shown != null }
+        val now = model.job!!.styling!!
+        screen.onNodeWithText("Draw").performClick()
+        screen.onNodeWithTag("beauty-stage").performTouchInput { down(center); moveTo(center + Offset(60f, 40f)); up() }
+        screen.waitUntil(5_000) { now.style.marks.size == 1 }
+        now.style.marks.single().let { assertTrue(it.x in 500..700 && it.x2 > it.x && it.y in 300..500) }
+        run()
+        val output = model.job!!.outputs.single()
+        assertEquals("Screen, styled.png", output.file.name)
+        assertEquals(now.size, output.image!!.width to output.image!!.height)
+    }
+
     @Test fun comparesTwoPhotos() {
         open(Samples.photo(folder, "Before.jpg"), Samples.photo(folder, "After.jpg", quality = 20), Samples.photo(folder, "Third.jpg"), kind = ToolKind.COMPARE)
         assertEquals(R.string.too_many, model.job!!.problem?.text)

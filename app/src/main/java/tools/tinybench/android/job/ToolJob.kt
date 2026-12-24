@@ -179,6 +179,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ToolKind.FIT -> options.limits != null
         ToolKind.TILES -> if (isOrdered) items.size > 1 && options.tiling.joined(photoSizes) != null else photoSizes.any { (options.tiling.tiles(it.width, it.height)?.size ?: 0) in 1..ImageTiles.MOST }
         ToolKind.COLLAGE -> collage != null
+        ToolKind.BEAUTIFY -> styling != null
         ToolKind.PICK_COLORS -> picking?.main?.isNotEmpty() == true
         ToolKind.MARK -> !options.mark.isEmpty(logo != null)
         ToolKind.COMPARE -> comparing?.let { it.found != null && it.ssim != null } == true
@@ -250,6 +251,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     var picking by mutableStateOf<Picking?>(null)
         private set
 
+    /** The one screenshot that is made ready to share. */
+    var styling by mutableStateOf<Styling?>(null)
+        private set
+
     /** The one photo, small enough to work on. */
     var preview by mutableStateOf<Bitmap?>(null)
         private set
@@ -306,6 +311,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             info = null
             crop = null
             picking = null
+            styling = null
             preview = null
             foundInfo = null
             forgetPassword()
@@ -337,11 +343,16 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                     if (!ImageFiles.fits(photo, Picking.LONGEST, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
                     Picking(name, ImageFiles.picture(file, Picking.LONGEST), maxOf(photo.width, photo.height) > Picking.LONGEST)
                 } else null
+                val shot = if (kind == ToolKind.BEAUTIFY) withContext(Dispatchers.IO) {
+                    if (!fits(ImageFiles.inspect(file))) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                    ImageFiles.picture(file)
+                } else null
                 val says = if (kind == ToolKind.PDF_INFO) withContext(Dispatchers.IO) { PdfInfo.read(file) } else null
                 // Before the photo counts as read, or the others would go on without it.
                 if (collaging != null && state is State.Photo) smallCopies[item.id] = withContext(Dispatchers.IO) { ImageFiles.picture(file, COLLAGED) }
                 update(item.id) { it.copy(file = file, state = state) }
                 if (kind == ToolKind.COMPARE) compare()
+                if (shot != null && items.any { it.id == item.id }) styling = Styling(scope, name, shot) { problem = Problem(describe(it)) }
                 if (pointed != null && items.any { it.id == item.id }) picking = pointed
                 if (kind == ToolKind.RESIZE && state is State.Photo && options.wide.isEmpty() && options.tall.isEmpty()) {
                     options = options.copy(wide = "${(state.summary.width / 2).coerceAtLeast(1)}", tall = "${(state.summary.height / 2).coerceAtLeast(1)}")
@@ -432,6 +443,18 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         }))
     }
 
+    suspend fun pickBackground(uri: Uri) {
+        val file = bringIn(uri) ?: return
+        val picture = withContext(Dispatchers.IO) { runCatching { ImageFiles.picture(file, WORKING) }.getOrNull() }
+        if (picture == null) problem = Problem(R.string.cant_read) else styling?.place(picture)
+    }
+
+    private suspend fun saveScreenshot() {
+        val now = styling ?: return
+        val made = now.make()
+        show(listOf(withContext(Dispatchers.IO) { try { picture(made, FileName.adding("styled", now.name)) } finally { made.recycle() } }))
+    }
+
     private suspend fun saveCollage() {
         val plan = collage?.plan ?: return
         val made = withContext(Dispatchers.IO) {
@@ -519,6 +542,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             try {
                 when {
                     kind == ToolKind.COMPARE -> saveComparison()
+                    kind == ToolKind.BEAUTIFY -> saveScreenshot()
                     kind == ToolKind.PICK_COLORS -> saveColors()
                     kind == ToolKind.COLLAGE -> saveCollage()
                     kind == ToolKind.TILES && chosen.tiling.mode == Tiling.Mode.JOIN -> joinPhotos(chosen.tiling)
