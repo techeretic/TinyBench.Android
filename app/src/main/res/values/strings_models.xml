@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Models that someone downloads -->
+    <string name="models">Models you added</string>
+    <string name="no_models">None. A tool that needs a model says so, and helps you to download it.</string>
+    <string name="models_kept">These are kept on this device until you delete them.</string>
+    <string name="tap_again_to_delete">Tap again to delete it. The tools that use it will ask for it again.</string>
+    <!-- Its size, its name and its license -->
+    <string name="model_about">%1$s · %2$s · %3$s license</string>
+    <string name="model_faces">Face finder</string>
+    <string name="model_plates">License plate finder</string>
+    <string name="model_upscale_photo">Photo upscaler</string>
+    <string name="model_upscale_art">Illustration upscaler</string>
+    <!-- "Face finder needed (233 kB)" -->
+    <string name="needs_model">%1$s needed (%2$s)</string>
+    <string name="model_steps">This tool runs a small AI model on your device. The model isn’t in the app, and the app has no internet, so your browser downloads it from %1$s. Then come back here and choose the file. You only do this once.</string>
+    <string name="without_model">Without it, you can still cover faces by hand.</string>
+    <string name="download_model">Download in browser (%s)</string>
+    <string name="choose_model">Choose the downloaded file</string>
+    <!-- The name of the file, the name of the model and its license -->
+    <string name="model_source">File: %1$s. Model: %2$s, %3$s license.</string>
+    <string name="wrong_model">This isn’t the model, or it wasn’t downloaded completely. Download it again, then choose that file.</string>
+    <string name="other_model">This model is for something else, and is saved for that. Now choose the one that this tool needs.</string>
+    <string name="no_room_for_model">The model couldn’t be saved. Free up some space, then try again.</string>
+    <string name="no_browser">No browser was found to download the model with.</string>
+    <string name="model_failed">The model couldn’t run. Delete it in Settings, download it again, then try once more.</string>
+
+    <string name="faces_headline">Blur Faces\n&amp; Plates</string>
+    <string name="faces_summary">Find and blur faces and license plates in photos before you share them.</string>
+    <string name="faces_tagline">Hide who is in a photo</string>
+    <plurals name="save_covered"><item quantity="one">Save photo</item><item quantity="other">Save %d photos</item></plurals>
+    <string name="cover_with">Cover with</string>
+    <string name="cover_blur">Blur</string>
+    <string name="cover_pixelate">Pixels</string>
+    <string name="cover_fill">Solid color</string>
+    <string name="cover_strength">Strength</string>
+    <string name="cover_details">A blur can’t be undone in the saved photo. Its date, camera and location are left out.</string>
+    <string name="cover_hint">Tap a box to uncover it. Drag on the photo to cover more.</string>
+    <string name="cover_by_hand">Not looked at yet. Drag over what you want to cover.</string>
+    <string name="cover_the_middle">Cover the middle</string>
+    <string name="covered_photo">Photo with boxes over what is covered</string>
+    <string name="looking_for_faces">Looking…</string>
+    <string name="looking_failed">This photo couldn’t be looked through. Cover faces by hand.</string>
+    <string name="found_nothing">Nothing was found. Look for yourself, as some faces are missed.</string>
+    <plurals name="faces_found"><item quantity="one">%d face found.</item><item quantity="other">%d faces found.</item></plurals>
+    <plurals name="plates_found"><item quantity="one">%d plate found.</item><item quantity="other">%d plates found.</item></plurals>
+    <string name="face_number">Face %d</string>
+    <string name="plate_number">License plate %d</string>
+    <string name="own_number">Your box %d</string>
+    <string name="find_plates">Also find license plates</string>
+    <string name="plates_note">Plates are missed more often than faces, above all outside China. Look at every plate, and drag over any that is left.</string>
+    <string name="each_its_own">Each photo has its own boxes.</string>
+    <plurals name="not_checked">
+        <item quantity="one">This photo wasn’t looked through, so faces in it may not be covered: %s</item>
+        <item quantity="other">These photos weren’t looked through, so faces in them may not be covered: %s</item>
+    </plurals>
+    <string name="save_anyway">Save anyway</string>
+    <string name="go_back">Go back</string>
+
+    <string name="upscale_headline">Image\nUpscaler</string>
+    <string name="upscale_summary">Enlarge photos and illustrations 2× or 4× with AI that adds detail.</string>
+    <string name="upscale_tagline">Larger and sharper</string>
+    <plurals name="upscale_photos"><item quantity="one">Upscale</item><item quantity="other">Upscale %d images</item></plurals>
+    <string name="kind_of_image">Kind of image</string>
+    <string name="upscale_photo">Photo</string>
+    <string name="upscale_art">Illustration</string>
+    <string name="upscale_photo_note">For photos and screenshots. Sharpens detail and cleans up blur and noise.</string>
+    <string name="upscale_art_note">For drawings, anime and cartoons. Keeps lines crisp and flat colors clean.</string>
+    <string name="enlarge_by">Enlarge by</string>
+    <string name="upscale_note">What it adds is a good guess, not what was really there. A large photo can take a few minutes. Results go up to 16 megapixels.</string>
+    <string name="upscale_capped">Made as large as fits: 16 megapixels.</string>
+    <string name="already_large">This image is already as large as a result can be: 16 megapixels.</string>
+
+    <string name="id_headline">Passport &amp;\nID Photo</string>
+    <string name="id_summary">Turn a photo of your face into a passport, visa or ID photo at the right size, with a print sheet.</string>
+    <string name="id_tagline">The right size and background</string>
+    <plurals name="save_id_photo"><item quantity="one">Make photo</item><item quantity="other">Make photos</item></plurals>
+    <string name="no_face">No face was found. Use a photo of one person who looks at the camera, with the whole head in it.</string>
+    <plurals name="more_faces"><item quantity="one">%d face was found, and is used.</item><item quantity="other">%d faces were found. The largest one is used.</item></plurals>
+    <string name="id_document">Document</string>
+    <string name="id_us">United States: passport or visa</string>
+    <string name="id_uk">United Kingdom: passport</string>
+    <string name="id_eu">EU and Schengen: passport, ID card or visa</string>
+    <string name="id_in">India: passport</string>
+    <string name="id_in_visa">India: visa or OCI</string>
+    <string name="id_ca">Canada: passport</string>
+    <string name="id_cn">China: passport or visa</string>
+    <string name="id_us_note">2 × 2 in. Head 1 to 1 3/8 in from chin to top. Eyes 1 1/8 to 1 3/8 in from the bottom. White or off-white background.</string>
+    <string name="id_uk_note">35 × 45 mm. Head 29 to 34 mm from chin to top. Plain light grey or cream background.</string>
+    <string name="id_eu_note">35 × 45 mm. Head 32 to 36 mm from chin to top. Plain light background.</string>
+    <string name="id_in_note">35 × 45 mm. The face is about 80% of the photo. Plain white background.</string>
+    <string name="id_in_visa_note">2 × 2 in. Head 1 to 1 3/8 in from chin to top. Eyes 1 1/8 to 1 3/8 in from the bottom. Plain white background.</string>
+    <string name="id_ca_note">50 × 70 mm. Head 31 to 36 mm from chin to top. Plain white or light background.</string>
+    <string name="id_cn_note">33 × 48 mm. Head 28 to 33 mm high and 15 to 22 mm wide, with 3 to 5 mm above it. White background.</string>
+    <string name="id_as_asked">As asked</string>
+    <string name="id_off_white">Off-white</string>
+    <string name="id_grey">Light grey</string>
+    <string name="head_size">Head size</string>
+    <string name="move_down_by">Move down</string>
+    <string name="millimetres">%.1f mm</string>
+    <string name="show_guides">Show guides</string>
+    <string name="guides">Green: the top of the head, and where the chin may be. Blue: the eyes and the middle. They aren’t saved.</string>
+    <string name="guides_eyes">Green: the top of the head, and where the chin may be. Blue: the eyes, where they may be, and the middle. They aren’t saved.</string>
+    <string name="print_sheet">Print sheet</string>
+    <string name="sheet_inches">4 × 6 in</string>
+    <string name="sheet_metric">10 × 15 cm</string>
+    <string name="print_actual_size">Print it at 100%, not “fit to page”.</string>
+    <string name="id_size">Size in pixels: %1$d × %2$d, at 300 DPI.</string>
+    <string name="id_rules">Rules change, and offices can be strict. Look at the current rules of the office before you send it in.</string>
+    <string name="id_preview">Preview: %s</string>
+    <string name="check_right">Right</string>
+    <string name="check_wrong">Look at this</string>
+    <string name="check_yourself">Check yourself</string>
+    <string name="check_head">Head height %1$.1f mm (allowed: %2$.1f to %3$.1f)</string>
+    <string name="check_eyes">Eyes %1$.1f mm from the bottom (allowed: %2$.1f to %3$.1f)</string>
+    <string name="check_top">Room above the head %1$.1f mm (allowed: %2$.1f to %3$.1f)</string>
+    <string name="check_level">The head is level</string>
+    <string name="check_straightened">The head was tilted by %1$.1f°, and is level now</string>
+    <string name="check_tilted">The head was tilted by %1$.1f°. Take the photo again with the head upright</string>
+    <string name="check_facing">Looks at the camera</string>
+    <string name="check_turned">The face seems turned to one side. Look straight at the camera</string>
+    <string name="check_light">Even light on the face</string>
+    <string name="check_shadow">One side of the face is darker. There may be a shadow</string>
+    <string name="check_detail">Enough detail to print</string>
+    <string name="check_small">The face is small in this photo, so it prints soft. Use a closer or larger photo</string>
+    <string name="check_crown">The top of the head is cut off in the photo, so the head size may be wrong</string>
+    <string name="check_open_eyes">Eyes are open and easy to see, with no glare on glasses</string>
+    <string name="check_neutral">Neutral face, mouth closed</string>
+    <string name="check_no_hat">Nothing on the head, unless worn every day for religious or medical reasons</string>
+</resources>

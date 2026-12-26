@@ -728,6 +728,8 @@ class AppTest {
         screen.onNodeWithTag("signature-problem").assertTextContains("😀", substring = true)
         screen.onNodeWithTag("signature-name").performTextReplacement("Jo Li")
         screen.onNodeWithTag("finish").performClick()
+        // It is drawn in the background.
+        screen.waitUntil(10_000) { screen.onAllNodesWithTag("deselect").fetchSemanticsNodes().isNotEmpty() }
         screen.onNodeWithTag("deselect").performClick()
         screen.onNodeWithTag("action-date").performClick()
         screen.onNodeWithTag("finish").performClick()

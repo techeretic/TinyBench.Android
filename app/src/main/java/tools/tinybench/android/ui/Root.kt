@@ -312,6 +312,8 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
         Text(stringResource(R.string.promise_long), style = Theme.body, color = Theme.ink)
         Text(stringResource(R.string.promise_copies), style = Theme.body, color = Theme.ink)
     }
+    SectionLabel(R.string.models)
+    SavedModels()
     SectionLabel(R.string.fonts)
     License("Inter", R.raw.inter_license)
     License("Space Grotesk", R.raw.spacegrotesk_license)

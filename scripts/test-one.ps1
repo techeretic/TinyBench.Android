@@ -3,6 +3,7 @@ param([Parameter(Mandatory)][string]$Class, [string]$Device)
 . (Join-Path $PSScriptRoot 'device.ps1')
 if ($Device) { Use-Device $Device }
 if (-not $script:Device) { 'No emulator is running. Start some: scripts/emulators.ps1'; exit 1 }
+& (Join-Path $PSScriptRoot "get-models.ps1")
 if (-not (Invoke-Gradle ':app:assembleDebug', ':app:assembleDebugAndroidTest')) { exit 1 }
 Invoke-Adb install -r -t (Get-Apk debug) | Select-Object -Last 1
 Invoke-Adb install -r -t (Get-Apk androidTest\debug) | Select-Object -Last 1

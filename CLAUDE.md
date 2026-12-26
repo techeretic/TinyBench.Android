@@ -5,6 +5,8 @@ Read `README.md` first. Rules that are easy to miss:
 - **iOS is the reference** for design, words and behaviour. Use Android's own way for back, pickers, sharing and permissions,
   and write each difference down in `docs/PARITY.md`.
 - **No permissions, no networking, no analytics.** `scripts/check-permissions.ps1` must pass.
+- **Models people download** are in `core/Model.kt`, and never in the app or in git. The browser gets them, `ModelShelf` checks and keeps them,
+  and `ToolJob.missing` says what a tool still needs. `scripts/get-models.ps1` gets them for the tests, into `build/models`.
 - **Don't edit `generated/`, `tool_*.xml` or the fonts.** Run `scripts/sync.ps1 -Ios <checkout> -Site <checkout>`. `scripts/source.json`
   says which commits they came from.
 - **A new tool that takes files** is a case in `ToolKind`, its options in `ToolOptions` and `Options`, and its work in `ToolJob.pdfs` or `ToolJob.photo`. Never show
