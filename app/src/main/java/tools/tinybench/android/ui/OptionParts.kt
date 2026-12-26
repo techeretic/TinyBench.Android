@@ -130,21 +130,27 @@ fun Toggle(text: String, isOn: Boolean, change: (Boolean) -> Unit) = Row(
 }
 
 @Composable
-fun Stepper(text: String, value: Int, range: IntRange, change: (Int) -> Unit) = Row(
+fun Stepper(text: String, value: Int, range: IntRange, step: Int = 1, change: (Int) -> Unit) = Row(
     Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
     Text(text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, style = Theme.bodyStrong, color = Theme.ink)
     Row(Modifier.background(Theme.surface).border(Theme.rule, Theme.ink)) {
-        SymbolButton(R.drawable.ic_remove, R.string.fewer, value > range.first) { change(value - 1) }
-        SymbolButton(R.drawable.ic_add, R.string.more, value < range.last) { change(value + 1) }
+        SymbolButton(R.drawable.ic_remove, R.string.fewer, value > range.first) { change(value - step) }
+        SymbolButton(R.drawable.ic_add, R.string.more, value < range.last) { change(value + step) }
     }
 }
 
 /** A button that is only a symbol. [name] is for people who can't see it. */
 @Composable
-fun SymbolButton(@DrawableRes symbol: Int, @StringRes name: Int, enabled: Boolean = true, onClick: () -> Unit) =
-    IconButton(onClick, enabled = enabled) {
-        Icon(painterResource(symbol), stringResource(name), tint = if (enabled) Theme.ink else Theme.muted.copy(alpha = 0.5f))
+fun SymbolButton(@DrawableRes symbol: Int, @StringRes name: Int, enabled: Boolean = true, onClick: () -> Unit) = SymbolButton(symbol, stringResource(name), enabled = enabled, onClick = onClick)
+
+@Composable
+fun SymbolButton(@DrawableRes symbol: Int, name: String, modifier: Modifier = Modifier, onClick: () -> Unit) = SymbolButton(symbol, name, modifier, true, onClick)
+
+@Composable
+fun SymbolButton(@DrawableRes symbol: Int, name: String, modifier: Modifier = Modifier, enabled: Boolean, onClick: () -> Unit) =
+    IconButton(onClick, modifier, enabled = enabled) {
+        Icon(painterResource(symbol), name, tint = if (enabled) Theme.ink else Theme.muted.copy(alpha = 0.5f))
     }
 
 /** What the choices come down to, or what is wrong with them. */

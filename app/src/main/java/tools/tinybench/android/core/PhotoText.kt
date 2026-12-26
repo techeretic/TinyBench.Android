@@ -2,6 +2,7 @@ package tools.tinybench.android.core
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.RectF
 import com.googlecode.tesseract.android.TessBaseAPI
 import java.io.File
 import java.io.IOException
@@ -45,6 +46,30 @@ class PhotoText(context: Context, language: Language, private val goOn: (Float) 
         val isGuess = reader.meanConfidence() < LEAST
         reader.clear()
         return if (isGuess) "" else text.lines().joinToString("\n") { it.trimEnd() }.replace(Regex("\n{3,}"), "\n\n").trim()
+    }
+
+    /** One word, and where it is in the picture. */
+    class Word(val text: String, val place: RectF, val startsLine: Boolean)
+
+    /** The words in the order people read them. Empty if there is no text in it. */
+    fun words(picture: Bitmap): List<Word> {
+        reader.setImage(picture)
+        reader.getHOCRText(0)
+        stopped?.let { throw it }
+        val words = mutableListOf<Word>()
+        val found = reader.resultIterator
+        if (found != null) try {
+            val level = TessBaseAPI.PageIteratorLevel.RIL_WORD
+            found.begin()
+            do {
+                val text = found.getUTF8Text(level)?.trim().orEmpty()
+                val startsLine = found.isAtBeginningOf(TessBaseAPI.PageIteratorLevel.RIL_TEXTLINE)
+                if (text.isNotEmpty()) words += Word(text, RectF(found.getBoundingRect(level)), startsLine)
+            } while (found.next(level))
+        } finally { found.delete() }
+        val isGuess = reader.meanConfidence() < LEAST
+        reader.clear()
+        return if (isGuess) emptyList() else words
     }
 
     override fun close() = reader.recycle()

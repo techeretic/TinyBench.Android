@@ -15,7 +15,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 class ImageProblem(val kind: Kind, cause: Throwable? = null) : Exception(kind.name, cause) {
-    enum class Kind { UNREADABLE, TOO_BIG, COULD_NOT_SAVE, NO_TEXT, NO_SUBJECT }
+    enum class Kind { UNREADABLE, TOO_BIG, COULD_NOT_SAVE, NO_TEXT, NO_SUBJECT, LIMIT_TOO_LOW, NO_TILES, ALL_EMPTY, NO_GRAPHICS }
 }
 
 enum class ImageFormat(val mime: String, val extension: String, val title: String) {
@@ -65,12 +65,16 @@ object ImageFiles {
 
     /** Saves a picture with the date, camera and location of the photo it came from, or with only these [tags]. */
     fun save(picture: Bitmap, from: File, to: File, format: ImageFormat, quality: Int, tags: List<String> = KEPT) {
+        write(picture, to, format, quality)
+        try { copyDetails(from, to, tags) } catch (e: IOException) { throw ImageProblem(ImageProblem.Kind.COULD_NOT_SAVE, e) }
+    }
+
+    /** Saves only the picture. */
+    fun write(picture: Bitmap, to: File, format: ImageFormat, quality: Int) {
         // JPEG has no see-through pixels; they would turn black.
         val solid = if (format == ImageFormat.JPEG && picture.hasAlpha()) flatten(picture) else picture
         try {
-            val saved = to.outputStream().use { solid.compress(encoder(format), quality, it) }
-            if (!saved) throw ImageProblem(ImageProblem.Kind.COULD_NOT_SAVE)
-            copyDetails(from, to, tags)
+            if (!to.outputStream().use { solid.compress(encoder(format), quality, it) }) throw ImageProblem(ImageProblem.Kind.COULD_NOT_SAVE)
         } catch (e: IOException) {
             throw ImageProblem(ImageProblem.Kind.COULD_NOT_SAVE, e)
         } finally {

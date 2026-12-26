@@ -85,6 +85,7 @@ import tools.tinybench.android.core.PdfText
 import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.job.Exporting
 import tools.tinybench.android.core.PhotoText
+import tools.tinybench.android.core.SearchablePdf
 import tools.tinybench.android.job.Backdrop
 import tools.tinybench.android.job.Shrink
 import tools.tinybench.android.job.SplitBy
@@ -102,7 +103,7 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit, use: (Tool
         Modifier.background(Theme.background).takesDrops(if (job.kind.takesPdfs) ToolKind.PDF else "image/*", !job.isWorking && !job.isFinished, job::drop),
     ) {
         // A page that is being worked on needs all the room, and a phone on its side is too low.
-        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null)
+        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null || job.crop != null || job.comparing != null || job.collage != null || job.styling != null || job.picking != null || job.editing != null || job.cleaning != null)
         val isWide = !isEditing && maxWidth >= 700.dp && maxHeight >= 480.dp
         val side = minOf(460.dp, maxWidth * 0.46f)
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -148,6 +149,20 @@ private fun Controls(job: ToolJob, isWide: Boolean, modifier: Modifier, back: ()
         Signer(job)
     } else if (job.redacting != null) {
         Redactor(job)
+    } else if (job.crop != null) {
+        Cropper(job)
+    } else if (job.collage != null) {
+        Collager(job)
+    } else if (job.picking != null) {
+        ColorPicker(job)
+    } else if (job.editing != null) {
+        PhotoEditor(job)
+    } else if (job.cleaning != null) {
+        NoiseRemover(job)
+    } else if (job.styling != null) {
+        Beautifier(job)
+    } else if (job.comparing != null) {
+        Comparer(job)
     } else if (job.arrangement != null) {
         PageOrganizer(job) { job.viewing = it }
     } else {
@@ -257,7 +272,7 @@ fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.
     } else {
         val count = job.items.size.coerceAtLeast(1)
         BlockButton(
-            if (job.lock == ToolJob.Lock.LIMITS) stringResource(R.string.remove_limits) else pluralStringResource(job.kind.action, count, count),
+            if (job.lock == ToolJob.Lock.LIMITS) stringResource(R.string.remove_limits) else if (job.kind == ToolKind.TILES && job.isOrdered) stringResource(R.string.join_photos) else pluralStringResource(job.kind.action, count, count),
             Modifier.testTag("run"), primary = true,
             enabled = job.canRun, onClick = { job.run() },
         )
@@ -274,7 +289,7 @@ fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.
 private fun hint(job: ToolJob) = when {
     job.items.isEmpty() -> job.kind.summary
     job.items.size < job.kind.fewest -> R.string.hint_one_more
-    job.kind.joins -> if (job.kind.takesPdfs) R.string.hint_order else R.string.hint_photo_order
+    job.isOrdered -> if (job.kind.takesPdfs) R.string.hint_order else R.string.hint_photo_order
     job.kind == ToolKind.DETAILS -> R.string.hint_details
     job.lock == ToolJob.Lock.PASSWORD -> R.string.hint_locked
     job.kind.takesPdfs -> R.string.hint_files
@@ -383,6 +398,11 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             Choices(stringResource(R.string.convert_to), ImageFormat.entries, options.convertTo, { it.title }) { set(options.copy(convertTo = it)) }
             Note(R.string.convert_note)
         }
+        ToolKind.TILES -> TilingOptions(job)
+        ToolKind.MARK -> MarkOptions(job)
+        ToolKind.RESIZE -> ResizeOptions(job, ::set)
+        ToolKind.CONVERT_IMAGE -> ConvertOptions(options, ::set)
+        ToolKind.FIT -> FitOptions(options, ::set)
         ToolKind.NUMBERS -> NumberOptions(job, { set(options.copy(numbers = it)) }) { set(options.copy(firstNumber = it)) }
         ToolKind.WATERMARK -> WatermarkOptions(job) { set(options.copy(watermark = it)) }
         ToolKind.COMPRESS_PDF -> {
@@ -419,9 +439,16 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
                 Note(R.string.language_note)
             }
         }
+        ToolKind.SEARCHABLE -> {
+            LanguageChoices(options.language) { set(options.copy(language = it)) }
+            Toggle(stringResource(R.string.skip_text), options.skipsText) { set(options.copy(skipsText = it)) }
+            Note(R.string.searchable_note)
+        }
         ToolKind.PROTECT -> NewPassword(options.password, options.repeated) { first, again -> set(options.copy(password = first, repeated = again)) }
+        ToolKind.PDF_INFO -> InfoOptions(job)
         ToolKind.UNLOCK -> UnlockOptions(job) { set(options.copy(password = it)) }
-        ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.SIGN, ToolKind.REDACT -> Unit
+        // The others have none, or have a screen of their own.
+        else -> Unit
     }
 }
 
@@ -444,7 +471,7 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, isShown: Boolean, view: (ViewedFile
     val file = job.viewed(item)
     val buttons: @Composable () -> Unit = {
         Row(Modifier.padding(end = 8.dp)) {
-            if (job.kind.joins && job.items.size > 1) {
+            if (job.isOrdered && job.items.size > 1) {
                 val place = job.items.indexOf(item)
                 RowButton(R.drawable.ic_up, R.string.move_up, item.name, !job.isWorking && place > 0) { job.move(item.id, -1) }
                 RowButton(R.drawable.ic_down, R.string.move_down, item.name, !job.isWorking && place < job.items.lastIndex) {
@@ -466,6 +493,10 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, isShown: Boolean, view: (ViewedFile
                 val trouble = item.trouble ?: (state as? ToolJob.State.Failed)?.reason
                 val detail = when {
                     trouble != null -> stringResource(trouble)
+                    state is ToolJob.State.Photo && job.kind == ToolKind.RESIZE && job.options.resized(state.summary.width, state.summary.height) != null -> {
+                        val new = job.options.resized(state.summary.width, state.summary.height)!!
+                        stringResource(R.string.from_to_pixels, state.summary.width, state.summary.height, new.width, new.height)
+                    }
                     state is ToolJob.State.Photo ->
                         stringResource(R.string.size_and_pixels, size(state.summary.bytes), state.summary.width, state.summary.height)
                     item.isLocked -> stringResource(R.string.size_locked, size((state as ToolJob.State.Pdf).summary.bytes))
@@ -514,6 +545,7 @@ private fun facts(outputs: List<ToolJob.Output>): String {
     val image = outputs.singleOrNull()?.image
     val text = outputs.singleOrNull()?.text
     return when {
+        image != null && outputs.single().isResized -> stringResource(R.string.size_and_pixels, change(outputs.single().sourceBytes ?: 0, bytes), image.width, image.height)
         outputs.all { it.sourceBytes != null } -> change(outputs.sumOf { it.sourceBytes ?: 0 }, bytes)
         outputs.all { it.pages != null } -> pagesAndSize(outputs.sumOf { it.pages ?: 0 }, bytes)
         text != null -> stringResource(R.string.words_and_size, pluralStringResource(R.plurals.words, text.words, text.words), size(bytes))
@@ -613,6 +645,7 @@ private fun Result(job: ToolJob, isWide: Boolean, use: (ToolKind) -> Unit, view:
                         style = Theme.bodyStrong, color = Theme.danger,
                     )
                 }
+                single?.reading?.let { ReadingNotes(it) }
                 single?.redaction?.let { RedactionNotes(it) }
                 single?.warning?.let { Note(it) }
                 if (!isWide && single?.canBeViewed == true) {
@@ -695,3 +728,13 @@ private fun NameField(name: String, change: (String) -> Unit, commit: () -> Unit
     ) { focus.clearFocus() }
 }
 
+
+/** What Make PDF Searchable read, and what it couldn't. */
+@Composable
+private fun ReadingNotes(result: SearchablePdf.Result) = Column(Modifier.testTag("reading-notes"), Arrangement.spacedBy(8.dp)) {
+    val words = pluralStringResource(R.plurals.words_read, result.words, result.words)
+    Text(pluralStringResource(R.plurals.pages_read, result.read, result.read, words), style = Theme.bodyStrong, color = Theme.ink)
+    if (result.skipped > 0) Text(pluralStringResource(R.plurals.pages_with_text, result.skipped, result.skipped), style = Theme.small, color = Theme.muted)
+    if (result.silent.isNotEmpty()) Text(pluralStringResource(R.plurals.pages_without_text, result.silent.size, PdfText.words(result.silent)), style = Theme.small, color = Theme.muted)
+    Text(stringResource(R.string.looks_the_same), style = Theme.small, color = Theme.muted)
+}

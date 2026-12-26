@@ -8,12 +8,15 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -30,6 +33,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
@@ -41,10 +45,15 @@ import java.io.File
 import kotlinx.coroutines.test.StandardTestDispatcher
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -53,8 +62,18 @@ import tools.tinybench.android.core.FormField
 import tools.tinybench.android.core.FormField.Value
 import tools.tinybench.android.core.PageMark
 import tools.tinybench.android.core.SignablePdf
+import tools.tinybench.android.core.Adjustment
+import tools.tinybench.android.core.ImageFiles
+import tools.tinybench.android.core.PhotoEdit
+import tools.tinybench.android.core.PhotoLook
+import tools.tinybench.android.job.Editing
+import tools.tinybench.android.core.PdfInfo
+import tools.tinybench.android.core.PixelArea
+import tools.tinybench.android.core.PhotoMark
 import tools.tinybench.android.job.ToolCategory
+import tools.tinybench.android.job.Tiling
 import tools.tinybench.android.job.ToolKind
+import tools.tinybench.android.core.PdfText
 
 @RunWith(AndroidJUnit4::class)
 class AppTest {
@@ -78,6 +97,19 @@ class AppTest {
 
     private fun result(tag: String) = screen.onNodeWithTag(tag).also {
         screen.onNode(hasTestTag("result") and hasScrollToNodeAction()).performScrollToNode(hasTestTag(tag))
+    }
+
+    /** The keyboard makes the page smaller, so a button could move just as it is tapped. */
+    private fun rename(name: String) = type(result("file-name"), name)
+    private fun type(field: SemanticsNodeInteraction, text: String) {
+        field.performTextReplacement(text)
+        fun hasKeyboard() = ViewCompat.getRootWindowInsets(screen.activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        // A device with its own keys may never show one.
+        runCatching { screen.waitUntil(3_000) { hasKeyboard() } }
+        field.performImeAction()
+        screen.waitUntil(5_000) { !hasKeyboard() }
+        // It is still sliding away then.
+        do { val before = field.fetchSemanticsNode().boundsInRoot; Thread.sleep(250); screen.waitForIdle() } while (field.fetchSemanticsNode().boundsInRoot != before)
     }
 
     private fun editor(tag: String) = screen.onNodeWithTag(tag).also {
@@ -116,7 +148,7 @@ class AppTest {
         open(Samples.photo(folder, "holiday.jpg"))
         run()
         result("result-facts").assertTextContains("smaller", substring = true)
-        result("file-name").performTextReplacement("beach/day")
+        rename("beach/day")
         result("view-result").performClick()
         screen.onNodeWithTag("viewer").assertIsDisplayed()
         assertEquals("beach-day.jpg", model.job!!.outputs.single().file.name)
@@ -342,6 +374,231 @@ class AppTest {
         screen.waitUntil(5_000) { screen.onAllNodesWithTag("page-count").fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test fun splitsAPhotoAndJoinsTheTilesAgain() {
+        val photo = File(folder, "Tree.png").also { file -> file.outputStream().use { ImageFiles.picture(Samples.photo(folder, "Tree.jpg"), 101).compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        open(photo, kind = ToolKind.TILES)
+        editor("gutter").performTextReplacement("90")
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("gutter").performTextReplacement("0")
+        screen.runOnUiThread { model.job!!.let { it.options = it.options.copy(tiling = it.options.tiling.copy(rows = 12, columns = 1)) } }
+        run()
+        // Copies, as the files of a job go with it.
+        val tiles = model.job!!.outputs.map { it.file.copyTo(File(folder, it.file.name)) }
+        assertEquals(12, tiles.size)
+        assertEquals("Tree, part 01.png", tiles[0].name)
+        open(*tiles.toTypedArray(), kind = ToolKind.TILES)
+        screen.runOnUiThread { model.job!!.let { it.options = it.options.copy(tiling = it.options.tiling.copy(mode = Tiling.Mode.JOIN)) } }
+        run()
+        assertTrue(ImageFiles.picture(photo).sameAs(ImageFiles.picture(model.job!!.outputs.single().file)))
+    }
+
+    @Test fun leavesOutEmptyFrames() {
+        val sheet = Bitmap.createBitmap(64, 32, Bitmap.Config.ARGB_8888).apply { setPixel(3, 3, Color.RED) }
+        open(File(folder, "Hero.png").also { file -> file.outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) } }, kind = ToolKind.TILES)
+        screen.onNodeWithText("Sprite sheet").performScrollTo().performClick()
+        editor("frame-wide").performTextReplacement("32")
+        editor("frame-tall").performTextReplacement("32")
+        run()
+        assertEquals("Hero, part 1.png", model.job!!.outputs.single().file.name)
+    }
+
+    @Test fun makesACollage() {
+        val colors = listOf(Color.RED, Color.GREEN, Color.BLUE)
+        val photos = colors.mapIndexed { index, color ->
+            File(folder, "Photo $index.png").also { file -> createBitmap(300, 200).apply { eraseColor(color) }.let { file.outputStream().use { out -> it.compress(Bitmap.CompressFormat.PNG, 100, out) } } }
+        }
+        val bad = File(folder, "Bad.png").apply { writeText("not a photo") }
+        open(*photos.toTypedArray(), bad, kind = ToolKind.COLLAGE)
+        screen.waitUntil(20_000) { model.job!!.collage != null }
+        assertEquals(R.string.some_left_out, model.job!!.problem?.text)
+        screen.onNodeWithText("OK").performClick()
+        screen.onNodeWithTag("layout-COLUMNS_3").performScrollTo().performClick()
+        // The first photo is dropped on the last one.
+        screen.onNodeWithTag("collage-stage").performTouchInput {
+            val reach = minOf(width, height) / 3f
+            down(center - Offset(reach, 0f)); moveTo(center); moveTo(center + Offset(reach, 0f)); up()
+        }
+        assertEquals(listOf("Photo 2.png", "Photo 1.png", "Photo 0.png"), model.job!!.collage!!.pieces.map { it.name })
+        run()
+        val output = model.job!!.outputs.single()
+        assertEquals("Collage.jpg", output.file.name)
+        val made = ImageFiles.picture(output.file)
+        assertEquals(2048 to 2048, made.width to made.height)
+        for ((x, color) in listOf(340 to Color.BLUE, 1024 to Color.GREEN, 1700 to Color.RED, 5 to Color.WHITE)) {
+            val found = made.getPixel(x, 1024)
+            assertTrue("$x", listOf(Color.red(found) - Color.red(color), Color.green(found) - Color.green(color), Color.blue(found) - Color.blue(color)).all { kotlin.math.abs(it) < 12 })
+        }
+        screen.onNodeWithTag("edit-again").performScrollTo().performClick()
+        screen.onNodeWithTag("take-out").performScrollTo().performClick()
+        screen.onNodeWithTag("take-out").performScrollTo().performClick()
+        assertNull(model.job!!.collage)
+        assertEquals(1, model.job!!.items.size)
+    }
+
+    @Test fun putsATextOnPhotos() {
+        open(Samples.photo(folder, "Tree.jpg"), Samples.photo(folder, "Lake.jpg"), kind = ToolKind.MARK)
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("mark-text").performTextReplacement("© Someone")
+        run()
+        assertEquals(listOf("Tree, watermarked.jpg", "Lake, watermarked.jpg"), model.job!!.outputs.map { it.file.name })
+        assertEquals(1200, model.job!!.outputs[0].image!!.width)
+        assertFalse(ImageFiles.picture(model.job!!.outputs[0].file).sameAs(ImageFiles.picture(File(folder, "Tree.jpg"))))
+        screen.runOnUiThread { model.job!!.let { it.editAgain(); it.options = it.options.copy(keepsNames = true, mark = it.options.mark.turnedInto(PhotoMark.Kind.LOGO)) } }
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        val job = model.job!!
+        runBlocking(Dispatchers.Main) { job.pickLogo(Uri.fromFile(File(folder, "Lake.jpg"))) }
+        run()
+        assertEquals("Tree.jpg", job.outputs[0].file.name)
+    }
+
+    @Test fun picksColorsFromAPhoto() {
+        val photo = createBitmap(400, 200).apply { for (y in 0 until 200) for (x in 0 until 400) setPixel(x, y, if (x < 300) Color.RED else Color.BLUE) }
+        open(File(folder, "Flag.png").also { file -> file.outputStream().use { photo.compress(Bitmap.CompressFormat.PNG, 100, it) } }, kind = ToolKind.PICK_COLORS)
+        screen.waitUntil(20_000) { model.job!!.picking != null }
+        screen.onNodeWithTag("pointed-color").assertTextContains("#ff0000")
+        screen.onNodeWithTag("pick").performScrollTo().performClick()
+        screen.onNodeWithTag("pick-stage").performTouchInput { down(center); moveTo(Offset(width * 0.9f, height / 2f)); up() }
+        screen.onNodeWithTag("pointed-color").assertTextContains("#0000ff")
+        screen.onNodeWithTag("pick").performScrollTo().performClick()
+        assertEquals(listOf(Color.BLUE, Color.RED), model.job!!.picking!!.picks)
+        run()
+        val output = model.job!!.outputs.single()
+        assertEquals("Flag, colors.css", output.file.name)
+        assertEquals(":root {\n  --color-1: #ff0000;\n  --color-2: #0000ff;\n}\n", output.file.readText())
+    }
+
+    @Test fun editsPhotos() {
+        File(screen.activity.filesDir, "looks.txt").delete()
+        open(Samples.photo(folder, "One.jpg"), Samples.photo(folder, "Two.jpg"), kind = ToolKind.EDIT_PHOTO)
+        screen.waitUntil(20_000) { model.job!!.editing?.shown != null }
+        val now = model.job!!.editing!!
+        assertEquals(2, now.photos.size)
+        screen.onNodeWithText("Black and white").performScrollTo().performClick()
+        assertEquals(PhotoLook.BLACK_AND_WHITE.edit, now.edit)
+        screen.onNodeWithContentDescription("Next photo").performScrollTo().performClick()
+        screen.onNodeWithTag("edited-photo").assertTextContains("Photo 2 of 2", substring = true)
+        // Only this photo is turned.
+        screen.waitUntil(10_000) { now.plain != null }
+        screen.onNodeWithTag("open-crop").performScrollTo().performClick()
+        screen.onNodeWithTag("rotate-right").performScrollTo().performClick()
+        screen.onNodeWithTag("crop-done").performClick()
+        run()
+        val (one, two) = model.job!!.outputs.map { ImageFiles.picture(it.file) }
+        assertEquals(listOf("One, edited.jpg", "Two, edited.jpg"), model.job!!.outputs.map { it.file.name })
+        assertEquals(one.width to one.height, two.height to two.width)
+        one.getPixel(one.width / 3, one.height / 3).let { assertTrue(maxOf(Color.red(it), Color.green(it), Color.blue(it)) - minOf(Color.red(it), Color.green(it), Color.blue(it)) < 12) }
+    }
+
+    @Test fun keepsALookAndGradesColors() {
+        File(screen.activity.filesDir, "looks.txt").delete()
+        open(Samples.photo(folder, "One.jpg"), kind = ToolKind.EDIT_PHOTO)
+        screen.waitUntil(20_000) { model.job!!.editing?.shown != null }
+        val now = model.job!!.editing!!
+        screen.runOnIdle { now.set(PhotoEdit().with(Adjustment.EXPOSURE, 20)) }
+        type(screen.onNodeWithTag("look-name").performScrollTo(), "Mine")
+        screen.onNodeWithTag("keep-look").performScrollTo().performClick()
+        assertEquals(listOf(Editing.OwnLook("Mine", now.edit)), now.ownLooks)
+        screen.waitUntil(5_000) { File(screen.activity.filesDir, "looks.txt").let { it.exists() && it.readText() == "EXPOSURE=20\tMine" } }
+        val table = File(folder, "invert.cube").apply { writeText("LUT_3D_SIZE 2\n" + (0..7).joinToString("\n") { "${1 - (it and 1)} ${1 - (it shr 1 and 1)} ${1 - (it shr 2)}" }) }
+        val broken = File(folder, "broken.cube").apply { writeText("LUT_1D_SIZE 4\n") }
+        runBlocking(Dispatchers.Main) { model.job!!.pickColors(Uri.fromFile(table)) }
+        assertEquals("invert", now.table?.name)
+        runBlocking(Dispatchers.Main) { model.job!!.pickColors(Uri.fromFile(broken)) }
+        screen.onNodeWithTag("problem").assertTextContains("1D", substring = true)
+        assertEquals("invert", now.table?.name)
+        File(screen.activity.filesDir, "looks.txt").delete()
+    }
+
+    @Test fun removesNoise() {
+        open(Samples.photo(folder, "Night.jpg"), kind = ToolKind.REMOVE_NOISE)
+        screen.waitUntil(20_000) { model.job!!.cleaning?.shown != null }
+        val now = model.job!!.cleaning!!
+        assertTrue(now.isAutomatic)
+        screen.runOnIdle { now.set(now.mix.copy(grain = 100)) }
+        assertFalse(now.isAutomatic)
+        run()
+        assertEquals("Night, denoised.jpg", model.job!!.outputs.single().file.name)
+        assertEquals(now.photo.width, model.job!!.outputs.single().image!!.width)
+    }
+
+    @Test fun stylesAScreenshot() {
+        open(Samples.photo(folder, "Screen.png"), kind = ToolKind.BEAUTIFY)
+        screen.waitUntil(20_000) { model.job!!.styling?.shown != null }
+        val now = model.job!!.styling!!
+        screen.onNodeWithText("Draw").performClick()
+        screen.onNodeWithTag("beauty-stage").performTouchInput { down(center); moveTo(center + Offset(60f, 40f)); up() }
+        screen.waitUntil(5_000) { now.style.marks.size == 1 }
+        now.style.marks.single().let { assertTrue(it.x in 500..700 && it.x2 > it.x && it.y in 300..500) }
+        run()
+        val output = model.job!!.outputs.single()
+        assertEquals("Screen, styled.png", output.file.name)
+        assertEquals(now.size, output.image!!.width to output.image!!.height)
+    }
+
+    @Test fun comparesTwoPhotos() {
+        open(Samples.photo(folder, "Before.jpg"), Samples.photo(folder, "After.jpg", quality = 20), Samples.photo(folder, "Third.jpg"), kind = ToolKind.COMPARE)
+        assertEquals(R.string.too_many, model.job!!.problem?.text)
+        screen.onNodeWithText("OK").performClick()
+        assertEquals(2, model.job!!.items.size)
+        screen.waitUntil(20_000) { model.job!!.canRun }
+        screen.onNodeWithTag("compare-stage").performTouchInput { down(center); moveTo(Offset(width * 0.9f, height / 2f)); up() }
+        assertTrue(model.job!!.comparing!!.split > 0.8f)
+        screen.onNodeWithText("Difference").performScrollTo().performClick()
+        run()
+        assertEquals(listOf("Side by side.png", "Difference, heat map.png"), model.job!!.outputs.map { it.file.name })
+        assertEquals(1200, model.job!!.outputs[1].image!!.width)
+    }
+
+    @Test fun cropsAndTurnsAPhoto() {
+        open(Samples.photo(folder, "Tree.jpg"), kind = ToolKind.CROP)
+        screen.onNodeWithTag("rotate-right").performScrollTo().performClick()
+        screen.onNodeWithText("800 × 1200 of 800 × 1200").assertExists()
+        screen.onNodeWithTag("rotate-left").performScrollTo().performClick()
+        screen.onNodeWithText("1:1").performScrollTo().performClick()
+        assertEquals(PixelArea(200, 0, 800, 800), model.job!!.crop!!.area)
+        val stage = screen.onNodeWithTag("crop-stage")
+        stage.performTouchInput { down(center); moveBy(Offset(-width * 0.05f, 0f)); moveBy(Offset(-width / 1f, 0f)); up() }
+        assertEquals(PixelArea(0, 0, 800, 800), model.job!!.crop!!.area)
+        run()
+        model.job!!.outputs.single().let { assertEquals(listOf("Tree, cropped.jpg", 800, 800), listOf(it.file.name, it.image!!.width, it.image.height)) }
+    }
+
+    @Test fun resizesConvertsAndFitsAPhoto() {
+        val photo = Samples.photo(folder, "Tree.jpg")
+        val size = ImageFiles.inspect(photo)
+        open(photo, kind = ToolKind.RESIZE)
+        editor("wide").performTextReplacement("")
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("wide").performTextReplacement("100")
+        run()
+        model.job!!.outputs.single().let {
+            assertEquals(100, it.image!!.width)
+            assertEquals("Tree, 100x${it.image.height}.jpg", it.file.name)
+        }
+        open(photo, kind = ToolKind.CONVERT_IMAGE)
+        run()
+        model.job!!.outputs.single().let { assertEquals(listOf("Tree.webp", "image/webp", size.width), listOf(it.file.name, it.image!!.mime, it.image.width)) }
+        open(photo, kind = ToolKind.FIT)
+        editor("most-kilobytes").performTextReplacement("3")
+        run()
+        assertTrue(model.job!!.outputs.single().bytes < 3000)
+        screen.onNodeWithText("There is no location in this file.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun changesAndRemovesWhatAPdfSaysAboutItself() {
+        open(Samples.pdf(folder, "Plan.pdf", 1), kind = ToolKind.PDF_INFO)
+        screen.onNodeWithTag("run").assertIsNotEnabled()
+        editor("info-title").performTextReplacement("The plan")
+        run()
+        assertEquals("Plan, edited.pdf", model.job!!.outputs.single().file.name)
+        assertEquals("The plan", PdfInfo.read(model.job!!.outputs.single().file).info.title)
+        screen.runOnUiThread { model.job!!.editAgain() }
+        editor("info-wipe").performClick()
+        screen.waitUntil(20_000) { model.job!!.isFinished }
+        assertEquals("Plan, clean.pdf", model.job!!.outputs.single().file.name)
+        assertTrue(PdfInfo.read(model.job!!.outputs.single().file).isEmpty)
+    }
+
     @Test fun unlocksWithTheRightPasswordOnly() {
         open(Samples.lockedPdf(folder, "Locked.pdf", "secret"), kind = ToolKind.UNLOCK)
         screen.onNodeWithTag("run").assertIsNotEnabled()
@@ -484,7 +741,7 @@ class AppTest {
         open(Samples.photo(folder, "holiday.jpg"))
         run()
         val first = model.job!!.outputs.single().file
-        result("file-name").performTextReplacement("Beach")
+        rename("Beach")
         result("use-elsewhere").performClick()
         screen.onNodeWithTag("use-in-image-compressor").assertDoesNotExist()
         screen.onNodeWithTag("use-in-merge-pdf").assertDoesNotExist()
@@ -584,6 +841,35 @@ class AppTest {
         run()
         screen.onNodeWithTag("problem").assertIsDisplayed()
         assertEquals(R.string.no_text_in_photo, model.job!!.problem!!.text)
+    }
+
+    @Test fun makesAScanSearchable() {
+        fun scan(name: String, words: String) = File(folder, name).also { file ->
+            val picture = createBitmap(1240, 1754)
+            Canvas(picture).apply { drawColor(Color.WHITE); drawText(words, 150f, 400f, Paint().apply { textSize = 60f }) }
+            val document = PdfDocument()
+            val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
+            page.canvas.drawBitmap(picture, null, Rect(0, 0, 595, 842), null)
+            document.finishPage(page)
+            file.outputStream().use(document::writeTo)
+            document.close()
+        }
+        open(scan("Letter.pdf", "Gate 14 opens at noon"), kind = ToolKind.SEARCHABLE)
+        screen.onNodeWithText("English").assertIsDisplayed()
+        run()
+        result("reading-notes").assertIsDisplayed()
+        screen.onNodeWithText("Read 1 page: 5 words.").assertExists()
+        val made = model.job!!.outputs.single().file
+        assertEquals("Letter, searchable.pdf", made.name)
+        assertEquals("Gate 14 opens at noon", PdfText.read(made).pages.single().text)
+
+        val copy = File(folder, "Again.pdf").also { made.copyTo(it, overwrite = true) }
+        open(copy, kind = ToolKind.SEARCHABLE)
+        run()
+        assertEquals(R.string.all_have_text, model.job!!.problem!!.text)
+        open(scan("Blank.pdf", ""), kind = ToolKind.SEARCHABLE)
+        run()
+        assertEquals(R.string.nothing_readable, model.job!!.problem!!.text)
     }
 
     @Test fun removesABackground() {

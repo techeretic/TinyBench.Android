@@ -1,0 +1,259 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string name="encode">Encode</string>
+    <string name="decode">Decode</string>
+
+    <string name="base64_headline">Base64\nEncode / Decode</string>
+    <string name="base64_summary">Encode and decode Base64 text, UTF-8 safe.</string>
+    <string name="base64_tagline">Text to Base64 and back</string>
+    <string name="url_safe">URL-safe</string>
+    <string name="not_base64">That isn’t Base64. It only has letters, digits, +, / and = signs. Check that all of it was copied.</string>
+    <string name="base64_not_text">That is Base64, but of a file instead of a text, so there is nothing to show.</string>
+
+    <string name="url_headline">URL Encode\n/ Decode</string>
+    <string name="url_summary">Percent-encode and decode URLs and query strings.</string>
+    <string name="url_tagline">Text for a link and back</string>
+    <string name="whole_url">Whole URL (keep :/?&amp;=#)</string>
+    <string name="not_url_code">There is a % without two digits from 0 to F after it, or what they say isn’t text. Check that all of it was copied.</string>
+    <string name="url_parts">URL parts</string>
+    <string name="url_protocol">Protocol</string>
+    <string name="url_host">Host</string>
+    <string name="url_path">Path</string>
+    <string name="url_hash">Hash</string>
+
+    <string name="entities_headline">HTML\nEntities</string>
+    <string name="entities_summary">Encode and decode HTML entities.</string>
+    <string name="entities_tagline">For text inside a web page</string>
+    <string name="entities_which">What to encode</string>
+    <string name="entities_needed">&amp; &lt; > \" \' only</string>
+    <string name="entities_not_ascii">+ non-ASCII</string>
+    <string name="entities_all">All symbols</string>
+    <string name="entities_names">Use names like &amp;copy;</string>
+    <string name="about_entities">Encoding just &amp; &lt; > \" \' is enough to make text safe in a web page. The other two are for systems that can’t handle UTF-8.</string>
+
+    <string name="jwt_headline">JWT\nDecoder</string>
+    <string name="jwt_summary">Inspect a token’s header, payload, and expiry.</string>
+    <string name="jwt_tagline">What a token says, and until when</string>
+    <string name="jwt_token">Token</string>
+    <string name="jwt_hint">Paste a token</string>
+    <string name="jwt_secret">Verify signature (HMAC secret)</string>
+    <string name="jwt_sample_secret">The secret of this sample is %s.</string>
+    <string name="jwt_not_three">A JWT has three parts with a dot between them. Check that all of it was copied.</string>
+    <string name="jwt_unreadable">This can’t be decoded. Check that all of the token was copied.</string>
+    <string name="jwt_right">The signature matches this secret.</string>
+    <string name="jwt_right_note">Someone with the secret signed this token, and it hasn’t changed since. Your server still has to check the expiry, issuer and audience.</string>
+    <string name="jwt_wrong">The signature does not match this secret. Don’t trust this token.</string>
+    <string name="jwt_wrong_note">It was changed, made up, or signed with a different secret.</string>
+    <string name="jwt_unchecked">Decoded, not verified. Anyone can write a token with any contents, so don’t trust what this one says.</string>
+    <string name="jwt_unsigned">It has no signature, so there is nothing to check.</string>
+    <string name="jwt_can_check">To check that it is genuine, enter its secret.</string>
+    <string name="jwt_cant_check">This tool can’t check %s signatures. Check it on your server, with the issuer’s public key.</string>
+    <string name="jwt_times">Times</string>
+    <string name="jwt_issued">Issued</string>
+    <string name="jwt_not_before">Not before</string>
+    <string name="jwt_expires">Expires</string>
+    <string name="jwt_expired">Expired</string>
+    <string name="jwt_header">Header</string>
+    <string name="jwt_payload">Payload</string>
+    <string name="time_and_ago">%1$s (%2$s)</string>
+
+    <string name="uuid_headline">UUID\nGenerator</string>
+    <string name="uuid_summary">Generate v4 and v7 UUIDs in bulk.</string>
+    <string name="uuid_tagline">Names that nobody else has</string>
+    <string name="uuid_version">Version</string>
+    <string name="uuid_random">v4 (random)</string>
+    <string name="uuid_ordered">v7 (time-ordered)</string>
+    <string name="uuid_upper">Uppercase</string>
+    <string name="uuid_plain">No dashes</string>
+    <string name="uuid_again">New UUIDs</string>
+    <plurals name="uuids_count"><item quantity="one">%d UUID</item><item quantity="other">%d UUIDs</item></plurals>
+
+    <string name="timestamp_headline">Timestamp\nConverter</string>
+    <string name="timestamp_summary">Convert Unix timestamps to dates and back.</string>
+    <string name="timestamp_tagline">Unix time to dates and back</string>
+    <string name="timestamp_or_date">Timestamp or date</string>
+    <string name="timestamp_empty" tools:ignore="TypographyDashes">Empty is now. Any of these works: 1764770000, 1764770000000, 2026-12-03 14:30, Dec 3, 2026 2:30 PM.</string>
+    <string name="timestamp_far">That number is too far away for a date. Check how many digits it has.</string>
+    <string name="timestamp_unread" tools:ignore="TypographyDashes">That isn’t a date this tool can read. Try 2026-12-03 14:30, or a Unix timestamp.</string>
+    <string name="read_as">Read as %1$s, %2$s</string>
+    <string name="unit_seconds">seconds</string>
+    <string name="unit_milliseconds">milliseconds</string>
+    <string name="unit_microseconds">microseconds</string>
+    <string name="unit_nanoseconds">nanoseconds</string>
+    <string name="unix_seconds">Unix seconds</string>
+    <string name="unix_milliseconds">Unix milliseconds</string>
+    <string name="iso_utc">ISO 8601 (UTC)</string>
+    <string name="your_time">Your time (%s)</string>
+    <string name="also_zone">Also show in time zone</string>
+
+    <string name="subnet_headline">Subnet\nCalculator</string>
+    <string name="subnet_summary">CIDR ranges, masks, and subnet splitting.</string>
+    <string name="subnet_tagline">Which addresses are in a network</string>
+    <string name="subnet_address">IPv4 address with prefix or netmask</string>
+    <string name="subnet_shape">Enter an address like 192.168.1.10/24 or 10.0.0.1 255.255.0.0.</string>
+    <string name="subnet_bad_address">“%s” isn’t an IPv4 address. It has four numbers from 0 to 255.</string>
+    <string name="subnet_bad_prefix">The prefix must be between 0 and 32.</string>
+    <string name="subnet_bad_mask">%s isn’t a netmask. In binary, all its ones come first.</string>
+    <string name="subnet_network">Network</string>
+    <string name="subnet_mask">Netmask</string>
+    <string name="subnet_wildcard">Wildcard</string>
+    <string name="subnet_broadcast">Broadcast</string>
+    <string name="subnet_no_broadcast">None for /31 and /32</string>
+    <string name="subnet_usable">Usable hosts</string>
+    <string name="subnet_count">Host count</string>
+    <string name="subnet_count_of">%1$s usable of %2$s</string>
+    <string name="subnet_type">Type</string>
+    <string name="subnet_bits">Address in binary</string>
+    <string name="subnet_mask_bits">Mask in binary</string>
+    <string name="subnet_private">Private (RFC 1918)</string>
+    <string name="subnet_loopback">Loopback</string>
+    <string name="subnet_link_local">Link-local</string>
+    <string name="subnet_carrier">Carrier-grade NAT (RFC 6598)</string>
+    <string name="subnet_multicast">Multicast</string>
+    <string name="subnet_reserved">Reserved</string>
+    <string name="subnet_this">“This network”</string>
+    <string name="subnet_public">Public</string>
+    <string name="subnet_split">Split into</string>
+    <string name="subnet_subnet">Subnet</string>
+    <string name="subnet_yours">Yours</string>
+    <string name="subnet_has_yours">has it</string>
+    <string name="subnet_split_count">%1$s subnets of %2$s addresses.</string>
+    <string name="subnet_split_first">%1$s subnets of %2$s addresses. These are the first %3$d.</string>
+
+    <string name="chmod_headline">chmod\nCalculator</string>
+    <string name="chmod_summary">Unix file permissions in octal and symbolic form.</string>
+    <string name="chmod_tagline">Who may do what with a file</string>
+    <string name="chmod_mode">Mode</string>
+    <string name="chmod_hint" tools:ignore="TypographyDashes">As 755, 0644, rwxr-xr-x or -rw-r--r--</string>
+    <string name="chmod_wrong">That isn’t a mode. Type three or four digits from 0 to 7, or nine letters such as rwxr-xr-x.</string>
+    <string name="chmod_owner">Owner</string>
+    <string name="chmod_group">Group</string>
+    <string name="chmod_others">Others</string>
+    <string name="chmod_read">Read</string>
+    <string name="chmod_write">Write</string>
+    <string name="chmod_execute">Execute</string>
+    <string name="chmod_digit">Digit</string>
+    <string name="chmod_may">%1$s: %2$s</string>
+    <string name="chmod_setuid">setuid: run as the file’s owner</string>
+    <string name="chmod_setgid">setgid: run as the group, or new files get the folder’s group</string>
+    <string name="chmod_sticky">sticky: only owners can delete, as in /tmp</string>
+    <string name="chmod_octal">Octal</string>
+    <string name="chmod_symbolic">Symbolic (ls -l)</string>
+    <string name="chmod_command" tools:ignore="TypographyDashes">Command</string>
+    <string name="chmod_path">File or folder</string>
+    <string name="chmod_recursive">Recursive (-R)</string>
+    <string name="chmod_files">644 Files</string>
+    <string name="chmod_scripts">755 Scripts, folders</string>
+    <string name="chmod_keys">600 Private keys</string>
+    <string name="chmod_private">700 Private folders</string>
+    <string name="chmod_shared">775 Shared group</string>
+    <string name="chmod_tmp">1777 Like /tmp</string>
+
+    <string name="radix_headline">Number Base\nConverter</string>
+    <string name="radix_summary">Convert numbers between binary, octal, decimal, hex, and any base.</string>
+    <string name="radix_tagline">Binary, hex and any other base</string>
+    <string name="radix_from">It is written in</string>
+    <string name="radix_binary">Binary</string>
+    <string name="radix_octal">Octal</string>
+    <string name="radix_decimal">Decimal</string>
+    <string name="radix_hex">Hex</string>
+    <string name="radix_base">Base %d</string>
+    <string name="radix_named" tools:ignore="PluralsCandidate">%1$s (base %2$d)</string>
+    <string name="radix_other">Another base</string>
+    <string name="radix_width">Width</string>
+    <string name="radix_any">Any</string>
+    <string name="radix_signed">Signed (two’s complement)</string>
+    <string name="radix_grouped">Group digits</string>
+    <string name="radix_note">Prefixes like 0x, 0b and 0o work, and spaces, commas and underscores are ignored. Numbers can be any size.</string>
+    <string name="radix_empty">Type some digits.</string>
+    <string name="radix_prefix" tools:ignore="PluralsCandidate">The %1$s prefix is for base %2$d. Choose that base, or take the prefix out.</string>
+    <string name="radix_digit" tools:ignore="PluralsCandidate">“%1$s” isn’t a base-%2$d digit. Take it out, or choose another base.</string>
+    <string name="radix_bits">That needs more than %s bits. Choose a larger width.</string>
+    <string name="radix_range">%1$s doesn’t fit. This width goes from %2$s to %3$s.</string>
+    <string name="radix_needed">Bits needed</string>
+    <string name="radix_fixed">Bits (fixed width)</string>
+    <string name="radix_bytes">Bytes</string>
+    <string name="radix_negative">Pick a width to see the two’s complement bits of a negative number.</string>
+
+    <string name="cron_headline">Cron\nExplainer</string>
+    <string name="cron_summary">Explain cron expressions and show the next run times.</string>
+    <string name="cron_tagline">When does this run?</string>
+    <string name="cron_expression">Cron expression</string>
+    <string name="cron_note">When both a day of the month and a weekday are set, cron runs when either matches. Shortcuts such as @daily and @hourly work too.</string>
+    <string name="cron_weekdays">Weekdays at 9:00</string>
+    <string name="cron_hourly">Hourly</string>
+    <string name="cron_night">Daily at 2:30</string>
+    <string name="cron_sunday">Sundays at midnight</string>
+    <string name="cron_first">First of the month</string>
+    <string name="cron_count">A cron expression has 5 parts: minute, hour, day, month and weekday. This has %s.</string>
+    <string name="cron_value" tools:ignore="PluralsCandidate">%1$s: “%2$s” isn’t between %3$d and %4$d.</string>
+    <string name="cron_step">%1$s: “%2$s” isn’t a step. Use a whole number above 0, such as */5.</string>
+    <string name="cron_backwards">%1$s: “%2$s” goes backwards. Put the lower one first.</string>
+    <string name="cron_minute">Minute</string>
+    <string name="cron_hour">Hour</string>
+    <string name="cron_day">Day of month</string>
+    <string name="cron_month">Month</string>
+    <string name="cron_weekday">Day of week</string>
+    <string name="cron_next">Next runs</string>
+    <string name="cron_never">This schedule never runs. February 30, for example, doesn’t exist.</string>
+    <string name="cron_times">Times are in</string>
+    <string name="cron_local">Local time</string>
+    <string name="cron_parts">The five parts</string>
+    <plurals name="cron_minutes"><item quantity="one">every minute</item><item quantity="other">every %d minutes</item></plurals>
+    <plurals name="cron_hours"><item quantity="one">every hour</item><item quantity="other">every %d hours</item></plurals>
+    <plurals name="cron_days"><item quantity="one">every day</item><item quantity="other">every %d days</item></plurals>
+    <string name="cron_at">at %s</string>
+    <string name="cron_at_minute">at minute %s</string>
+    <string name="cron_in_hour">from %1$s to %2$s</string>
+    <string name="cron_step_from">%1$s from %2$s to %3$s</string>
+    <string name="cron_range">%1$s to %2$s</string>
+    <string name="cron_on_day">on day %s of the month</string>
+    <string name="cron_on">on %s</string>
+    <string name="cron_in">in %s</string>
+    <string name="cron_either">%1$s, and also %2$s</string>
+
+    <string name="diff_headline">Diff\nChecker</string>
+    <string name="diff_summary">Compare two texts line by line.</string>
+    <string name="diff_tagline">What changed between two texts</string>
+    <string name="diff_original">Original</string>
+    <string name="diff_original_hint">Type or paste the original</string>
+    <string name="diff_changed">Changed</string>
+    <string name="diff_spaces">Ignore whitespace</string>
+    <string name="diff_case">Ignore case</string>
+    <string name="diff_same">Both texts are the same.</string>
+    <string name="diff_need">Now add the changed text.</string>
+    <string name="diff_long">These texts are too long and too different to compare here. Compare a part of them.</string>
+    <string name="diff_count" tools:ignore="PluralsCandidate">%1$d added, %2$d removed</string>
+    <string name="diff_title">Differences</string>
+    <string name="diff_added">Added</string>
+    <string name="diff_removed">Removed</string>
+    <string name="copy_diff">Copy differences</string>
+
+    <string name="regex_headline">Regex\nTester</string>
+    <string name="regex_summary">Test regular expressions with live highlighting and groups.</string>
+    <string name="regex_tagline">Does this pattern find it?</string>
+    <string name="regex_text">Test text</string>
+    <string name="regex_pattern">Pattern</string>
+    <string name="regex_flags">Flags</string>
+    <string name="regex_global">g: all matches, not only the first</string>
+    <string name="regex_case">i: ignore case</string>
+    <string name="regex_lines">m: ^ and $ also match at each line</string>
+    <string name="regex_dot">s: a dot also matches a line end</string>
+    <string name="regex_unicode">u: whole characters, and strict</string>
+    <string name="regex_sticky">y: each match starts right where the last one ended</string>
+    <string name="regex_replace">Replace with (supports $1, $&lt;name>)</string>
+    <string name="regex_no_flags">No flags</string>
+    <string name="regex_type">Type a pattern.</string>
+    <plurals name="regex_matches"><item quantity="one">%d match</item><item quantity="other">%d matches</item></plurals>
+    <string name="regex_index">Index</string>
+    <string name="regex_match">Match</string>
+    <string name="regex_first">These are the first %d.</string>
+    <string name="regex_most" tools:ignore="PluralsCandidate">Only the first %d matches are looked for.</string>
+    <string name="regex_replaced">After replacing</string>
+    <string name="copy_matches">Copy matches</string>
+    <string name="copy_command">Copy command</string>
+    <string name="cron_hours_of">in the hours from %s</string>
+    <plurals name="cron_month_days"><item quantity="one">every day</item><item quantity="other">every %d days of the month</item></plurals>
+    <string name="diff_open">Open the changed text</string>
+    <string name="number">Number</string>
+</resources>

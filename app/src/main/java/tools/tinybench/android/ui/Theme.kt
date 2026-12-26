@@ -136,12 +136,15 @@ fun SymbolText(text: String, @DrawableRes symbol: Int?, color: Color, style: Tex
 fun BlockButton(
     text: String, modifier: Modifier = Modifier, @DrawableRes symbol: Int? = null, primary: Boolean = false,
     enabled: Boolean = true, onClick: () -> Unit,
-) = Box(
+) = BlockButton({ SymbolText(text, symbol, if (primary) Theme.background else Theme.ink) }, modifier, onClick, primary, enabled)
+
+@Composable
+fun BlockButton(content: @Composable () -> Unit, modifier: Modifier = Modifier, onClick: () -> Unit, primary: Boolean = false, enabled: Boolean = true) = Box(
     modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.45f).defaultMinSize(minHeight = 52.dp)
         .background(if (primary) Theme.ink else Theme.surface).border(Theme.rule, Theme.ink)
         .clickable(enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
     contentAlignment = Alignment.Center,
-) { SymbolText(text, symbol, if (primary) Theme.background else Theme.ink) }
+) { content() }
 
 /** Side by side, or stacked once the text is at one of the largest sizes. */
 @Composable
@@ -159,7 +162,7 @@ fun Pair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -
 @Composable
 fun <T> Choices(title: String, values: List<T>, selected: T, name: @Composable (T) -> String, choose: (T) -> Unit) =
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, Modifier.semantics { heading() }, style = Theme.smallStrong, color = Theme.ink)
+        if (title.isNotEmpty()) Text(title, Modifier.semantics { heading() }, style = Theme.smallStrong, color = Theme.ink)
         val choice: @Composable (T, Modifier) -> Unit = { value, modifier ->
             val isChosen = value == selected
             Box(

@@ -83,14 +83,14 @@ object PdfStamper {
     /** Android's pages are whole points. What is drawn starts at the top left, so the rest is on the other sides. */
     private fun whole(size: Float) = ceil(size).toInt().coerceAtLeast(1)
 
-    private class Place(number: Int, private val page: PDPage) {
+    internal class Place(number: Int, val page: PDPage) {
         /** A crop that misses the paper leaves nothing. Then the whole page is shown. */
         private val box: PDRectangle = page.cropBox.takeIf { it.width > 0 && it.height > 0 } ?: page.mediaBox
         private val turn = page.rotation.mod(360)
         val shown = if (turn % 180 == 0) Page(number, box.width, box.height) else Page(number, box.height, box.width)
 
         /** From the page as people see it, counted from the bottom left, to the page's own coordinates. */
-        private val toPage = when (turn) {
+        val toPage: Matrix = when (turn) {
             90 -> Matrix(0f, 1f, -1f, 0f, box.upperRightX, box.lowerLeftY)
             180 -> Matrix(-1f, 0f, 0f, -1f, box.upperRightX, box.upperRightY)
             270 -> Matrix(0f, -1f, 1f, 0f, box.lowerLeftX, box.upperRightY)

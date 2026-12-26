@@ -41,6 +41,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -77,9 +78,14 @@ import tools.tinybench.android.job.ToolKind
 @Composable
 fun Root(model: AppModel) {
     val job = model.job
+    val desk = model.desk
     if (job != null) {
         BackHandler { model.closeJob() }
         key(job) { ToolScreen(job, back = model::closeJob, startOver = { model.open(job.kind) }, use = { model.use(job, it) }) }
+    } else if (desk != null) {
+        BackHandler { model.closeJob() }
+        LaunchedEffect(desk.handOver) { if (desk.handOver != null) model.redact(desk) }
+        key(desk) { DeskScreen(desk, back = model::closeJob, startOver = { if (desk.isKeeping) desk.startOver() else model.open(desk.kind) }, use = { kind, text -> model.open(kind, text = text) }) }
     } else {
         BackHandler(model.place != Place.TOOLS) { model.place = Place.TOOLS }
         Scaffold(
@@ -108,9 +114,9 @@ fun Root(model: AppModel) {
             }
         }
     }
-    if (model.picked.isNotEmpty()) {
-        ModalBottomSheet({ model.picked = emptyList() }, shape = RectangleShape, containerColor = Theme.background) {
-            ToolChooser(model.picked) { model.open(it, model.picked) }
+    if (model.picked.isNotEmpty() || model.pickedText.isNotEmpty()) {
+        ModalBottomSheet({ model.picked = emptyList(); model.pickedText = "" }, shape = RectangleShape, containerColor = Theme.background) {
+            ToolChooser(model.picked) { model.open(it, model.picked, model.pickedText) }
         }
     }
 }
@@ -153,7 +159,7 @@ private fun ToolsPage(unfolded: Set<ToolCategory>, fold: (ToolCategory) -> Unit,
             Text(pluralStringResource(R.plurals.tools_here, count, count), style = Theme.body, color = Theme.muted)
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (category in ToolCategory.entries) ToolBlock(category, category in unfolded, isWide, { fold(category) }, open)
+            for (category in ToolCategory.shown) ToolBlock(category, category in unfolded, isWide, { fold(category) }, open)
         }
     }
 }
@@ -217,7 +223,7 @@ private fun ToolTile(kind: ToolKind, isWide: Boolean, modifier: Modifier, open: 
 /** The other way in: choose files first, then see which tools take them. */
 @Composable
 private fun FilesPage(picked: (List<Uri>) -> Unit) = Page { isWide ->
-    val pickers = rememberPickers(listOf("image/*", ToolKind.PDF), picked = picked)
+    val pickers = rememberPickers(listOf("image/*", ToolKind.PDF, "text/*"), picked = picked)
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val title = stringResource(R.string.start_with_a_file)
@@ -259,18 +265,18 @@ fun rememberPickers(types: List<String>, one: Boolean = false, picked: (List<Uri
     return Pickers({ (if (one) photo else photos).launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { (if (one) file else files).launch(types.toTypedArray()) })
 }
 
-/** "What do you want to do?" with the files someone picked or shared. */
+/** "What do you want to do?" with the files someone picked or shared. Without any it is a text. */
 @Composable
 private fun ToolChooser(files: List<Uri>, choose: (ToolKind) -> Unit) = Column(Modifier.verticalScroll(rememberScrollState())) {
     val context = LocalContext.current
     val count = files.size
     // Null while the apps that own the files are being asked.
     val kinds by produceState<List<ToolKind>?>(null, files) {
-        value = withContext(Dispatchers.IO) { ToolKind.fitting(files.map { Workspace.typeOf(context, it) }) }
+        value = withContext(Dispatchers.IO) { ToolKind.fitting(if (files.isEmpty()) listOf("text/plain") else files.map { Workspace.typeOf(context, it) }) }
     }
     Column(Modifier.padding(20.dp), Arrangement.spacedBy(8.dp)) {
         Headline(stringResource(R.string.whats_next), size = 40)
-        Text(pluralStringResource(R.plurals.files_ready, count, count), style = Theme.body, color = Theme.muted)
+        Text(if (count == 0) stringResource(R.string.text_ready) else pluralStringResource(R.plurals.files_ready, count, count), style = Theme.body, color = Theme.muted)
     }
     Rule()
     if (kinds?.isEmpty() == true) {

@@ -22,7 +22,7 @@ import java.util.concurrent.CancellationException
 import kotlin.math.roundToInt
 
 class PdfProblem(val kind: Kind, cause: Throwable? = null) : Exception(kind.name, cause) {
-    enum class Kind { UNREADABLE, PROTECTED, EMPTY, TOO_BIG, COULD_NOT_SAVE, WRONG_PASSWORD, UNKNOWN_LOCK, NO_TEXT, NOT_SAFE }
+    enum class Kind { UNREADABLE, PROTECTED, EMPTY, TOO_BIG, COULD_NOT_SAVE, WRONG_PASSWORD, UNKNOWN_LOCK, NO_TEXT, HAS_TEXT, NOT_SAFE }
 }
 
 data class PdfSummary(

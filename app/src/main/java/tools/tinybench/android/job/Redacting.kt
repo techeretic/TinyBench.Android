@@ -54,8 +54,10 @@ data class Redacting(
     }
 
     /** Boxes what was found, and remembers what it was. What is under a box already doesn't need another one. */
-    fun add(found: PdfSearch.Found, typed: String): Redacting {
+    fun add(found: PdfSearch.Found, typed: String) = add(found, listOf(typed))
+
+    fun add(found: PdfSearch.Found, typed: List<String>): Redacting {
         val new = found.places.filter { place -> items.on(place.page).none { it.frame.contains(place.frame) } }
-        return copy(items = items.addCut(BlackBox, new), words = (words + typed.trim()).distinct(), seen = seen - new.map { it.page }.toSet()).look()
+        return copy(items = items.addCut(BlackBox, new), words = (words + typed.map(String::trim)).distinct(), seen = seen - new.map { it.page }.toSet()).look()
     }
 }

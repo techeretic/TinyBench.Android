@@ -1,4 +1,4 @@
-// Made by scripts/sync-from-ios.ps1. Do not edit.
+// Made by scripts/sync.ps1. Do not edit.
 package tools.tinybench.android.generated
 
 data class TokenPair(val light: Long, val dark: Long)

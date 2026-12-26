@@ -4,7 +4,11 @@ plugins {
 }
 
 android {
-    testOptions { animationsDisabled = true }
+    testOptions {
+        animationsDisabled = true
+        // Each class of tests on its own core.
+        unitTests.all { it.maxParallelForks = 8 }
+    }
     namespace = "tools.tinybench.android"
     compileSdk = 36
     buildToolsVersion = "36.1.0"

@@ -5,7 +5,7 @@ if (-not $edge) { Write-Error 'Microsoft Edge is needed.'; exit 1 }
 $page = ([Uri]"$repo\docs\art\art.html").AbsoluteUri
 $profile_ = Join-Path $env:LOCALAPPDATA 'Temp\tinybench-art'
 # Name, height, and how many pixels for each one. GitHub wants a social card of 1280 x 640, below 1 MB.
-foreach ($art in @(@('hero', 600, 2), @('social', 640, 1), @('tools', 1034, 2), @('screens', 660, 2), @('badges', 92, 2))) {
+foreach ($art in @(@('hero', 600, 2), @('social', 640, 1), @('tools', 1230, 2), @('screens', 660, 2), @('badges', 92, 2))) {
     $name, $height, $scale = $art
     $to = "$repo\docs\images\$name.png"
     if (Test-Path $to) { Remove-Item $to }
