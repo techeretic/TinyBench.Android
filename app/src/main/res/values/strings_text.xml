@@ -23,8 +23,8 @@
     <string name="not_text">This file has no text that can be read. Open it in its own app and copy the words from there.</string>
     <string name="text_too_long">This text is too long. Paste a part of it, or use one of up to 5 MB.</string>
     <string name="cant_open_file">The file couldn’t be opened. Try choosing it again.</string>
-    <string name="promise_text">Nothing is uploaded. Your text stays on this device.</string>
-    <string name="promise_made">Nothing is uploaded. All of this is made on this device.</string>
+    <string name="promise_text">Your text stays on this device.</string>
+    <string name="promise_made">All of this is made on this device.</string>
     <string name="replace_with_result">Replace text with result</string>
     <string name="replace_text">Replace text</string>
     <string name="about_your_text">These buttons use the text in the box. To share or save a version, tap its Replace text first.</string>
@@ -186,7 +186,7 @@
     <string name="copy_html">Copy HTML</string>
     <string name="markdown_file">Markdown (.md)</string>
     <string name="web_page">Web page (.html)</string>
-    <string name="draft_note">Your draft is kept on this device only. It isn’t in your backup, and nothing is uploaded.</string>
+    <string name="draft_note">Your draft is kept on this device only. It isn’t in your backup.</string>
     <string name="draft_not_saved">Your draft isn’t saved. Free up space on this device, then type again.</string>
     <string name="draft_unreadable">Your draft can’t be opened. It is still on this device. Restart the device, then try again. What you type now isn’t kept.</string>
     <string name="cant_delete_draft">The draft couldn’t be deleted. Try again.</string>

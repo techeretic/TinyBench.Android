@@ -42,7 +42,7 @@ object InvoiceMaker : Desk() {
     private val from = Party("from")
     private val to = Party("to")
     private val count = HiddenNumber("items", 1)
-    private val items = List(MOST) { Item(Line("item-$it", R.string.item_words, example = "Website design"), Line("count-$it", R.string.quantity, "1", suggests = KeyboardType.Decimal), Line("price-$it", R.string.unit_price, "", "0.00", KeyboardType.Decimal)) }
+    private val items = List(MOST) { Item(Line("item-$it", R.string.item_words, example = "Logo design"), Line("count-$it", R.string.quantity, "1", suggests = KeyboardType.Decimal), Line("price-$it", R.string.unit_price, "", "0.00", KeyboardType.Decimal)) }
     private val currency = Choice("currency", R.string.currency, Invoice.CURRENCIES, "USD", isList = true, begin = ::usual) { code -> "$code · ${Currency.getInstance(code).getDisplayName(configuration.locales[0])}" }
     private val taxName = Line("tax-name", R.string.tax_name, example = "Tax, VAT, GST")
     private val taxRate = Line("tax-rate", R.string.tax_rate, "0", suggests = KeyboardType.Decimal)
