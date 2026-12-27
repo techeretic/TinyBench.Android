@@ -30,19 +30,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -111,14 +107,7 @@ val isLargeText: Boolean @Composable @ReadOnlyComposable get() = LocalConfigurat
 fun Rule(thickness: Dp = Theme.rule, color: Color = Theme.ink) = Box(Modifier.fillMaxWidth().height(thickness).background(color))
 
 @Composable
-fun Wordmark() = Text(
-    buildAnnotatedString {
-        append("TinyBench")
-        withStyle(SpanStyle(color = Theme.brand)) { append(".") }
-        append("Tools")
-    },
-    Modifier.clearAndSetSemantics { contentDescription = "TinyBench Tools" }, style = Theme.display(22), color = Theme.ink,
-)
+fun Wordmark() = Text(stringResource(R.string.app_name), style = Theme.display(22), color = Theme.ink)
 
 @Composable
 fun Headline(text: String, modifier: Modifier = Modifier, size: Int = 50, color: Color = Theme.ink) =

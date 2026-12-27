@@ -282,7 +282,7 @@
     <string name="xml_json_text">XML or JSON</string>
 
     <string name="fake_seed">Seed</string>
-    <string name="fake_seed_note">The same seed gives the same data, here and on tinybench.tools.</string>
+    <string name="fake_seed_note">The same seed always gives the same data.</string>
     <string name="fake_new_seed">New seed</string>
     <string name="fake_place">Names and places from</string>
     <string name="fake_tables">Tables</string>

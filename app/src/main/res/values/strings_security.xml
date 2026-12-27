@@ -48,7 +48,7 @@
     <string name="encrypted_text">Encrypted text</string>
     <string name="confirm_password">Confirm password</string>
     <string name="passwords_differ">The passwords don’t match.</string>
-    <string name="about_encryption">AES-256-GCM with a key made from your password (PBKDF2-SHA-256, 600,000 rounds). The website can open what you make here, and the other way around. If you lose the password, the data can’t be recovered.</string>
+    <string name="about_encryption">AES-256-GCM with a key made from your password (PBKDF2-SHA-256, 600,000 rounds). If you lose the password, the data can’t be recovered.</string>
     <string name="encrypted">Encrypted</string>
     <string name="decrypted">Decrypted</string>
     <string name="empty_text">The text is empty.</string>

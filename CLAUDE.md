@@ -19,6 +19,7 @@ Read `README.md` first. Rules that are easy to miss:
 - **Photos come in through `rememberPickers` and `PhotoSources`,** so every tool also has the gallery. `Gallery` stores nothing: it is the access Android keeps.
 - **State that must survive turning the phone** goes in `ToolJob` or `AppModel`, not in `remember`.
 - **Words:** plain and short, sentence case, in `strings.xml`. Errors say what to do next.
+  Never mention the website in the app: people only see an app, and nothing in it goes online.
 - **Look:** square corners, 2dp ink rules, category colour for identity only.
 - **Test files are made in code.** Never commit a real document or photo.
 - **PdfBox stays in `core/`** so it can be replaced. `docs/PDF.md` says why it was chosen and what is weak.
