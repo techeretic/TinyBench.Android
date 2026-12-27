@@ -92,10 +92,7 @@ private fun halves(value: Int) = percent(value / 2.0)
 private fun LogoPicker(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     val scope = rememberCoroutineScope()
     val pickers = rememberPickers(listOf("image/*"), one = true) { picked -> scope.launch { job.pickLogo(picked[0]) } }
-    Pair(
-        { BlockButton(stringResource(R.string.photos_title), it, R.drawable.ic_photo, enabled = !job.isWorking, onClick = pickers.photos) },
-        { BlockButton(stringResource(R.string.files), it.testTag("pick-logo"), R.drawable.ic_folder, enabled = !job.isWorking, onClick = pickers.files) },
-    )
+    PhotoSources(pickers, !job.isWorking, "pick-logo")
     val logo = job.logo
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         if (logo != null) Image(remember(logo) { logo.picture.asImageBitmap() }, null, Modifier.size(48.dp).background(Theme.sunken).border(1.dp, Theme.ink))

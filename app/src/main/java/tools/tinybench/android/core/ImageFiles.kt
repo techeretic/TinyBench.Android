@@ -45,8 +45,10 @@ object ImageFiles {
     }
 
     /** An upright picture, at most [longest] on its longer side. Never made bigger. */
-    fun picture(file: File, longest: Int? = null, colors: ColorSpace? = null): Bitmap = try {
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+    fun picture(file: File, longest: Int? = null, colors: ColorSpace? = null): Bitmap = picture(ImageDecoder.createSource(file), longest, colors)
+
+    fun picture(source: ImageDecoder.Source, longest: Int? = null, colors: ColorSpace? = null): Bitmap = try {
+        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             if (colors != null) decoder.setTargetColorSpace(colors)
             val side = max(info.size.width, info.size.height)
