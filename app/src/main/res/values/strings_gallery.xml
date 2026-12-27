@@ -1,0 +1,25 @@
+<resources>
+    <string name="gallery">Gallery</string>
+    <string name="gallery_about">Photos and folders you choose stay here for every tool. The app keeps no copies, and sees nothing else.</string>
+    <string name="gallery_empty">Nothing here yet. Add a few photos, or a folder such as Camera. New photos in a folder show up by themselves.</string>
+    <string name="add_photos">Add photos</string>
+    <string name="add_folder">Add a folder</string>
+    <string name="all_photos">All</string>
+    <string name="choose_photos">Select</string>
+    <string name="stop_choosing">Stop selecting</string>
+    <string name="use_in_tool">Use in a tool</string>
+    <string name="remove_from_gallery">Remove from gallery</string>
+    <string name="remove_folder">Remove this folder from the gallery</string>
+    <string name="stays_on_device">Removing deletes nothing. Your photos stay where they are.</string>
+    <string name="folder_gone">This folder can’t be opened. It may have been moved or deleted. Remove it here, then add it again.</string>
+    <string name="folder_empty">There are no photos in this folder.</string>
+    <string name="photo_gone">This photo can’t be opened. It may have been deleted, or your phone may not know its format.</string>
+    <string name="gallery_cut">There are more photos than the %s shown here. Add a smaller folder to see others.</string>
+    <string name="photo_number">Photo %d</string>
+    <string name="photo_of">%1$d of %2$d</string>
+    <string name="open_photo">view it</string>
+    <string name="select_photo">select it</string>
+    <plurals name="add_chosen"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>
+    <plurals name="photos_refused"><item quantity="one">%d photo can’t stay in the gallery, as the app it comes from doesn’t allow it. Choose it in a tool instead.</item><item quantity="other">%d photos can’t stay in the gallery, as the app they come from doesn’t allow it. Choose them in a tool instead.</item></plurals>
+    <plurals name="photos_pushed_out"><item quantity="one">Android only remembers so many, so the oldest one left the gallery. Add a folder instead: it counts as one.</item><item quantity="other">Android only remembers so many, so the oldest %d left the gallery. Add a folder instead: it counts as one.</item></plurals>
+</resources>

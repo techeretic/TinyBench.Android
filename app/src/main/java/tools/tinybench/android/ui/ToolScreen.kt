@@ -233,20 +233,7 @@ private fun Editor(job: ToolJob, isWide: Boolean, view: (ViewedFile) -> Unit) {
                                 enabled = !job.isWorking, onClick = pickers.files,
                             )
                         } else {
-                            Pair(
-                                {
-                                    BlockButton(
-                                        stringResource(R.string.photos_title), it.testTag("add-photos"), R.drawable.ic_photo,
-                                        enabled = !job.isWorking, onClick = pickers.photos,
-                                    )
-                                },
-                                {
-                                    BlockButton(
-                                        stringResource(R.string.files), it.testTag("add-files"), R.drawable.ic_folder,
-                                        enabled = !job.isWorking, onClick = pickers.files,
-                                    )
-                                },
-                            )
+                            PhotoSources(pickers, !job.isWorking)
                         }
                         Note(hint(job))
                     }

@@ -71,10 +71,7 @@ fun ColumnScope.Beautifier(job: ToolJob) {
                     ScreenshotStyle.Ground.IMAGE -> {
                         val scope = rememberCoroutineScope()
                         val pickers = rememberPickers(listOf("image/*"), one = true) { picked -> scope.launch { job.pickBackground(picked[0]) } }
-                        Pair(
-                            { BlockButton(stringResource(R.string.photos_title), it, R.drawable.ic_photo, onClick = pickers.photos) },
-                            { BlockButton(stringResource(R.string.files), it, R.drawable.ic_folder, onClick = pickers.files) },
-                        )
+                        PhotoSources(pickers)
                         if (now.photo != null) AmountRow(stringResource(R.string.mark_blur), "${style.blur}", "beauty-blur", style.blur, 0..40) { now.set(style.copy(blur = it)) }
                         else Text(stringResource(R.string.background_hint), style = Theme.small, color = Theme.muted)
                     }
