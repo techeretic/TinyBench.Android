@@ -629,13 +629,7 @@ private fun Result(job: ToolJob, isWide: Boolean, use: (ToolKind) -> Unit, view:
         item {
             Column(Modifier.widthIn(max = Theme.readableWidth).padding(20.dp).navigationBarsPadding(), Arrangement.spacedBy(16.dp)) {
                 if (single != null) NameField(name, { name = it }, ::commitName)
-                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        facts(job.outputs),
-                        Modifier.weight(1f).testTag("result-facts"), style = Theme.body, color = Theme.ink,
-                    )
-                    Text(stringResource(R.string.zero_sent), style = Theme.bodyStrong, color = Theme.success)
-                }
+                Text(facts(job.outputs), Modifier.testTag("result-facts"), style = Theme.body, color = Theme.ink)
                 single?.note?.let { Note(it) }
                 single?.scans?.takeIf { it.isNotEmpty() }?.let { scans ->
                     Text(
