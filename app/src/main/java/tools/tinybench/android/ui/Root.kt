@@ -108,6 +108,7 @@ fun Root(model: AppModel) {
             Box(Modifier.padding(inside).fillMaxSize(), Alignment.TopCenter) {
                 when (model.place) {
                     Place.TOOLS -> ToolsPage(model.unfolded, { model.unfolded = if (it in model.unfolded) model.unfolded - it else model.unfolded + it }) { model.open(it) }
+                    Place.GALLERY -> GalleryPage(model.galleryView) { model.picked = it }
                     Place.FILES -> FilesPage { model.picked = it }
                     Place.SETTINGS -> SettingsPage()
                 }
@@ -123,6 +124,7 @@ fun Root(model: AppModel) {
 
 private val TABS = listOf(
     Triple(Place.TOOLS, R.string.tab_tools, R.drawable.ic_tools),
+    Triple(Place.GALLERY, R.string.gallery, R.drawable.ic_gallery),
     Triple(Place.FILES, R.string.tab_files, R.drawable.ic_folder),
     Triple(Place.SETTINGS, R.string.tab_settings, R.drawable.ic_settings),
 )
@@ -253,7 +255,7 @@ private fun FileBlock(@StringRes title: Int, @StringRes detail: Int, @DrawableRe
         Text(stringResource(detail), style = Theme.smallStrong, color = ink)
     }
 
-class Pickers(val photos: () -> Unit, val files: () -> Unit)
+class Pickers(val photos: () -> Unit, val files: () -> Unit, val gallery: () -> Unit)
 
 /** Android's own pickers. The app only gets what someone picks, so it needs no permission. */
 @Composable
@@ -262,7 +264,19 @@ fun rememberPickers(types: List<String>, one: Boolean = false, picked: (List<Uri
     val photo = rememberLauncherForActivityResult(PickVisualMedia()) { if (it != null) picked(listOf(it)) }
     val files = rememberLauncherForActivityResult(OpenMultipleDocuments()) { if (it.isNotEmpty()) picked(it) }
     val file = rememberLauncherForActivityResult(OpenDocument()) { if (it != null) picked(listOf(it)) }
-    return Pickers({ (if (one) photo else photos).launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { (if (one) file else files).launch(types.toTypedArray()) })
+    var showsGallery by rememberSaveable { mutableStateOf(false) }
+    if (showsGallery) GallerySheet(one, { showsGallery = false }) { showsGallery = false; picked(it) }
+    return Pickers({ (if (one) photo else photos).launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, { (if (one) file else files).launch(types.toTypedArray()) }, { showsGallery = true })
+}
+
+/** The three places a photo can come from. */
+@Composable
+fun PhotoSources(pickers: Pickers, enabled: Boolean = true, files: String = "add-files") = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Pair(
+        { BlockButton(stringResource(R.string.photos_title), it.testTag("add-photos"), R.drawable.ic_photo, enabled = enabled, onClick = pickers.photos) },
+        { BlockButton(stringResource(R.string.files), it.testTag(files), R.drawable.ic_folder, enabled = enabled, onClick = pickers.files) },
+    )
+    BlockButton(stringResource(R.string.gallery), Modifier.testTag("add-gallery"), R.drawable.ic_gallery, enabled = enabled, onClick = pickers.gallery)
 }
 
 /** "What do you want to do?" with the files someone picked or shared. Without any it is a text. */

@@ -5,8 +5,11 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +41,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -81,20 +86,34 @@ private fun BarButton(@StringRes text: Int, @DrawableRes symbol: Int, tag: Strin
 
 /** Comparing keeps the spot that was zoomed into. */
 @Composable
-private fun Photo(shown: File, name: String) {
+private fun Photo(shown: File, name: String) = ZoomPhoto(shown, name) {
     // Sharp when zoomed in, without the memory a full 48-megapixel photo needs.
-    val picture by produceState<Bitmap?>(null, shown) {
-        value = withContext(Dispatchers.Default) { runCatching { ImageFiles.picture(shown, 3000) }.getOrNull() } ?: value
-    }
+    withContext(Dispatchers.Default) { runCatching { ImageFiles.picture(shown, 3000) }.getOrNull() }
+}
+
+/** A picture to zoom into. [failed] is shown if there is none. Swipes are left to the screen around it until it is zoomed in. */
+@Composable
+fun ZoomPhoto(key: Any, name: String, failed: @Composable () -> Unit = { }, load: suspend () -> Bitmap?) {
+    var picture by remember { mutableStateOf<Bitmap?>(null) }
+    var hasFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(key) { val new = load(); hasFailed = new == null; if (new != null) picture = new }
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     Box(
         Modifier.fillMaxSize().background(Theme.sunken).clipToBounds()
             .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    scale = (scale * zoom).coerceIn(1f, 8f)
-                    val reach = Offset(size.width * (scale - 1) / 2, size.height * (scale - 1) / 2)
-                    offset = Offset((offset.x + pan.x).coerceIn(-reach.x, reach.x), (offset.y + pan.y).coerceIn(-reach.y, reach.y))
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        if (scale > 1f || event.changes.count { it.pressed } > 1) {
+                            val pan = event.calculatePan()
+                            scale = (scale * event.calculateZoom()).coerceIn(1f, 8f)
+                            val reach = Offset(size.width * (scale - 1) / 2, size.height * (scale - 1) / 2)
+                            offset = Offset((offset.x + pan.x).coerceIn(-reach.x, reach.x), (offset.y + pan.y).coerceIn(-reach.y, reach.y))
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             }
             .pointerInput(Unit) { detectTapGestures(onDoubleTap = { scale = if (scale > 1f) 1f else 3f; offset = Offset.Zero }) },
@@ -106,6 +125,7 @@ private fun Photo(shown: File, name: String) {
                 Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
             )
         }
+        if (hasFailed && picture == null) failed()
     }
 }
 

@@ -15,8 +15,9 @@ import tools.tinybench.android.desk.DeskJob
 import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.ToolJob
 import tools.tinybench.android.job.ToolKind
+import tools.tinybench.android.ui.GalleryView
 
-enum class Place { TOOLS, FILES, SETTINGS }
+enum class Place { TOOLS, GALLERY, FILES, SETTINGS }
 
 /** Where someone is in the app, and the job they have open. */
 class AppModel(app: Application) : AndroidViewModel(app) {
@@ -29,6 +30,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** The job of a tool that works on typed text. Only one of the two is open. */
     var desk by mutableStateOf<DeskJob?>(null)
         private set
+
+    /** What is chosen and open in the gallery. */
+    val galleryView = GalleryView()
 
     /** Files waiting for a tool to be chosen. */
     var picked by mutableStateOf<List<Uri>>(emptyList())

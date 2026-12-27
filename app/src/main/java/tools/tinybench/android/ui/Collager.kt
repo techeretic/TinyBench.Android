@@ -92,10 +92,7 @@ fun ColumnScope.Collager(job: ToolJob) {
         if (job.items.size < Collage.MOST) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.add_more_photos, job.items.size, Collage.MOST), Modifier.semantics { heading() }, style = Theme.smallStrong, color = Theme.ink)
-                Pair(
-                    { BlockButton(stringResource(R.string.photos_title), it, R.drawable.ic_photo, enabled = !job.isWorking, onClick = pickers.photos) },
-                    { BlockButton(stringResource(R.string.files), it, R.drawable.ic_folder, enabled = !job.isWorking, onClick = pickers.files) },
-                )
+                PhotoSources(pickers, !job.isWorking)
             }
         }
     }

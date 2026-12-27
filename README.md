@@ -145,9 +145,9 @@ straight on to the next tool.
 | | |
 |---|---|
 | 🚫 **No internet permission** | Android itself stops the app from sending anything |
-| 🔒 **No permissions at all** | It only sees the files you choose |
+| 🔒 **No permissions at all** | It only sees the files, photos and folders you choose |
 | 🙈 **No account, ads or analytics** | Nobody knows what you use it for |
-| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over. Only a Markdown draft and models you add are kept, until you delete them |
+| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over. Only a Markdown draft and models you add are kept, until you delete them. Gallery keeps no copies, and only remembers what you chose |
 
 `scripts/check-permissions.ps1` fails if a permission ever gets in.
 
@@ -180,7 +180,7 @@ In `app/src/main/java/tools/tinybench/android`:
 | `core/` | The tools' logic, with no screens |
 | `job/` | One job from files to results (`ToolJob`), the list of tools (`ToolKind`), saving and sharing |
 | `desk/` | Tools that take typed text: what each asks and makes (`Desk`), and one that is open (`DeskJob`) |
-| `ui/` | The look (`Theme`), the three tabs (`Root`), a tool's screen and the viewer |
+| `ui/` | The look (`Theme`), the four tabs (`Root`), the gallery, a tool's screen and the viewer |
 | `generated/` | Names, icons and colours from the iOS app and the website, made by `scripts/sync.ps1` |
 
 The pictures on this page come from `docs/art/art.html`. Run `scripts/make-art.ps1` after changing it.

@@ -16,6 +16,7 @@ Read `README.md` first. Rules that are easy to miss:
   A field for a link, code or anything that must stay as typed gets `isExact`, or the keyboard changes its capitals.
 - **A tool is done** when its logic has tests, lint passes, and someone has used it in the emulator, in light and dark, with a
   good file and a bad one. Then update `docs/PARITY.md`.
+- **Photos come in through `rememberPickers` and `PhotoSources`,** so every tool also has the gallery. `Gallery` stores nothing: it is the access Android keeps.
 - **State that must survive turning the phone** goes in `ToolJob` or `AppModel`, not in `remember`.
 - **Words:** plain and short, sentence case, in `strings.xml`. Errors say what to do next.
 - **Look:** square corners, 2dp ink rules, category colour for identity only.

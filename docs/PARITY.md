@@ -191,7 +191,8 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 86 ready, 0 to do, 21
 
 | Part | Android | Notes |
 |---|---|---|
-| Three tabs, tool screen, results, viewer | Ready | |
+| Tabs, tool screen, results, viewer | Ready | Four tabs, with Gallery, where iOS has three |
+| Gallery | Different | Not on iOS yet. Photos and folders someone chose, to look at and use in any tool that takes photos. Android remembers the access, so there are no copies and no permission |
 | Home screen | Different | Three blocks that unfold (PDF, Images, Text), so all fit on one screen. iOS shows all tiles at once, in two groups. PDF to Text and Image to Text are in Text here, and yellow |
 | Light and dark | Ready | |
 | Share sheet | Ready | Opens the app itself, as Android apps do |
