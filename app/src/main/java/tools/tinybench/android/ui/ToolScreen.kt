@@ -86,6 +86,7 @@ import tools.tinybench.android.core.PdfToImages.Resolution
 import tools.tinybench.android.job.Exporting
 import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.SearchablePdf
+import tools.tinybench.android.core.Upscaler
 import tools.tinybench.android.job.Backdrop
 import tools.tinybench.android.job.Shrink
 import tools.tinybench.android.job.SplitBy
@@ -103,7 +104,7 @@ fun ToolScreen(job: ToolJob, back: () -> Unit, startOver: () -> Unit, use: (Tool
         Modifier.background(Theme.background).takesDrops(if (job.kind.takesPdfs) ToolKind.PDF else "image/*", !job.isWorking && !job.isFinished, job::drop),
     ) {
         // A page that is being worked on needs all the room, and a phone on its side is too low.
-        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null || job.crop != null || job.comparing != null || job.collage != null || job.styling != null || job.picking != null || job.editing != null || job.cleaning != null)
+        val isEditing = !job.isFinished && (job.signing != null || job.redacting != null || job.arrangement != null || job.crop != null || job.comparing != null || job.collage != null || job.styling != null || job.picking != null || job.editing != null || job.cleaning != null || job.covering != null || job.posing != null)
         val isWide = !isEditing && maxWidth >= 700.dp && maxHeight >= 480.dp
         val side = minOf(460.dp, maxWidth * 0.46f)
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -159,6 +160,10 @@ private fun Controls(job: ToolJob, isWide: Boolean, modifier: Modifier, back: ()
         PhotoEditor(job)
     } else if (job.cleaning != null) {
         NoiseRemover(job)
+    } else if (job.covering != null) {
+        FaceCoverer(job)
+    } else if (job.posing != null) {
+        IdPhotoMaker(job)
     } else if (job.styling != null) {
         Beautifier(job)
     } else if (job.comparing != null) {
@@ -237,6 +242,7 @@ private fun Editor(job: ToolJob, isWide: Boolean, view: (ViewedFile) -> Unit) {
                         }
                         Note(hint(job))
                     }
+                    ModelsNeeded(job)
                     if (job.items.isNotEmpty() && job.kind !in listOf(ToolKind.MERGE, ToolKind.ORGANIZE, ToolKind.SIGN, ToolKind.REDACT)) Options(job)
                 }
             }
@@ -250,7 +256,7 @@ private fun Editor(job: ToolJob, isWide: Boolean, view: (ViewedFile) -> Unit) {
 
 /** The tool's own button, and what happens to the files. */
 @Composable
-fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+fun RunBar(job: ToolJob, run: () -> Unit = { job.run() }) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     if (job.isWorking) {
         if (job.items.size > 1 || job.part > 0) {
             LinearProgressIndicator({ (job.done + job.part) / job.items.size }, Modifier.fillMaxWidth(), Theme.ink, Theme.row)
@@ -261,7 +267,7 @@ fun RunBar(job: ToolJob) = Column(verticalArrangement = Arrangement.spacedBy(10.
         BlockButton(
             if (job.lock == ToolJob.Lock.LIMITS) stringResource(R.string.remove_limits) else if (job.kind == ToolKind.TILES && job.isOrdered) stringResource(R.string.join_photos) else pluralStringResource(job.kind.action, count, count),
             Modifier.testTag("run"), primary = true,
-            enabled = job.canRun, onClick = { job.run() },
+            enabled = job.canRun, onClick = run,
         )
     }
     if (!isLargeText) {
@@ -385,6 +391,7 @@ private fun Options(job: ToolJob) = Column(verticalArrangement = Arrangement.spa
             Choices(stringResource(R.string.convert_to), ImageFormat.entries, options.convertTo, { it.title }) { set(options.copy(convertTo = it)) }
             Note(R.string.convert_note)
         }
+        ToolKind.UPSCALE -> UpscaleOptions(job, ::set)
         ToolKind.TILES -> TilingOptions(job)
         ToolKind.MARK -> MarkOptions(job)
         ToolKind.RESIZE -> ResizeOptions(job, ::set)
@@ -482,6 +489,10 @@ fun JobRow(job: ToolJob, item: ToolJob.Item, isShown: Boolean, view: (ViewedFile
                     trouble != null -> stringResource(trouble)
                     state is ToolJob.State.Photo && job.kind == ToolKind.RESIZE && job.options.resized(state.summary.width, state.summary.height) != null -> {
                         val new = job.options.resized(state.summary.width, state.summary.height)!!
+                        stringResource(R.string.from_to_pixels, state.summary.width, state.summary.height, new.width, new.height)
+                    }
+                    state is ToolJob.State.Photo && job.kind == ToolKind.UPSCALE -> {
+                        val new = Upscaler.plan(state.summary.width, state.summary.height, job.options.times).to
                         stringResource(R.string.from_to_pixels, state.summary.width, state.summary.height, new.width, new.height)
                     }
                     state is ToolJob.State.Photo ->

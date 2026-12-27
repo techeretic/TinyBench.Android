@@ -67,6 +67,11 @@ import tools.tinybench.android.core.SearchablePdf
 import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.core.TextSummary
 import tools.tinybench.android.core.Workspace
+import tools.tinybench.android.core.IdPhoto
+import tools.tinybench.android.core.Model
+import tools.tinybench.android.core.Spot
+import tools.tinybench.android.core.SpotFinder
+import tools.tinybench.android.core.Upscaler
 
 /** A file to look at: something that was added, or a result with the photo it was made from. */
 data class ViewedFile(
@@ -176,6 +181,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     /** Other tools that can go on with the results. */
     val next get() = if (outputs.any { it.password != null }) emptyList() else ToolKind.fitting(outputs.map { it.mime }) - kind
     val canRun get() = !isWorking && items.size >= kind.fewest && items.all { it.isReady } && when (kind) {
+        ToolKind.COVER_FACES -> covering?.isLooking == false
+        ToolKind.UPSCALE -> missing.isEmpty()
+        ToolKind.ID_PHOTO -> posing != null
         ToolKind.SPLIT, ToolKind.ROTATE, ToolKind.PDF_TO_IMAGES, ToolKind.NUMBERS, ToolKind.WATERMARK -> (plan as? Plan.Count)?.let { it.count > 0 } == true
         ToolKind.ORGANIZE -> arrangement != null
         ToolKind.REDACT -> redacting?.items?.all?.isNotEmpty() == true
@@ -231,6 +239,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** What is cut from the one photo. */
     var crop by mutableStateOf<PhotoCrop?>(null)
+
+    /** The one face that becomes a passport photo. */
+    var posing by mutableStateOf<Posing?>(null)
+        private set
 
     /** The two photos that are compared. */
     var comparing by mutableStateOf<Comparing?>(null)
@@ -297,6 +309,59 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     /** Photos whose light and colors are changed. */
     val editing get() = editor?.takeIf { it.photos.isNotEmpty() }
     private val cleaner = if (kind == ToolKind.REMOVE_NOISE) Cleaning(scope) { problem = Problem(describe(it)) } else null
+    private val shelf = ModelShelf.of(context)
+    private val coverer = if (kind == ToolKind.COVER_FACES) Covering(scope, shelf) { problem = Problem(describe(it)) } else null
+    /** Photos in which faces are covered. */
+    val covering get() = coverer?.takeIf { it.photos.isNotEmpty() }
+
+    /** Models that this tool needs, and that nobody has given to the app yet. */
+    val missing: List<Model> get() = when (kind) {
+        ToolKind.COVER_FACES -> if (coverer?.findsPlates == true) listOf(Model.FACES, Model.PLATES) else listOf(Model.FACES)
+        ToolKind.UPSCALE -> listOf(options.upscaler.model)
+        ToolKind.ID_PHOTO -> listOf(Model.FACES)
+        else -> emptyList()
+    }.filter { it !in shelf.ready }
+
+    /** Takes a model that someone downloaded, and goes on with what was waiting for it. */
+    suspend fun takeModel(uri: Uri, wanted: Model) {
+        try {
+            val taken = shelf.take(uri, context.contentResolver)
+            if (taken != wanted) problem = Problem(R.string.other_model)
+            coverer?.look()
+            if (kind == ToolKind.ID_PHOTO && posing == null && missing.isEmpty()) items.firstOrNull { it.state is State.Photo }?.let { pose(it) }
+        } catch (e: ModelShelf.Problem) {
+            problem = Problem(
+                when (e.kind) {
+                    ModelShelf.Problem.Kind.UNREADABLE -> R.string.cant_read
+                    ModelShelf.Problem.Kind.WRONG_FILE -> R.string.wrong_model
+                    ModelShelf.Problem.Kind.NO_ROOM -> R.string.no_room_for_model
+                },
+            )
+        }
+    }
+
+    /** For a photo that was chosen before the model was there. */
+    private fun pose(item: Item) {
+        val file = item.file ?: return
+        val state = item.state
+        update(item.id) { it.copy(state = State.Reading) }
+        scope.launch {
+            try {
+                val found = findFace(file)
+                update(item.id) { it.copy(state = state) }
+                if (items.any { it.id == item.id }) posing = Posing(found)
+            } catch (e: ImageProblem) {
+                update(item.id) { it.copy(state = State.Failed(describe(e))) }
+            }
+        }
+    }
+
+    private suspend fun findFace(file: File): IdPhoto.Found = withContext(Dispatchers.Default) {
+        if (!ImageFiles.fits(ImageFiles.inspect(file), BackgroundRemover.LONGEST, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+        val photo = ImageFiles.picture(file, BackgroundRemover.LONGEST)
+        SpotFinder(shelf.file(Model.FACES), Spot.Kind.FACE).use { finder -> BackgroundRemover(context).use { IdPhoto.find(photo, finder, it) { ensureActive() } } }
+    }
+
     /** Photos that lose their noise. */
     val cleaning get() = cleaner?.takeIf { it.photos.isNotEmpty() }
     private var running: Job? = null
@@ -318,6 +383,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             crop = null
             picking = null
             styling = null
+            posing = null
             preview = null
             foundInfo = null
             forgetPassword()
@@ -353,12 +419,14 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                     if (!fits(ImageFiles.inspect(file))) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
                     ImageFiles.picture(file)
                 } else null
+                val face = if (kind == ToolKind.ID_PHOTO && missing.isEmpty()) findFace(file) else null
                 val says = if (kind == ToolKind.PDF_INFO) withContext(Dispatchers.IO) { PdfInfo.read(file) } else null
                 // Before the photo counts as read, or the others would go on without it.
                 if (collaging != null && state is State.Photo) smallCopies[item.id] = withContext(Dispatchers.IO) { ImageFiles.picture(file, COLLAGED) }
                 update(item.id) { it.copy(file = file, state = state) }
                 if (kind == ToolKind.COMPARE) compare()
                 if (shot != null && items.any { it.id == item.id }) styling = Styling(scope, name, shot) { problem = Problem(describe(it)) }
+                if (face != null && items.any { it.id == item.id }) posing = Posing(face)
                 if (pointed != null && items.any { it.id == item.id }) picking = pointed
                 if (kind == ToolKind.RESIZE && state is State.Photo && options.wide.isEmpty() && options.tall.isEmpty()) {
                     options = options.copy(wide = "${(state.summary.width / 2).coerceAtLeast(1)}", tall = "${(state.summary.height / 2).coerceAtLeast(1)}")
@@ -382,6 +450,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 throw e
             } catch (e: PdfProblem) {
                 update(item.id) { it.copy(state = State.Failed(describe(e))) }
+            } catch (e: ImageProblem) {
+                val reason = if (kind == ToolKind.ID_PHOTO && e.kind != ImageProblem.Kind.UNREADABLE) describe(e) else R.string.cant_read
+                update(item.id) { it.copy(state = State.Failed(reason)) }
             } catch (_: Exception) { // Other apps' files can fail in any way.
                 update(item.id) { it.copy(state = State.Failed(R.string.cant_read)) }
             }
@@ -421,11 +492,12 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     /** Shows all photos at once, in the order they were picked in. */
     private suspend fun gather() {
-        if (editor == null && cleaner == null || items.any { it.state == State.Reading } || editing != null || cleaning != null) return
+        if (editor == null && cleaner == null && coverer == null || items.any { it.state == State.Reading } || editing != null || cleaning != null || covering != null) return
         val ready = items.filter { it.state is State.Photo && it.file != null }
         if (ready.isEmpty()) return
         fun size(item: Item) = (item.state as State.Photo).summary
         editor?.add(ready.map { Editing.Photo(it.id, it.file!!, it.name, PhotoCrop(size(it).width, size(it).height)) })
+        coverer?.add(ready.map { Covering.Photo(it.id, it.file!!, it.name, size(it).width, size(it).height) })
         val speeds = if (cleaner != null) withContext(Dispatchers.IO) { ready.map { NoiseMix.isoOf(it.file!!) } } else emptyList()
         cleaner?.takeIf { it.photos.isEmpty() }?.add(ready.mapIndexed { index, it -> Cleaning.Photo(it.id, it.file!!, it.name, size(it).width, size(it).height, speeds[index]) })
         // The list of files isn't seen any more, so a file that can't be read has to be told about.
@@ -463,6 +535,23 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         val now = styling ?: return
         val made = now.make()
         show(listOf(withContext(Dispatchers.IO) { try { picture(made, FileName.adding("styled", now.name)) } finally { made.recycle() } }))
+    }
+
+    /** The photo at the size of the document, and copies of it on a sheet. Nothing else about the photo comes along. */
+    private suspend fun saveIdPhoto() {
+        val now = posing ?: return
+        val (document, sheet) = now.document to now.sheet
+        val made = withContext(Dispatchers.IO) {
+            fun jpeg(picture: Bitmap, name: String) = picture(picture, name, ImageFormat.JPEG, 95) { file -> file.writeBytes(IdPhoto.withDensity(file.readBytes())) }
+            val one = now.make()
+            try {
+                listOfNotNull(
+                    jpeg(one, "${document.slug}-photo"),
+                    if (sheet == IdPhoto.Sheet.NONE) null else IdPhoto.sheet(one, sheet).first.let { all -> try { jpeg(all, "${document.slug}-sheet-${sheet.slug}").copy(note = R.string.print_actual_size) } finally { all.recycle() } },
+                )
+            } finally { one.recycle() }
+        }
+        show(made)
     }
 
     private suspend fun saveCollage() {
@@ -553,6 +642,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 when {
                     kind == ToolKind.COMPARE -> saveComparison()
                     kind == ToolKind.BEAUTIFY -> saveScreenshot()
+                    kind == ToolKind.ID_PHOTO -> saveIdPhoto()
                     kind == ToolKind.PICK_COLORS -> saveColors()
                     kind == ToolKind.COLLAGE -> saveCollage()
                     kind == ToolKind.TILES && chosen.tiling.mode == Tiling.Mode.JOIN -> joinPhotos(chosen.tiling)
@@ -568,6 +658,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             } finally {
                 started?.close()
                 started = null
+                upscaler?.close()
+                upscaler = null
                 isWorking = false
                 cleaning?.load()
             }
@@ -633,9 +725,10 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     }
 
     /** Saves a picture that isn't made from one photo, so no details of a photo come along. */
-    private fun picture(made: Bitmap, name: String, format: ImageFormat = ImageFormat.PNG, quality: Int = 92): Output {
+    private fun picture(made: Bitmap, name: String, format: ImageFormat = ImageFormat.PNG, quality: Int = 92, finish: (File) -> Unit = {}): Output {
         val file = workspace.newFile("$name.${format.extension}")
         ImageFiles.write(made, file, format, quality)
+        finish(file)
         return Output(file, format.mime, runCatching { ImageFiles.picture(file, PREVIEW) }.getOrNull(), image = ImageFiles.inspect(file))
     }
 
@@ -808,6 +901,8 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     // Starting it takes longer than using it, so it stays for the next photo.
     private var started: BackgroundRemover? = null
     private fun remover() = started ?: BackgroundRemover(context).also { started = it }
+    private var upscaler: Upscaler? = null
+    private fun upscaler(kind: Upscaler.Kind) = upscaler ?: Upscaler(kind, shelf.file(kind.model)).also { upscaler = it }
 
     private fun words(item: Item, file: File, options: ToolOptions, goOn: (Float) -> Unit): Output {
         if (!ImageFiles.fits((item.state as State.Photo).summary, PhotoText.LONGEST, memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
@@ -861,6 +956,27 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val picture = editor?.let { all -> all.make(all.photos.first { it.id == item.id }) } ?: cleaner!!.let { all -> all.make(all.photos.first { it.id == item.id }) }
                 format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
                 made = workspace.newFile(FileName.unique(FileName.adding(if (editor != null) "edited" else "denoised", item.name), format.extension, taken))
+                try { ImageFiles.save(picture, file, made, format, options.finish) } finally { picture.recycle() }
+            }
+            ToolKind.COVER_FACES -> {
+                if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                val picture = coverer!!.let { all -> all.make(all.photos.first { it.id == item.id }) }
+                format = ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
+                made = workspace.newFile(FileName.unique(FileName.adding("blurred", item.name), format.extension, taken))
+                // Who wants to hide a face doesn't want to say where it was.
+                try { ImageFiles.write(picture, made, format, 92) } finally { picture.recycle() }
+            }
+            ToolKind.UPSCALE -> {
+                val plan = Upscaler.plan(image.width, image.height, options.times)
+                // Of a photo that is larger than that, only a smaller copy would be left.
+                if (plan.isCapped && plan.to.width <= image.width) throw ImageProblem(ImageProblem.Kind.ALREADY_LARGE)
+                if (!fits(image.copy(width = plan.to.width, height = plan.to.height))) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
+                val me = currentCoroutineContext()
+                val photo = ImageFiles.picture(file)
+                val picture = try { upscaler(options.upscaler).enlarge(photo, plan) { me.ensureActive(); part = it } } finally { photo.recycle() }
+                format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
+                made = workspace.newFile(FileName.unique(FileName.adding("${options.times}x", item.name), format.extension, taken))
+                if (plan.isCapped) note = R.string.upscale_capped
                 try { ImageFiles.save(picture, file, made, format, options.finish) } finally { picture.recycle() }
             }
             ToolKind.MARK -> {
@@ -960,6 +1076,9 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         ImageProblem.Kind.NO_TILES -> R.string.no_tiles
         ImageProblem.Kind.ALL_EMPTY -> R.string.all_empty
         ImageProblem.Kind.NO_GRAPHICS -> R.string.no_graphics
+        ImageProblem.Kind.NO_FACE -> R.string.no_face
+        ImageProblem.Kind.MODEL_FAILED -> R.string.model_failed
+        ImageProblem.Kind.ALREADY_LARGE -> R.string.already_large
     }
 
     private fun describe(e: PdfProblem) = when (e.kind) {

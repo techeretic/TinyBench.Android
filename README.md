@@ -1,5 +1,5 @@
-<p align="center"><img src="docs/images/hero.png" alt="TinyBench.Tools for Android. Your files stay home. 83 tools that run on your phone. No account, no ads, no uploads. 0 bytes sent."></p>
-<p align="center"><img src="docs/images/badges.png" alt="Android 10 and up. 83 tools. 0 permissions. Kotlin and Compose. 0 bytes sent."></p>
+<p align="center"><img src="docs/images/hero.png" alt="TinyBench.Tools for Android. Your files stay home. 86 tools that run on your phone. No account, no ads, no uploads. 0 bytes sent."></p>
+<p align="center"><img src="docs/images/badges.png" alt="Android 10 and up. 86 tools. 0 permissions. Kotlin and Compose. 0 bytes sent."></p>
 
 <p align="center">
   <a href="https://tinybench.tools"><b>Website</b></a> ·
@@ -13,11 +13,11 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 83 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.1.0, not released yet.** All 86 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
-<p align="center"><img src="docs/images/tools.png" alt="All 83 tools by group: 15 PDF, 17 Images, 9 Text, 7 Utilities, 7 Security, 6 Design and 22 Developer. They are listed below."></p>
+<p align="center"><img src="docs/images/tools.png" alt="All 86 tools by group: 15 PDF, 20 Images, 9 Text, 7 Utilities, 7 Security, 6 Design and 22 Developer. They are listed below."></p>
 
 <details>
 <summary><b>What each tool does</b></summary>
@@ -59,6 +59,11 @@ TinyBench's tools as a native Android app, with no web views. It follows
 | **Favicon Generator** | Makes the icons of a website from a letter or a picture |
 | **Image Color Picker** | Gives the code of any color in a photo, and its main colors |
 | **Background Remover** | Cuts out people and things |
+| **Blur Faces & Plates** ⬇️ | Finds and covers faces and license plates before you share a photo |
+| **Image Upscaler** ⬇️ | Makes photos and drawings 2 or 4 times larger |
+| **Passport & ID Photo Maker** ⬇️ | Makes a photo at the right size for seven documents, with a sheet to print |
+
+⬇️ Needs a small model (0.2 to 5 MB) that isn’t in the app. The tool links to it, your browser downloads it, and you choose the file once.
 
 | 🟨 Text | |
 |---|---|
@@ -142,7 +147,7 @@ straight on to the next tool.
 | 🚫 **No internet permission** | Android itself stops the app from sending anything |
 | 🔒 **No permissions at all** | It only sees the files, photos and folders you choose |
 | 🙈 **No account, ads or analytics** | Nobody knows what you use it for |
-| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over. Only a Markdown draft is kept, until you delete it. Gallery keeps no copies, and only remembers what you chose |
+| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over. Only a Markdown draft and models you add are kept, until you delete them. Gallery keeps no copies, and only remembers what you chose |
 
 `scripts/check-permissions.ps1` fails if a permission ever gets in.
 
@@ -166,6 +171,7 @@ powershell -File scripts\check-permissions.ps1
 | PDFs | [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android), and Android's own reader. [Why, and what is weak](docs/PDF.md) |
 | Text in photos | [Tesseract](https://github.com/tesseract-ocr/tesseract), on the phone |
 | Backgrounds | [U2-Net](https://github.com/xuebinqin/U-2-Net) (the small model) with [ONNX Runtime](https://github.com/microsoft/onnxruntime), on the phone |
+| Faces, plates, larger photos | [YuNet and LPD-YuNet](https://github.com/opencv/opencv_zoo) and [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), as models that people download |
 
 In `app/src/main/java/tools/tinybench/android`:
 
@@ -185,5 +191,5 @@ The pictures on this page come from `docs/art/art.html`. Run `scripts/make-art.p
 > Release the App Bundle (`gradlew bundleRelease`), not the APK. A phone then downloads only its own part, about **26 MB** by
 > estimate. One APK for every kind of processor is about 160 MB, because of Tesseract and ONNX Runtime.
 
-Larger models are for later, as an optional download: see
+Models for three tools are an optional download, and never in the app: `core/Model.kt` lists them. Other and larger ones are for later: see
 [the issue about larger models](https://github.com/techeretic/TinyBench.Android/issues/1).

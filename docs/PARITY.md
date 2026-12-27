@@ -33,7 +33,7 @@ Compared with TinyBench.iOS `0f4a61a` (its README, `ToolKind` and screens), on 2
 
 ## Every tool on the website
 
-All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 83 ready, 0 to do, 24 that need a decision. None is known not to fit a phone.
+All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 86 ready, 0 to do, 21 that need a decision. None is known not to fit a phone.
 
 ### PDF
 
@@ -68,14 +68,14 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 83 ready, 0 to do, 24
 | Image Converter | **Ready** | Date, camera and location come along. Also opens HEIC and RAW itself, where the website sends you to HEIC & RAW Converter |
 | Object Eraser | Needs a decision | Needs a new model, as a large or optional download |
 | Portrait Blur | Needs a decision | Needs a new model, as a large or optional download |
-| Blur Faces & Plates | Needs a decision | Needs a new model, as a large or optional download |
-| Image Upscaler | Needs a decision | Needs a new model, as a large or optional download |
+| Blur Faces & Plates | **Ready** | The browser downloads the models, as the app has no internet, and people choose the file. Looks for faces by itself, without a button. Works by hand without a model. Leaves out “plates” that are larger than the part of the photo they were found in. Saves at the full size, where the website stops at 16 megapixels |
+| Image Upscaler | **Ready** | The model is downloaded as for Blur Faces & Plates. Takes several images. Photos keep their date, camera and location. An image that is already 16 megapixels is refused, where the website makes it smaller |
 | Photo Noise Remover | **Ready** | Only the website’s Classic mode. Its AI mode needs a model to be downloaded: see the decision list. Works and saves with 8 bits per color, and of camera RAW files uses the picture that the camera put in them |
 | Fit This Upload | **Ready** | Takes several photos at once. Without the switch, no details are kept |
 | Image Resizer | **Ready** | Date, camera and location come along, as in the app's other photo tools. The website leaves them out |
 | Photo Editor | **Ready** | Android can’t save AVIF on every phone this app runs on, so that is left out. Photos keep their date, camera and location, which the website takes out unless asked |
 | Collage Maker | **Ready** | Two fingers make a photo larger. Buttons and screen reader actions replace the website’s keys. A file that can’t be read is left out |
-| Passport & ID Photo Maker | Needs a decision | Needs a new model, as a large or optional download |
+| Passport & ID Photo Maker | **Ready** | The model that finds the face is downloaded as for Blur Faces & Plates. The one that cuts out the person is in the app. The same seven documents and checks. Saves the photo and the sheet together |
 | Add Text & Watermark to Images | **Ready** | Uses this phone’s own fonts. Two lines at most. Photos keep their date, camera and location, which the website takes out |
 | Image Compare | **Ready** | Compares at up to 8.3 megapixels, as much as a 4K screen, to fit in memory. The website goes up to 16. Saves both pictures at once |
 | Image Splitter | **Ready** | Splits several photos at once. Makes separate files instead of a ZIP, and at most 1000 frames. Names say “part 1” or “row 1, column 2” |

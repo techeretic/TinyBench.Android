@@ -1,15 +1,17 @@
 # Runs every check: build, unit tests, lint, the emulator tests split over all running emulators, and the permissions.
 #   powershell -File scripts/check.ps1            add -Release to build the release app too
-# Start emulators first: scripts/emulators.ps1. Phones are never used.
-param([switch]$Release)
+# Start emulators first: scripts/emulators.ps1. Phones are never used. If tests time out, use emulators that have
+# just started: after a few days they get slow. Only some of them: -Only emulator-5560,emulator-5562
+param([switch]$Release, [string]$Only)
 . (Join-Path $PSScriptRoot 'env.ps1')
 . (Join-Path $PSScriptRoot 'device.ps1')
 Set-Location $Repo
 $start = Get-Date; $bad = 0
 function Took { '[{0}s]' -f [int]((Get-Date) - $start).TotalSeconds }
-$devices = @(Get-Emulators)
+$devices = @(Get-Emulators | Where-Object { -not $Only -or $_ -in ($Only -split ",") })
 if (-not $devices) { 'No emulator is running. Start some: scripts/emulators.ps1'; exit 1 }
 
+& (Join-Path $PSScriptRoot "get-models.ps1")
 if (-not (Invoke-Gradle ':app:assembleDebug', ':app:assembleDebugAndroidTest')) { 'BUILD FAILED'; exit 1 }
 "$(Took) built"
 $app = Get-Apk debug; $test = Get-Apk androidTest\debug

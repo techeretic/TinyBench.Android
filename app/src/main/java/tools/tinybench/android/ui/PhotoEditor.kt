@@ -167,7 +167,7 @@ fun CompareButton(isOn: Boolean, change: (Boolean) -> Unit) {
 
 /** Which of several photos is shown. All of them get the same changes. */
 @Composable
-fun PhotoChooser(chosen: Int, names: List<String>, choose: (Int) -> Unit) {
+fun PhotoChooser(chosen: Int, names: List<String>, choose: (Int) -> Unit, note: Int = R.string.same_edits) {
     if (names.size < 2) return
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -175,7 +175,7 @@ fun PhotoChooser(chosen: Int, names: List<String>, choose: (Int) -> Unit) {
             SymbolButton(R.drawable.ic_back, R.string.previous_photo, chosen > 0) { choose(chosen - 1) }
             SymbolButton(R.drawable.ic_next, R.string.next_photo, chosen < names.size - 1) { choose(chosen + 1) }
         }
-        Text(stringResource(R.string.same_edits), style = Theme.small, color = Theme.muted)
+        Text(stringResource(note), style = Theme.small, color = Theme.muted)
     }
 }
 

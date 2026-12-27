@@ -9,6 +9,8 @@ android {
         // Each class of tests on its own core.
         unitTests.all { it.maxParallelForks = 8 }
     }
+    // The models that people download are only in the tests. scripts/get-models.ps1 gets them.
+    sourceSets.getByName("androidTest").assets.directories.add(rootProject.file("build/models").path)
     namespace = "tools.tinybench.android"
     compileSdk = 36
     buildToolsVersion = "36.1.0"

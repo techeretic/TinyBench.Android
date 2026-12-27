@@ -18,6 +18,7 @@ import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.Resizing
 import tools.tinybench.android.core.SplitWay
 import tools.tinybench.android.core.TurnWhich
+import tools.tinybench.android.core.Upscaler
 import tools.tinybench.android.core.Watermark
 import tools.tinybench.android.desk.BarcodeMaker
 import tools.tinybench.android.desk.Base64Tool
@@ -172,6 +173,9 @@ enum class ToolKind(
     MARK("add-text-watermark", R.string.mark_headline, R.string.mark_summary, R.string.mark_tagline, R.plurals.mark_photos),
     PICK_COLORS("image-color-picker", R.string.pick_headline, R.string.pick_summary, R.string.pick_tagline, R.plurals.save_colors, takesOne = true),
     EDIT_PHOTO("photo-editor", R.string.editor_headline, R.string.editor_summary, R.string.editor_tagline, R.plurals.save_edited),
+    COVER_FACES("blur-faces", R.string.faces_headline, R.string.faces_summary, R.string.faces_tagline, R.plurals.save_covered),
+    UPSCALE("image-upscaler", R.string.upscale_headline, R.string.upscale_summary, R.string.upscale_tagline, R.plurals.upscale_photos),
+    ID_PHOTO("id-photo", R.string.id_headline, R.string.id_summary, R.string.id_tagline, R.plurals.save_id_photo, takesOne = true),
     REMOVE_NOISE("photo-noise-remover", R.string.noise_headline, R.string.noise_summary, R.string.noise_tagline, R.plurals.remove_noise),
     BEAUTIFY("screenshot-beautifier", R.string.beauty_headline, R.string.beauty_summary, R.string.beauty_tagline, R.plurals.save_screenshot, takesOne = true),
     FAVICON("favicon-generator", R.string.favicon_headline, R.string.favicon_summary, R.string.favicon_tagline, FaviconMaker),
@@ -350,6 +354,9 @@ data class ToolOptions(
     val mostTall: String = "",
     val mostKilobytes: String = "500",
     val keepsDetails: Boolean = false,
+    val upscaler: Upscaler.Kind = Upscaler.Kind.PHOTO,
+    /** How many times as wide and as tall. */
+    val times: Int = 4,
 ) {
     val split: SplitWay get() = when (splitBy) {
         SplitBy.PAGE -> SplitWay.EveryPage
