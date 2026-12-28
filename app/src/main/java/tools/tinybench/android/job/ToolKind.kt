@@ -1,5 +1,6 @@
 package tools.tinybench.android.job
 
+import android.content.res.Resources
 import android.graphics.Color
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
@@ -243,6 +244,8 @@ enum class ToolKind(
     constructor(slug: String, headline: Int, summary: Int, tagline: Int, desk: Desk) : this(slug, headline, summary, tagline, 0, desk = desk)
 
     val tool: SiteTool = Catalog.tools.first { it.slug == slug }
+    /** Its headline on one line. */
+    fun name(say: Resources) = say.getString(headline).replace('\n', ' ')
     /** Its group and colour. The site and iOS keep the two that make text with PDF and Images. */
     val category get() = if (makesText) "text" else tool.category
 

@@ -106,7 +106,7 @@
     <string name="svg_before">Before</string>
     <string name="svg_after">After</string>
     <string name="no_svg_preview">There is no preview, as Android System WebView is missing or turned off.</string>
-    <string name="about_addresses">For CSS, in url("…"), or for the src of an image. The plain data URI is usually smaller than Base64. Share and Save to Files give the SVG itself.</string>
+    <string name="about_addresses">For CSS, in url(\"…\"), or for the src of an image. The plain data URI is usually smaller than Base64. Share and Save to Files give the SVG itself.</string>
     <string name="svg_doctype">Remove doctype</string>
     <string name="svg_declaration">Remove XML declaration</string>
     <string name="svg_comments">Remove comments</string>
@@ -148,7 +148,7 @@
     <string name="xml_only_end">&lt;/%s&gt; closes something that was never opened.</string>
     <string name="xml_wrong_end">&lt;/%1$s&gt; is here, but &lt;%2$s&gt; has to be closed first.</string>
     <string name="xml_bad_name">“%s” can’t be here. Write &amp;lt; if you mean the sign &lt;.</string>
-    <string name="xml_no_equals">“%s” needs a value, such as name="value".</string>
+    <string name="xml_no_equals">“%s” needs a value, such as name=\"value\".</string>
     <string name="xml_no_quotes">The value of “%s” needs quotes around it.</string>
     <string name="xml_no_space">There has to be a space before “%s”.</string>
     <string name="xml_less">The value of “%s” has a &lt; in it. Write &amp;lt; instead.</string>
@@ -157,7 +157,7 @@
     <string name="xml_entity">“%s” isn’t known in XML. Write the character itself.</string>
     <string name="xml_outside">There is text outside of the first tag. Remove it.</string>
     <string name="xml_second_root">There is a second outer tag. XML can have only one, around everything.</string>
-    <string name="xml_prefix">The prefix “%1$s” isn’t explained. Add xmlns:%1$s="…" to the first tag.</string>
+    <string name="xml_prefix">The prefix “%1$s” isn’t explained. Add xmlns:%1$s=\"…\" to the first tag.</string>
     <string name="xml_comment">A comment can’t have two dashes next to each other in it.</string>
     <string name="xml_sign">“%s” isn’t allowed here.</string>
     <string name="xml_deep">It has too many tags inside each other for this app.</string>

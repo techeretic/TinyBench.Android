@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -79,7 +79,7 @@ fun ColumnScope.PhotoEditor(job: ToolJob) {
     }
     var part by rememberSaveable { mutableStateOf(Part.LOOKS) }
     PhotoStudio(job, { EditStage(now) }) {
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             TextButton({ now.crop(true) }, Modifier.testTag("open-crop"), enabled = !job.isWorking && now.plain != null, shape = RectangleShape) { Text(stringResource(R.string.crop_and_rotate), style = Theme.action, color = Theme.ink) }
             CompareButton(now.isComparing, now::compare)
             TextButton({ now.reset() }, Modifier.testTag("reset-edit"), enabled = !now.edit.isNeutral || now.table != null, shape = RectangleShape) { Text(stringResource(R.string.reset), style = Theme.action) }

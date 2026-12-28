@@ -269,7 +269,7 @@ fun RowScope.ActionTile(
         Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally,
     ) {
         Icon(painterResource(symbol), null, tint = ink)
-        Text(stringResource(name), style = Theme.smallStrong, color = ink)
+        WordText(stringResource(name), Theme.smallStrong, ink)
     }
     menu()
 }

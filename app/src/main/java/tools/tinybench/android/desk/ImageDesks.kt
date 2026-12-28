@@ -39,7 +39,7 @@ object FaviconMaker : Desk() {
         if (!isPicture && text.isEmpty()) return Made(listOf(Block.Note(work.say.getString(R.string.icon_no_text))))
         val icon = Favicon(text, photo, answers[face], answers[isBold], answers[shapes.getValue(isPicture)], answers[ink], answers[ground], answers[paddings.getValue(isPicture)])
         work.goOn()
-        val files = icon.files(answers[site].trim()).map { (name, bytes) -> MadeFile(name, TYPES.getValue(name.substringAfterLast('.')), bytes) }
+        val files = icon.files(answers[site].trim(), work.say.getString(R.string.icon_readme)).map { (name, bytes) -> MadeFile(name, TYPES.getValue(name.substringAfterLast('.')), bytes) }
         return Made(
             listOf(
                 Block.Picture(sizes(icon), work.say.getString(R.string.icon_preview)),

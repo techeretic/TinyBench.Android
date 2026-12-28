@@ -14,6 +14,7 @@ import java.util.Locale
 import kotlin.math.min
 import kotlin.math.roundToInt
 import tools.tinybench.android.R
+import tools.tinybench.android.job.Terms
 import tools.tinybench.android.core.ImageFiles
 import tools.tinybench.android.core.ImageProblem
 import tools.tinybench.android.core.ImageResizer
@@ -134,7 +135,7 @@ object InvoiceMaker : Desk() {
             Block.Row(say.getString(R.string.paper_total), money(totals.total), "total"),
         )
         fun safe(text: String) = text.replace(Regex("[^\\p{L}\\p{N}_.-]+"), "-").trim('-').take(40)
-        val name = listOf("invoice", safe(invoice.number), safe(invoice.to.name)).filter { it.isNotEmpty() }.joinToString("-")
+        val name = listOf(Terms(say).of("invoice"), safe(invoice.number), safe(invoice.to.name)).filter { it.isNotEmpty() }.joinToString("-")
         val sheets = say.getQuantityString(R.plurals.pages, paper.count, paper.count)
         return Made(
             listOf(Block.Rows(say.getString(R.string.sums), rows), Block.Picture(paper.picture(0, 2f), say.getString(R.string.invoice_preview, invoice.number), isPage = true), Block.Note("$sheets. ${say.getString(R.string.invoice_kept)}")),

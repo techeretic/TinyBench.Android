@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.util.Base64
+import tools.tinybench.android.core.Say
 
 /** What a certificate, or a request for one, says. Nothing here checks whether that is true. */
 data class Certificate(
@@ -15,9 +16,9 @@ data class Certificate(
         val common get() = parts.firstOrNull { it.first == "CN" }?.second
         override fun toString() = parts.joinToString(", ") { "${it.first}=${it.second}" }
     }
-    data class Extension(val id: String, val name: String, val isCritical: Boolean, /** Empty if it can't be read. */ val lines: List<String>)
+    data class Extension(val id: String, val name: String, val isCritical: Boolean, /** Empty if it can't be read. */ val lines: List<String>, /** May sign other certificates. */ val isAuthority: Boolean = false)
 
-    val isAuthority get() = extensions.firstOrNull { it.id == "2.5.29.19" }?.lines?.firstOrNull() == IS_AUTHORITY
+    val isAuthority get() = extensions.any { it.isAuthority }
 
     sealed interface Found {
         data class Read(val certificate: Certificate) : Found
@@ -26,7 +27,7 @@ data class Certificate(
     }
 
     /** One part of the data: what kind it is, how long, and what is in it (DER). */
-    private class Node(val all: ByteArray, val at: Int) {
+    private class Node(val all: ByteArray, val at: Int, val say: Say) {
         val tag: Int; val group: Int; val start: Int; val end: Int
 
         init {
@@ -45,7 +46,7 @@ data class Certificate(
         val value get() = all.copyOfRange(start, end)
         val text get() = String(value)
         val inside: List<Node> get() = inside(0)
-        fun inside(skip: Int): List<Node> { val found = mutableListOf<Node>(); var place = start + skip; while (place < end) { val node = Node(all, place); require(node.end <= end); found += node; place = node.end }; return found }
+        fun inside(skip: Int): List<Node> { val found = mutableListOf<Node>(); var place = start + skip; while (place < end) { val node = Node(all, place, say); require(node.end <= end); found += node; place = node.end }; return found }
         fun isMarked(number: Int) = group == 2 && tag == number
 
         val id: String get() {
@@ -59,7 +60,7 @@ data class Certificate(
             }
             return parts.joinToString(".")
         }
-        val name get() = id.let { NAMES[it] ?: it }
+        val name get() = id.let { id -> NAMES[id]?.let { say.of(it) } ?: id }
         val number get() = value.dropWhile { it == 0.toByte() }.ifEmpty { listOf(0.toByte()) }.toByteArray()
         val words get() = when (tag) { 12 -> text; 30 -> String(value, Charsets.UTF_16BE); 28 -> String(value, Charsets.UTF_32BE); else -> String(value, Charsets.ISO_8859_1) }
 
@@ -73,7 +74,7 @@ data class Certificate(
 
     companion object {
         /** All in a text: a whole chain, or Base64 without its first and last line. Null if there is nothing like that. */
-        fun find(text: String): List<Found>? {
+        fun find(text: String, say: Say = Say.English): List<Found>? {
             val parts = Regex("-----BEGIN ([A-Z0-9 ]+)-----([\\s\\S]*?)-----END \\1-----").findAll(text).map { it.groupValues[1] to it.groupValues[2] }.toList().ifEmpty {
                 val bare = text.filterNot(Char::isWhitespace)
                 if (bare.isEmpty() || !Regex("[A-Za-z0-9+/=_-]+").matches(bare)) return null
@@ -83,7 +84,7 @@ data class Certificate(
                 if ("PRIVATE KEY" in label) return@map Found.PrivateKey
                 try {
                     val plain = content.lines().filterNot { Regex("[A-Za-z-]+:.*").matches(it.trim()) }.joinToString("").filterNot(Char::isWhitespace).trimEnd('=').replace('-', '+').replace('_', '/')
-                    Found.Read(read(Base64.getDecoder().decode(plain)))
+                    Found.Read(read(Base64.getDecoder().decode(plain), say))
                 } catch (_: RuntimeException) { Found.Unreadable(label.lowercase()) } // Damaged data can go wrong in any of a hundred places.
             }
         }
@@ -91,8 +92,8 @@ data class Certificate(
         /** The way it is written in a text. */
         fun write(bytes: ByteArray): String = "-----BEGIN CERTIFICATE-----\n${Base64.getEncoder().encodeToString(bytes).chunked(64).joinToString("\n")}\n-----END CERTIFICATE-----\n"
 
-        fun read(bytes: ByteArray): Certificate {
-            val whole = Node(bytes, 0)
+        fun read(bytes: ByteArray, say: Say = Say.English): Certificate {
+            val whole = Node(bytes, 0, say)
             require(whole.end == bytes.size)
             val (info, signature, _) = whole.inside.also { require(it.size == 3) }
             val parts = info.inside
@@ -118,8 +119,8 @@ data class Certificate(
             val (kind, bits) = node.inside
             val name = kind.inside[0].name
             return when (name) {
-                "RSA", "RSA-PSS" -> { val (size, exponent) = Node(bits.all, bits.start + 1).inside; "$name ${java.math.BigInteger(1, size.value).bitLength()}-bit (exponent ${java.math.BigInteger(1, exponent.value)})" }
-                "EC" -> "EC ${kind.inside.getOrNull(1)?.takeIf { it.tag == 6 }?.name ?: "custom curve"}"
+                "RSA", "RSA-PSS" -> { val (size, exponent) = Node(bits.all, bits.start + 1, node.say).inside; node.say.of("%1\$s %2\$s-bit (exponent %3\$s)", name, "${java.math.BigInteger(1, size.value).bitLength()}", "${java.math.BigInteger(1, exponent.value)}") }
+                "EC" -> kind.inside.getOrNull(1)?.takeIf { it.tag == 6 }?.name?.let { "EC $it" } ?: node.say.of("EC custom curve")
                 else -> name
             }
         }
@@ -127,24 +128,24 @@ data class Certificate(
         private fun extensions(list: Node) = list.inside.map { one ->
             val parts = one.inside
             val id = parts[0].id
-            val lines = try { lines(id, Node(one.all, parts.last().start)) } catch (_: RuntimeException) { emptyList() }
-            Extension(id, NAMES[id] ?: id, parts.size == 3 && parts[1].tag == 1 && parts[1].value[0] != 0.toByte(), lines)
+            val lines = try { lines(id, Node(one.all, parts.last().start, one.say)) } catch (_: RuntimeException) { emptyList() }
+            val isAuthority = id == "2.5.29.19" && try { Node(one.all, parts.last().start, one.say).inside.firstOrNull()?.let { it.tag == 1 && it.value[0] != 0.toByte() } == true } catch (_: RuntimeException) { false }
+            Extension(id, parts[0].name, parts.size == 3 && parts[1].tag == 1 && parts[1].value[0] != 0.toByte(), lines, isAuthority)
         }
 
-        private const val IS_AUTHORITY = "Certificate authority: yes"
         private val USES = listOf("Digital signature", "Non-repudiation", "Key encipherment", "Data encipherment", "Key agreement", "Certificate signing", "CRL signing", "Encipher only", "Decipher only")
 
         private fun lines(id: String, node: Node): List<String> = when (id) {
             "2.5.29.17", "2.5.29.18" -> node.inside.map(::general)
             // The first byte says how many bits at the end mean nothing.
-            "2.5.29.15" -> node.value.let { bits -> USES.filterIndexed { index, _ -> (bits.getOrElse(1 + index / 8) { 0 }.toInt() and (128 shr index % 8)) != 0 } }
+            "2.5.29.15" -> node.value.let { bits -> USES.filterIndexed { index, _ -> (bits.getOrElse(1 + index / 8) { 0 }.toInt() and (128 shr index % 8)) != 0 }.map { node.say.of(it) } }
             "2.5.29.37" -> node.inside.map { it.name }
             "2.5.29.19" -> node.inside.let { parts ->
                 val isAuthority = parts.firstOrNull()?.let { it.tag == 1 && it.value[0] != 0.toByte() } == true
-                listOf(if (isAuthority) IS_AUTHORITY else "Certificate authority: no") + listOfNotNull(parts.firstOrNull { it.tag == 2 }?.let { "Path length limit: ${java.math.BigInteger(1, it.value)}" })
+                listOf(node.say.of(if (isAuthority) "Certificate authority: yes" else "Certificate authority: no")) + listOfNotNull(parts.firstOrNull { it.tag == 2 }?.let { node.say.of("Path length limit: %1\$s", "${java.math.BigInteger(1, it.value)}") })
             }
             "2.5.29.14" -> listOf(hex(node.value))
-            "2.5.29.35" -> node.inside.filter { it.isMarked(0) }.map { "Key ID: ${hex(it.value)}" }
+            "2.5.29.35" -> node.inside.filter { it.isMarked(0) }.map { node.say.of("Key ID: %1\$s", hex(it.value)) }
             "1.3.6.1.5.5.7.1.1" -> node.inside.map { one -> one.inside.let { (kind, place) -> "${kind.name}: ${general(place).removePrefix("URI: ")}" } }
             "2.5.29.31" -> node.inside.flatMap { it.inside }.filter { it.isMarked(0) }.flatMap { it.inside }.filter { it.tag == 0 }.flatMap { it.inside }.map(::general)
             "2.5.29.32" -> node.inside.map { it.inside[0].name }
@@ -152,19 +153,19 @@ data class Certificate(
                 val bytes = node.value
                 var place = 2; var count = 0
                 while (place + 2 <= bytes.size) { place += 2 + ((bytes[place].toInt() and 255 shl 8) or (bytes[place + 1].toInt() and 255)); count++ }
-                listOf("$count signed ${if (count == 1) "timestamp" else "timestamps"}")
+                listOf(if (count == 1) node.say.of("1 signed timestamp") else node.say.of("%1\$s signed timestamps", "$count"))
             }
-            else -> listOf("${node.value.size} bytes")
+            else -> listOf(node.say.of("%1\$s bytes", "${node.value.size}"))
         }
 
         private fun general(node: Node) = when (node.tag) {
-            1 -> "Email: ${node.text}"
+            1 -> "${node.say.of("Email")}: ${node.text}"
             2 -> "DNS: ${node.text}"
-            4 -> "Directory: ${name(node.inside[0])}"
+            4 -> "${node.say.of("Directory")}: ${name(node.inside[0])}"
             6 -> "URI: ${node.text}"
             7 -> "IP: ${address(node.value)}"
-            8 -> "Registered ID: ${node.id}"
-            else -> "Other name (tag ${node.tag})"
+            8 -> "${node.say.of("Registered ID")}: ${node.id}"
+            else -> node.say.of("Other name (tag %1\$s)", "${node.tag}")
         }
 
         private fun address(bytes: ByteArray): String {

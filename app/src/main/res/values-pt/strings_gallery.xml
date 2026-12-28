@@ -1,0 +1,25 @@
+<resources>
+    <string name="gallery">Galeria</string>
+    <string name="gallery_about">As fotos e pastas que você escolher ficam aqui para todas as ferramentas. O app não guarda cópias e não vê mais nada.</string>
+    <string name="gallery_empty">Ainda não há nada aqui. Adicione algumas fotos ou uma pasta, como a Câmera. As fotos novas de uma pasta aparecem sozinhas.</string>
+    <string name="add_photos">Adicionar fotos</string>
+    <string name="add_folder">Adicionar pasta</string>
+    <string name="all_photos">Todas</string>
+    <string name="choose_photos">Selecionar</string>
+    <string name="stop_choosing">Parar de selecionar</string>
+    <string name="use_in_tool">Usar em uma ferramenta</string>
+    <string name="remove_from_gallery">Remover da galeria</string>
+    <string name="remove_folder">Remover esta pasta da galeria</string>
+    <string name="stays_on_device">Remover não exclui nada. Suas fotos ficam onde estão.</string>
+    <string name="folder_gone">Não é possível abrir esta pasta. Talvez ela tenha sido movida ou excluída. Remova-a daqui e adicione-a de novo.</string>
+    <string name="folder_empty">Não há fotos nesta pasta.</string>
+    <string name="photo_gone">Não é possível abrir esta foto. Talvez ela tenha sido excluída ou seu celular não conheça o formato dela.</string>
+    <string name="gallery_cut">Há mais fotos do que as %s mostradas aqui. Adicione uma pasta menor para ver outras.</string>
+    <string name="photo_number">Foto %d</string>
+    <string name="photo_of">%1$d de %2$d</string>
+    <string name="open_photo">ver</string>
+    <string name="select_photo">selecionar</string>
+    <plurals name="add_chosen"><item quantity="one">Adicionar %d foto</item><item quantity="many">Adicionar %d fotos</item><item quantity="other">Adicionar %d fotos</item></plurals>
+    <plurals name="photos_refused"><item quantity="one">%d foto não pode ficar na galeria, porque o app de onde ela vem não permite. Escolha-a em uma ferramenta.</item><item quantity="many">%d fotos não podem ficar na galeria, porque o app de onde elas vêm não permite. Escolha-as em uma ferramenta.</item><item quantity="other">%d fotos não podem ficar na galeria, porque o app de onde elas vêm não permite. Escolha-as em uma ferramenta.</item></plurals>
+    <plurals name="photos_pushed_out"><item quantity="one">O Android só lembra de um certo número de fotos, então a mais antiga saiu da galeria. Adicione uma pasta: ela conta como uma só.</item><item quantity="many">O Android só lembra de um certo número de fotos, então as %d mais antigas saíram da galeria. Adicione uma pasta: ela conta como uma só.</item><item quantity="other">O Android só lembra de um certo número de fotos, então as %d mais antigas saíram da galeria. Adicione uma pasta: ela conta como uma só.</item></plurals>
+</resources>

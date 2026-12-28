@@ -1,13 +1,17 @@
 package tools.tinybench.android.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
 import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -19,17 +23,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,42 +41,44 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tools.tinybench.android.AppModel
 import tools.tinybench.android.BuildConfig
-import tools.tinybench.android.Place
-import tools.tinybench.android.R
 import tools.tinybench.android.core.Workspace
 import tools.tinybench.android.job.ToolCategory
 import tools.tinybench.android.job.ToolKind
+import tools.tinybench.android.Place
+import tools.tinybench.android.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,7 +104,7 @@ fun Root(model: AppModel) {
                             NavigationBarItem(
                                 selected = model.place == place, onClick = { model.place = place },
                                 icon = { Icon(painterResource(symbol), null) },
-                                label = { Text(stringResource(name), style = Theme.smallStrong) },
+                                label = { WordText(stringResource(name), Theme.smallStrong, LocalContentColor.current) },
                             )
                         }
                     }
@@ -179,7 +185,7 @@ private fun ToolBlock(category: ToolCategory, isOpen: Boolean, isWide: Boolean, 
             Arrangement.spacedBy(10.dp),
         ) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                Text(stringResource(category.title), Modifier.weight(1f).semantics { heading() }, style = Theme.display(32), color = ink)
+                Headline(stringResource(category.title), Modifier.weight(1f), 32, ink, -0.03)
                 Text(pluralStringResource(R.plurals.tools, tools.size, tools.size), style = Theme.smallStrong, color = ink)
                 Icon(painterResource(if (isOpen) R.drawable.ic_up else R.drawable.ic_down), null, tint = ink)
             }
@@ -216,7 +222,7 @@ private fun ToolTile(kind: ToolKind, isWide: Boolean, modifier: Modifier, open: 
     ) {
         Icon(painterResource(kind.tool.icon), null, tint = ink)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(kind.tool.name, style = Theme.display(17, -0.02), color = ink)
+            Text(kind.name(LocalResources.current), style = Theme.display(17, -0.02), color = ink)
             if (isWide) Text(stringResource(kind.tagline), style = Theme.smallStrong, color = ink)
         }
     }
@@ -309,7 +315,7 @@ private fun ToolChooser(files: List<Uri>, choose: (ToolKind) -> Unit) = Column(M
                 Icon(painterResource(kind.tool.icon), null, tint = Theme.fillInk(kind.category))
             }
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-                Text(kind.tool.name, style = Theme.bodyStrong, color = Theme.ink)
+                Text(kind.name(LocalResources.current), style = Theme.bodyStrong, color = Theme.ink)
                 Text(stringResource(kind.summary), style = Theme.small, color = Theme.muted)
             }
             Icon(painterResource(R.drawable.ic_next), null, tint = Theme.ink)
@@ -326,6 +332,8 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
         Text(stringResource(R.string.promise_long), style = Theme.body, color = Theme.ink)
         Text(stringResource(R.string.promise_copies), style = Theme.body, color = Theme.ink)
     }
+    SectionLabel(R.string.app_language)
+    LanguageRow()
     SectionLabel(R.string.models)
     SavedModels()
     SectionLabel(R.string.fonts)
@@ -342,6 +350,32 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
         stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), Modifier.padding(20.dp),
         style = Theme.small, color = Theme.muted,
     )
+}
+
+/** Android 13 and newer have a page where people choose the language of an app. Before that, it is the language of the device. */
+@Composable
+private fun LanguageRow() {
+    val context = LocalContext.current
+    if (Build.VERSION.SDK_INT < 33) {
+        Text(stringResource(R.string.language_of_device), Modifier.padding(20.dp), style = Theme.body, color = Theme.ink)
+        return
+    }
+    Row(
+        Modifier.testTag("language").fillMaxWidth().clickable(role = Role.Button) {
+            try {
+                context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
+            } catch (_: ActivityNotFoundException) {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
+            }
+        }.padding(20.dp),
+        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.language_name), style = Theme.bodyStrong, color = Theme.ink)
+            Text(stringResource(R.string.language_detail), style = Theme.small, color = Theme.muted)
+        }
+        Icon(painterResource(R.drawable.ic_next), null, tint = Theme.ink)
+    }
 }
 
 @Composable

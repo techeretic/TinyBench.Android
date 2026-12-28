@@ -11,6 +11,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import tools.tinybench.android.R
+import tools.tinybench.android.job.Terms
 import tools.tinybench.android.core.FileName
 import tools.tinybench.android.core.PdfFiles
 import tools.tinybench.android.core.PdfProblem
@@ -220,7 +221,7 @@ object CertificateReader : Desk() {
         val say = work.say
         val text = answers[words]
         if (text.isBlank()) return Made(listOf(Block.Note(say.getString(R.string.about_certificates))), "")
-        val found = Certificate.find(text) ?: return Made(listOf(Block.Trouble(say.getString(R.string.not_a_certificate))), "")
+        val found = Certificate.find(text, Terms(say)) ?: return Made(listOf(Block.Trouble(say.getString(R.string.not_a_certificate))), "")
         val all = found.filterIsInstance<Certificate.Found.Read>().map { it.certificate }
         val chain = all.filter { !it.isRequest }
         val now = Instant.now()
@@ -355,14 +356,15 @@ object InfoFinder : Desk() {
         val say = work.say
         val texts = answers[document]?.content as? Texts ?: Texts(listOf(answers[text]), false)
         val about = Block.Note(say.getString(R.string.about_names))
-        if (texts.all.all(String::isBlank)) return Made(listOf(about))
+        val isOther = work.locale.language != "en"
+        if (texts.all.all(String::isBlank)) return Made(listOfNotNull(Block.Note(say.getString(R.string.english_only)).takeIf { isOther }, about))
         val found = texts.found ?: PersonalInfo.find(texts.all, work.goOn).map(PersonalInfo::merged).also { texts.found = it }
         val chosen = kinds.filter { answers[it.value] }.keys
         val items = found.flatMapIndexed { index, list ->
             list.filter { it.kind in chosen }.map { one -> Item(if (texts.isPdf) index + 1 else 0, one, texts.all[index].substring(one.start, one.end), false).let { it.copy(isKept = it.id in answers[Kept]) } }
         }
         val gone = items.filter { !it.isKept }
-        val redacted = texts.all.mapIndexed { index, one -> PersonalInfo.redact(one, gone.filter { !texts.isPdf || it.page == index + 1 }.map { it.finding }, answers[hasBlocks] && !texts.isPdf) }.joinToString("\n\n")
+        val redacted = texts.all.mapIndexed { index, one -> PersonalInfo.redact(one, gone.filter { !texts.isPdf || it.page == index + 1 }.map { it.finding }, answers[hasBlocks] && !texts.isPdf, Terms(say)) }.joinToString("\n\n")
         val silent = if (texts.isPdf) texts.all.indices.filter { texts.all[it].isBlank() }.map { it + 1 } else emptyList()
         val fact = if (gone.isEmpty()) say.getString(R.string.nothing_personal) else say.getQuantityString(R.plurals.items_to_redact, gone.size, gone.size)
         return Made(
@@ -370,6 +372,7 @@ object InfoFinder : Desk() {
                 if (silent.isEmpty()) null else Block.Trouble(say.getQuantityString(R.plurals.unchecked_pages, silent.size, silent.joinToString(", "))),
                 Block.Drawn { FindingsView(it, items, fact, texts.isPdf) },
                 if (texts.isPdf) null else Block.Long(say.getString(R.string.redacted_text), redacted, ""),
+                Block.Note(say.getString(R.string.english_only)).takeIf { isOther },
                 about,
             ),
             redacted, fact = fact, fileWord = "redacted", copyWords = R.string.copy_redacted,

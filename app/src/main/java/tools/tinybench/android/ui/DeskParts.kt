@@ -60,6 +60,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 import tools.tinybench.android.R
+import tools.tinybench.android.job.Terms
 import tools.tinybench.android.desk.Act
 import tools.tinybench.android.desk.Amount
 import tools.tinybench.android.desk.Choice
@@ -120,18 +121,19 @@ private fun PartView(job: DeskJob, part: Part) {
 @Composable
 private fun LineView(line: Line, typed: String, change: (String) -> Unit) {
     val label = stringResource(line.label)
+    val example = line.example?.let { Terms(LocalResources.current).of(it) }
     if (line.isLong) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(label, Modifier.clearAndSetSemantics { }, style = Theme.smallStrong, color = Theme.ink)
-            LongField(typed, change, label, line.id, line.example, line.isCode, line.isExact, least = 104.dp)
+            LongField(typed, change, label, line.id, example, line.isCode, line.isExact, least = 104.dp)
         }
     } else if (line.isHidden) {
         var isShown by remember { mutableStateOf(false) }
-        TypedField(label, line.id, typed, change, line.example, KeyboardType.Password, isHidden = !isShown, end = {
+        TypedField(label, line.id, typed, change, example, KeyboardType.Password, isHidden = !isShown, end = {
             SymbolButton(if (isShown) R.drawable.ic_eye_off else R.drawable.ic_eye, if (isShown) R.string.hide_password else R.string.show_password) { isShown = !isShown }
         })
     } else {
-        TypedField(label, line.id, typed, change, line.example, line.suggests)
+        TypedField(label, line.id, typed, change, example, line.suggests)
     }
 }
 

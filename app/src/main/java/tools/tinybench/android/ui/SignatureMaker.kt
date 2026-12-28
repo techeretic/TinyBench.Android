@@ -100,7 +100,7 @@ private fun InkChoices(ink: SigningInk, choose: (SigningInk) -> Unit) =
 private fun Small(text: String, isWrong: Boolean = false, tag: String = "") =
     Text(text, Modifier.testTag(tag), style = Theme.small, color = if (isWrong) Theme.danger else Theme.muted)
 
-private enum class Way(@param:StringRes val title: Int) { DRAW(R.string.draw), TYPE(R.string.type), PHOTO(R.string.photo) }
+private enum class Way(@param:StringRes val title: Int) { DRAW(R.string.draw), TYPE(R.string.type_name), PHOTO(R.string.photo) }
 
 /**
  * Makes a signature: drawn, typed, or from a photo. Nothing of it is saved. It is gone when this closes, apart from what is put

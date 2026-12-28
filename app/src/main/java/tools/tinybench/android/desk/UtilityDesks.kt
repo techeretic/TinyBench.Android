@@ -125,12 +125,12 @@ object TimeZones : Desk() {
     private val time = Clock("time", R.string.time) { LocalTime.now().truncatedTo(ChronoUnit.HOURS) }
     private val from = object {
         // The device can move to another zone while the app is open.
-        val field get() = Choice("zone", R.string.in_time_zone, (ZoneTimes.all + own).distinct(), own, isList = true) { zone -> "${ZoneTimes.city(zone)} · $zone" }
+        val field get() = Choice("zone", R.string.in_time_zone, (ZoneTimes.all + own).distinct(), own, isList = true) { zone -> "${tools.tinybench.android.job.Cities.name(zone, configuration.locales[0])} · $zone" }
     }
     /** The cities to compare. Null stands for the usual ones. */
     private object Cities : Hidden<List<String>?>("cities", null)
     private fun cities(answers: Answers) = answers[Cities] ?: ZoneTimes.usual(own)
-    private val added get() = Choice("add-city", R.string.add_a_city, listOf("") + ZoneTimes.all, "", isList = true) { zone -> if (zone.isEmpty()) getString(R.string.choose) else "${ZoneTimes.city(zone)} · $zone" }
+    private val added get() = Choice("add-city", R.string.add_a_city, listOf("") + ZoneTimes.all, "", isList = true) { zone -> if (zone.isEmpty()) getString(R.string.choose) else "${tools.tinybench.android.job.Cities.name(zone, configuration.locales[0])} · $zone" }
 
     /** Everything the views need. */
     class Shown(val at: Instant, val from: String, val cities: List<String>, val midnight: Instant)
@@ -159,7 +159,7 @@ object TimeZones : Desk() {
         val zone = answers[from.field]
         val at = moment(answers)
         val shown = Shown(at, zone, cities(answers), answers[day].atStartOfDay(ZoneId.of(zone)).toInstant())
-        val lines = shown.cities.map { "${ZoneTimes.city(it)}: ${at.atZone(ZoneId.of(it)).format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(work.locale))} (${ZoneTimes.offset(it, at)})" }
+        val lines = shown.cities.map { "${tools.tinybench.android.job.Cities.name(it, work.locale)}: ${at.atZone(ZoneId.of(it)).format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(work.locale))} (${ZoneTimes.offset(it, at)})" }
         return Made(listOf(Block.Drawn { ZoneRows(it, shown) }, Block.Drawn { ZonePlanner(it, shown) }), words = lines.joinToString("\n").ifEmpty { null })
     }
 }

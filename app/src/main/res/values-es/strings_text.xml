@@ -1,0 +1,208 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="category_utilities">Utilidades</string>
+    <string name="category_utilities_summary">Unidades, fechas, códigos, temporizadores y facturas</string>
+    <string name="category_security">Seguridad</string>
+    <string name="category_security_summary">Contraseñas, cifrado, claves y certificados</string>
+    <string name="category_design">Diseño</string>
+    <string name="category_design_summary">Colores, degradados, sombras e iconos</string>
+    <string name="category_developer">Desarrollo</string>
+    <string name="category_developer_summary">Formatea, compara, convierte y prueba código</string>
+    <string name="text_ready">Tu texto está listo.</string>
+    <string name="your_text">Tu texto</string>
+    <string name="type_or_paste">Escribe o pega tu texto</string>
+    <string name="open_a_file">Abrir un archivo</string>
+    <string name="paste">Pegar</string>
+    <string name="copy">Copiar</string>
+    <string name="copy_result">Copiar resultado</string>
+    <string name="copy_all">Copiar todo</string>
+    <string name="options">Opciones</string>
+    <string name="view_all">Ver todo</string>
+    <string name="versions">Versiones</string>
+    <string name="nothing_to_paste">No hay texto que pegar. Copia algo primero e inténtalo de nuevo.</string>
+    <string name="not_text">Este archivo no tiene texto que se pueda leer. Ábrelo en su propia aplicación y copia las palabras desde allí.</string>
+    <string name="text_too_long">Este texto es demasiado largo. Pega una parte o usa uno de 5\u00A0MB como máximo.</string>
+    <string name="cant_open_file">No se pudo abrir el archivo. Prueba a elegirlo de nuevo.</string>
+    <string name="promise_text">Tu texto se queda en este dispositivo.</string>
+    <string name="promise_made">Todo esto se crea en este dispositivo.</string>
+    <string name="replace_with_result">Reemplazar el texto por el resultado</string>
+    <string name="replace_text">Reemplazar texto</string>
+    <string name="about_your_text">Estos botones usan el texto del cuadro. Para compartir o guardar una versión, toca primero su «Reemplazar texto».</string>
+    <string name="result_appears">El resultado aparece aquí.</string>
+    <string name="nothing_left_options">No queda nada. Cambia las opciones para conservar más.</string>
+    <string name="nothing_left_rules">No queda nada. Las reglas quitaron todo el texto.</string>
+    <plurals name="characters_count"><item quantity="one">%d carácter</item><item quantity="many">%d caracteres</item><item quantity="other">%d caracteres</item></plurals>
+    <plurals name="lines_in_out"><item quantity="one">%1$d línea de entrada, %2$d de salida</item><item quantity="many">%1$d líneas de entrada, %2$d de salida</item><item quantity="other">%1$d líneas de entrada, %2$d de salida</item></plurals>
+
+    <string name="counter_headline">Contador\nde palabras</string>
+    <string name="counter_summary">Cuenta palabras, caracteres, oraciones y tiempo de lectura.</string>
+    <string name="counter_tagline">Cuenta mientras escribes</string>
+    <string name="word_total">Palabras</string>
+    <string name="characters">Caracteres</string>
+    <string name="without_spaces">Sin espacios</string>
+    <string name="sentences">Oraciones</string>
+    <string name="paragraphs">Párrafos</string>
+    <string name="reading_time">Tiempo de lectura</string>
+    <string name="speaking_time">Tiempo de habla</string>
+    <string name="seconds_short" tools:ignore="PluralsCandidate">%d s</string>
+    <string name="minutes_short" tools:ignore="PluralsCandidate">%d min</string>
+    <string name="most_used">Palabras más usadas</string>
+    <string name="most_used_note">Palabras de 4 letras o más.</string>
+
+    <string name="case_headline">Convertir\nmayúsculas y\nminúsculas</string>
+    <string name="case_summary">Convierte texto a MAYÚSCULAS, minúsculas, Tipo Título, camelCase, snake_case y más.</string>
+    <string name="case_tagline">MAYÚSCULAS, minúsculas, Tipo Título y más</string>
+    <string name="tap_done">Toca «Listo» para ver todo</string>
+    <string name="case_spoken">Formato %s</string>
+
+    <string name="cleaner_headline">Limpiar\ntexto</string>
+    <string name="cleaner_summary">Quita espacios y duplicados, ordena y arregla líneas de texto.</string>
+    <string name="cleaner_tagline">Arregla, ordena y quita duplicados</string>
+    <string name="in_each_line">En cada línea</string>
+    <string name="strip_tags">Quitar etiquetas HTML</string>
+    <string name="straighten_quotes">Comillas curvas a rectas</string>
+    <string name="collapse_spaces">Unir espacios repetidos</string>
+    <string name="trim_lines">Quitar espacios al inicio y al final</string>
+    <string name="remove_lines">Quitar líneas</string>
+    <string name="empty_lines">Líneas vacías</string>
+    <string name="duplicate_lines">Líneas duplicadas</string>
+    <string name="ignore_capitals">También si solo cambian las mayúsculas</string>
+    <string name="order_of_lines">Orden de las líneas</string>
+    <string name="sort">Ordenar</string>
+    <string name="dont_sort">No ordenar</string>
+    <string name="a_to_z">De la A a la Z</string>
+    <string name="z_to_a">De la Z a la A</string>
+    <string name="reverse_order">Invertir el orden</string>
+    <string name="number_lines">Numerar las líneas</string>
+    <string name="cleaning_note">Siempre se aplican de arriba abajo, sin importar cuál actives primero.</string>
+    <string name="no_tags">sin etiquetas HTML</string>
+    <string name="straight_quotes">comillas rectas</string>
+    <string name="single_spaces">espacios simples</string>
+    <string name="trimmed">sin espacios al inicio y al final</string>
+    <string name="no_empty_lines">sin líneas vacías</string>
+    <string name="no_duplicates">sin duplicados</string>
+    <string name="reversed">orden invertido</string>
+    <string name="numbered">numerado</string>
+    <string name="nothing_on">No hay nada activado. El texto se queda como está.</string>
+
+    <string name="replace_headline">Buscar y\nreemplazar</string>
+    <string name="replace_summary">Reemplaza texto en bloque con texto normal o expresiones regulares.</string>
+    <string name="replace_tagline">Cambia palabras en todas partes a la vez</string>
+    <string name="rules">Reglas</string>
+    <string name="rule_number">Regla %d</string>
+    <string name="this_rule">Esta regla</string>
+    <string name="all_rules">Todas las reglas</string>
+    <string name="remove_rule">Quitar</string>
+    <string name="add_rule">Añadir una regla</string>
+    <string name="rules_note">Las reglas se aplican de arriba abajo, cada una sobre el resultado de la anterior.</string>
+    <string name="find">Buscar</string>
+    <string name="replace_with">Reemplazar por</string>
+    <string name="rule_off">Esta regla está desactivada. Cámbiala o actívala en las opciones.</string>
+    <string name="nothing_to_find">Aún no hay nada que buscar</string>
+    <string name="type_find">Escribe qué quieres buscar.</string>
+    <string name="looking">Buscando…</string>
+    <string name="rule_broken">No se puede usar. Toca para ver por qué.</string>
+    <string name="no_matches">Sin coincidencias</string>
+    <plurals name="matches"><item quantity="one">%d coincidencia</item><item quantity="many">%d coincidencias</item><item quantity="other">%d coincidencias</item></plurals>
+    <plurals name="replacements"><item quantity="one">%d reemplazo</item><item quantity="many">%d reemplazos</item><item quantity="other">%d reemplazos</item></plurals>
+    <plurals name="rules_skipped"><item quantity="one">%d regla omitida</item><item quantity="many">%d reglas omitidas</item><item quantity="other">%d reglas omitidas</item></plurals>
+    <string name="match_case">Distinguir mayúsculas y minúsculas</string>
+    <string name="whole_words">Solo palabras completas</string>
+    <string name="regular_expression">Expresión regular</string>
+    <string name="plain_text">Texto normal</string>
+    <string name="use_rule">Usar esta regla</string>
+    <string name="read_escapes">Leer \\n y \\t como línea nueva y tabulación</string>
+    <string name="match_case_short">distingue mayúsculas</string>
+    <string name="any_case">no distingue mayúsculas</string>
+    <string name="whole_words_short">palabras completas</string>
+    <string name="reads_escapes">lee \\n y \\t</string>
+    <string name="pattern_help">Encuentra un patrón en lugar de palabras fijas: \\d es un dígito, \\w una letra de la a a la z, un dígito o _, \\s un espacio o fin de línea, y un + detrás significa uno o más.</string>
+    <string name="pattern_help_replace" formatted="false">En «Reemplazar por», $1 es lo que encontró el primer ( ), $&lt;name> lo que encontró (?&lt;name> ), $&amp; toda la coincidencia y $$ un signo de dólar.</string>
+    <string name="matches_title">Coincidencias</string>
+    <string name="match_of" tools:ignore="PluralsCandidate">Coincidencia %1$d de %2$d</string>
+    <string name="next_match">Coincidencia siguiente</string>
+    <string name="pattern_open_group">A un ( le falta el ) después. Añádelo, o escribe \\( para buscar un paréntesis.</string>
+    <string name="pattern_stray_closing">A un ) le falta el ( antes. Quítalo, o escribe \\) para buscar un paréntesis.</string>
+    <string name="pattern_open_set">A un [ le falta el ] después. Añádelo, o escribe \\[ para buscar un corchete.</string>
+    <string name="pattern_ends_in_backslash">El patrón termina en una barra invertida. Escribe \\\\ para buscar una.</string>
+    <string name="pattern_backwards" tools:ignore="TypographyDashes">Un intervalo va al revés. Pon primero el menor, como en [a-z] o {2,5}.</string>
+    <string name="pattern_bad_name">El nombre de un grupo no es correcto. Escríbelo como en (?&lt;year>…), con letras, dígitos o _.</string>
+    <string name="pattern_bare_sign">Para buscar %1$s, escribe \\%1$s.</string>
+    <string name="pattern_nothing_to_repeat">%1$s no tiene nada antes que repetir. Para buscarlo, escribe \\%1$s.</string>
+    <string name="pattern_unknown_escape">%s no significa nada aquí. Quita la barra invertida, o escribe \\\\ para buscar una.</string>
+    <string name="pattern_unknown_property">%s no es un tipo de carácter. Prueba con \\p{L} para las letras.</string>
+    <string name="pattern_unknown_group">%s apunta a un grupo que no está en el patrón.</string>
+    <string name="pattern_same_name">Hay dos grupos llamados %s. Ponle otro nombre a uno.</string>
+    <string name="pattern_other_kind">%s no se reconoce aquí. Quítalo. Puede que basten unos paréntesis normales, ( ).</string>
+    <string name="pattern_too_slow">Tardaba demasiado, así que se detuvo. Simplifica el patrón. A menudo repite algo que ya se repite, como en (a+)+.</string>
+    <string name="pattern_too_big">Una coincidencia es demasiado larga para este dispositivo. Simplifica el patrón, por ejemplo [ab]+ en lugar de (a|b)+.</string>
+    <string name="pattern_result_too_long">El resultado sería demasiado largo. Usa un texto o un reemplazo más corto.</string>
+
+    <string name="slug_headline">Generador\nde slugs</string>
+    <string name="slug_summary">Convierte títulos en slugs limpios para URL.</string>
+    <string name="slug_tagline">De títulos a direcciones web</string>
+    <string name="slugs_title">Slugs</string>
+    <string name="type_titles">Escribe un título por línea. Cada uno se convierte en un slug.</string>
+    <string name="no_slugs">No hay letras ni números con los que crear un slug.</string>
+    <string name="first_slugs" tools:ignore="PluralsCandidate">Estos son los primeros %1$d de %2$d. Los botones de abajo los usan todos.</string>
+    <string name="between_words">Entre las palabras</string>
+    <string name="hyphen">Guion</string>
+    <string name="underscore">Guion bajo</string>
+    <string name="dot">Punto</string>
+    <string name="hyphens">guiones</string>
+    <string name="underscores">guiones bajos</string>
+    <string name="dots">puntos</string>
+    <string name="lowercase">Minúsculas</string>
+    <string name="in_lowercase">minúsculas</string>
+    <string name="drop_small_words">Quitar palabras cortas (el, la, de…)</string>
+    <string name="no_small_words">sin palabras cortas</string>
+    <string name="longest_length">Longitud máxima</string>
+    <string name="no_limit">Sin límite</string>
+    <string name="longest_note">Si es posible, un slug más largo se corta después de una palabra completa.</string>
+    <string name="up_to">hasta %s</string>
+    <plurals name="slugs"><item quantity="one">%d slug</item><item quantity="many">%d slugs</item><item quantity="other">%d slugs</item></plurals>
+    <plurals name="lines_skipped"><item quantity="one">%d línea omitida</item><item quantity="many">%d líneas omitidas</item><item quantity="other">%d líneas omitidas</item></plurals>
+
+    <string name="lorem_headline">Generador de\nLorem Ipsum</string>
+    <string name="lorem_summary">Párrafos, oraciones o palabras de relleno.</string>
+    <string name="lorem_tagline">Texto de relleno para una página</string>
+    <string name="make_what">Crear</string>
+    <string name="how_many">Cantidad</string>
+    <string name="up_to_number" tools:ignore="PluralsCandidate">Hasta %d.</string>
+    <string name="start_classic">Empezar con «Lorem ipsum…»</string>
+    <string name="wrap_in_p">Envolver en &lt;p></string>
+    <string name="new_text">Texto nuevo</string>
+
+    <string name="markdown_headline">Editor de\nMarkdown</string>
+    <string name="markdown_summary">Escribe Markdown, mira cómo queda y guárdalo como página web.</string>
+    <string name="markdown_tagline">Escribe, previsualiza y obtén HTML</string>
+    <string name="markdown_hint">Escribe o pega aquí. Un # crea un título, y **dos asteriscos** ponen negrita.</string>
+    <string name="preview">Vista previa</string>
+    <string name="preview_appears">La vista previa aparece aquí.</string>
+    <string name="picture_of">[Imagen: %s]</string>
+    <string name="task_done">Hecho</string>
+    <string name="task_open">Sin hacer</string>
+    <string name="columns_shown" tools:ignore="PluralsCandidate">Aquí solo se muestran las primeras %1$d de %2$d columnas. El HTML las tiene todas.</string>
+    <string name="copy_html">Copiar HTML</string>
+    <string name="markdown_file">Markdown (.md)</string>
+    <string name="web_page">Página web (.html)</string>
+    <string name="draft_note">Tu borrador se guarda solo en este dispositivo. No está en tu copia de seguridad.</string>
+    <string name="draft_not_saved">Tu borrador no se ha guardado. Libera espacio en este dispositivo y vuelve a escribir.</string>
+    <string name="draft_unreadable">No se puede abrir tu borrador. Sigue en este dispositivo. Reinicia el dispositivo e inténtalo de nuevo. Lo que escribas ahora no se guarda.</string>
+    <string name="cant_delete_draft">No se pudo eliminar el borrador. Inténtalo de nuevo.</string>
+    <string name="have_draft">Ya tienes un borrador</string>
+    <string name="have_draft_question">¿Qué quieres hacer con el texto que acabas de abrir?</string>
+    <string name="add_to_draft">Añadirlo a mi borrador</string>
+    <string name="replace_draft">Reemplazar mi borrador</string>
+    <string name="keep_draft_only">Conservar solo mi borrador</string>
+    <string name="draft_undo">Si añades o reemplazas, puedes deshacerlo hasta que escribas.</string>
+    <string name="delete_draft">Eliminar borrador</string>
+    <string name="keep_draft">Conservar borrador</string>
+    <string name="delete_draft_question">¿Eliminar tu borrador?</string>
+    <string name="delete_draft_note">Se elimina de este dispositivo. No se puede deshacer.</string>
+
+    <string name="color_code">Código de color</string>
+    <string name="hue">Tono</string>
+    <string name="saturation">Saturación</string>
+    <string name="brightness">Brillo</string>
+    <string name="remove_file">Quitar el archivo</string>
+</resources>

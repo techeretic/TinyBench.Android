@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -22,13 +23,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,6 +44,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -109,15 +116,35 @@ fun Rule(thickness: Dp = Theme.rule, color: Color = Theme.ink) = Box(Modifier.fi
 @Composable
 fun Wordmark() = Text(stringResource(R.string.app_name), style = Theme.display(22), color = Theme.ink)
 
+/** Gets smaller if its longest word would not fit: some languages have very long ones. */
 @Composable
-fun Headline(text: String, modifier: Modifier = Modifier, size: Int = 50, color: Color = Theme.ink) =
-    Text(text, modifier.semantics { heading() }, style = Theme.display(size, -0.045), color = color)
+fun Headline(text: String, modifier: Modifier = Modifier, size: Int = 50, color: Color = Theme.ink, spacing: Double = -0.045) = BoxWithConstraints(modifier) {
+    val style = Theme.display(size, spacing)
+    val measurer = rememberTextMeasurer()
+    val widest = remember(text, style, measurer) { text.split(' ', '\n').maxOf { measurer.measure(it, style, softWrap = false).size.width } }
+    val fits = if (widest > constraints.maxWidth) constraints.maxWidth * 0.98f / widest else 1f
+    Text(text, Modifier.semantics { heading() }, style = style.smaller(fits), color = color)
+}
+
+/** In real sizes: Android makes small letters larger than big ones when people ask for large text. */
+@Composable
+private fun TextStyle.smaller(by: Float) = with(LocalDensity.current) { copy(fontSize = (fontSize.toPx() * by).toSp()) }
+
+/** Text that gets a little smaller if a word would be broken in the middle. */
+@Composable
+fun WordText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Center) {
+    var fits by remember(text, style) { mutableFloatStateOf(1f) }
+    Text(text, modifier, style = style.copy(fontSize = style.fontSize * fits), color = color, textAlign = align, onTextLayout = { made ->
+        val isBroken = (0 until made.lineCount - 1).any { line -> made.getLineEnd(line).let { it in 1 until text.length && text[it - 1].isLetter() && text[it].isLetter() } }
+        if (isBroken && fits > 0.65f) fits *= 0.94f
+    })
+}
 
 @Composable
 fun SymbolText(text: String, @DrawableRes symbol: Int?, color: Color, style: TextStyle = Theme.action) =
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (symbol != null) Icon(painterResource(symbol), null, tint = color)
-        Text(text, style = style, color = color, textAlign = TextAlign.Center)
+        WordText(text, style, color)
     }
 
 /** Square button: filled for the main action, outlined for the rest. */
@@ -149,28 +176,32 @@ fun Pair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -
 
 /** A row of square choices, one filled in. */
 @Composable
-fun <T> Choices(title: String, values: List<T>, selected: T, name: @Composable (T) -> String, choose: (T) -> Unit) =
+fun <T> Choices(title: String, values: List<T>, selected: T, name: @Composable (T) -> String, choose: (T) -> Unit) = BoxWithConstraints {
+    // Words are longer in some languages. The letters get a little smaller for them, or the choices go below each other.
+    val names = values.map { name(it) }
+    val measurer = rememberTextMeasurer()
+    val widest = remember(names, measurer) { names.flatMap { it.split(' ', '\n') }.maxOfOrNull { measurer.measure(it, Theme.smallStrong, softWrap = false).size.width } ?: 0 }
+    val room = constraints.maxWidth / values.size.coerceAtLeast(1) - with(LocalDensity.current) { 10.dp.toPx() }
+    val fits = if (widest > room) room * 0.98f / widest else 1f
+    val isStacked = isLargeText || fits < 0.8f
+    val style = if (isStacked) Theme.smallStrong else Theme.smallStrong.smaller(fits)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (title.isNotEmpty()) Text(title, Modifier.semantics { heading() }, style = Theme.smallStrong, color = Theme.ink)
-        val choice: @Composable (T, Modifier) -> Unit = { value, modifier ->
-            val isChosen = value == selected
+        val choice: @Composable (Int, Modifier) -> Unit = { index, modifier ->
+            val isChosen = values[index] == selected
             Box(
                 modifier.defaultMinSize(minHeight = 48.dp).background(if (isChosen) Theme.ink else Theme.surface)
-                    .border(Theme.rule, Theme.ink).selectable(isChosen, role = Role.RadioButton) { choose(value) }
+                    .border(Theme.rule, Theme.ink).selectable(isChosen, role = Role.RadioButton) { choose(values[index]) }
                     .padding(horizontal = 4.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    name(value), style = Theme.smallStrong, textAlign = TextAlign.Center,
-                    color = if (isChosen) Theme.background else Theme.ink,
-                )
-            }
+            ) { Text(names[index], style = style, textAlign = TextAlign.Center, color = if (isChosen) Theme.background else Theme.ink) }
         }
-        if (isLargeText) {
-            Column(Modifier.selectableGroup(), Arrangement.spacedBy(-Theme.rule)) { values.forEach { choice(it, Modifier.fillMaxWidth()) } }
+        if (isStacked) {
+            Column(Modifier.selectableGroup(), Arrangement.spacedBy(-Theme.rule)) { values.indices.forEach { choice(it, Modifier.fillMaxWidth()) } }
         } else {
             Row(Modifier.height(IntrinsicSize.Min).selectableGroup(), Arrangement.spacedBy(-Theme.rule)) {
-                values.forEach { choice(it, Modifier.weight(1f).fillMaxHeight()) }
+                values.indices.forEach { choice(it, Modifier.weight(1f).fillMaxHeight()) }
             }
         }
     }
+}

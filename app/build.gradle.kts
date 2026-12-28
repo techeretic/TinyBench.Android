@@ -34,9 +34,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // The languages of the app. Without this, the parts from Android would speak many more.
+    androidResources { localeFilters += listOf("en", "es", "pt", "pt-rBR", "fr", "de") }
     buildFeatures { compose = true; buildConfig = true }
+    // ImpliedQuantity: in French and Portuguese, "one" is for 0 as well. These texts are only shown for 1 or more.
     // Newer versions need a newer SDK than this project uses. See CLAUDE.md.
-    lint { warningsAsErrors = true; disable += listOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable", "OldTargetApi") }
+    lint { warningsAsErrors = true; disable += listOf("ImpliedQuantity", "GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable", "OldTargetApi") }
 }
 
 dependencies {

@@ -104,7 +104,7 @@
     <string name="print_sheet">Print sheet</string>
     <string name="sheet_inches">4 × 6 in</string>
     <string name="sheet_metric">10 × 15 cm</string>
-    <string name="print_actual_size">Print it at 100%, not “fit to page”.</string>
+    <string name="print_actual_size" formatted="false">Print it at 100%, not “fit to page”.</string>
     <string name="id_size">Size in pixels: %1$d × %2$d, at 300 DPI.</string>
     <string name="id_rules">Rules change, and offices can be strict. Look at the current rules of the office before you send it in.</string>
     <string name="id_preview">Preview: %s</string>

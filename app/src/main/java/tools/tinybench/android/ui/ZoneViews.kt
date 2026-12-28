@@ -39,6 +39,7 @@ import tools.tinybench.android.R
 import tools.tinybench.android.core.ZoneTimes
 import tools.tinybench.android.desk.DeskJob
 import tools.tinybench.android.desk.TimeZones
+import tools.tinybench.android.job.Cities
 
 @Composable
 private fun pattern(skeleton: String): DateTimeFormatter = LocalConfiguration.current.locales[0].let { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(it, skeleton), it) }
@@ -47,12 +48,13 @@ private val hours @Composable get() = pattern(if (DateFormat.is24HourFormat(Loca
 /** The same moment in each city. */
 @Composable
 fun ZoneRows(job: DeskJob, shown: TimeZones.Shown) = Column {
+    val locale = LocalConfiguration.current.locales[0]
     Label(R.string.cities)
     val (time, day) = hours to pattern("EEEMMMd")
     for (zone in shown.cities) {
         val there = shown.at.atZone(ZoneId.of(zone))
         val shift = ZoneTimes.dayShift(shown.from, zone, shown.at)
-        val city = ZoneTimes.city(zone)
+        val city = Cities.name(zone, locale)
         Row(Modifier.fillMaxWidth().background(if (zone == shown.from) Theme.sunken else Theme.background).padding(vertical = 6.dp).testTag("zone-$zone"), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(start = if (zone == shown.from) 8.dp else 0.dp)) {
                 Text(city, style = Theme.bodyStrong, color = Theme.ink)
@@ -74,6 +76,7 @@ fun ZoneRows(job: DeskJob, shown: TimeZones.Shown) = Column {
 @Composable
 fun ZonePlanner(job: DeskJob, shown: TimeZones.Shown) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     if (shown.cities.isEmpty()) return@Column
+    val locale = LocalConfiguration.current.locales[0]
     Label(R.string.meeting_planner)
     Text(stringResource(R.string.planner_hint), style = Theme.small, color = Theme.muted)
     val chosen = Duration.between(shown.midnight, shown.at).toHours().toInt()
@@ -82,13 +85,13 @@ fun ZonePlanner(job: DeskJob, shown: TimeZones.Shown) = Column(verticalArrangeme
     LaunchedEffect(shown.from) { spot.scrollTo(with(density) { (CELL * (chosen - 3)).roundToPx() }.coerceAtLeast(0)) }
     Row(Modifier.testTag("planner")) {
         Column(Modifier.width(96.dp)) {
-            for (zone in shown.cities) Box(Modifier.height(CELL).padding(end = 6.dp), Alignment.CenterStart) { Text(ZoneTimes.city(zone), style = Theme.smallStrong, color = Theme.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            for (zone in shown.cities) Box(Modifier.height(CELL).padding(end = 6.dp), Alignment.CenterStart) { Text(Cities.name(zone, locale), style = Theme.smallStrong, color = Theme.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         Row(Modifier.horizontalScroll(spot)) {
             for (hour in 0..23) {
                 val at = shown.midnight.plusSeconds(hour * 3600L)
                 val isChosen = hour == chosen
-                val spoken = shown.cities.joinToString { "${ZoneTimes.city(it)} ${at.atZone(ZoneId.of(it)).hour}:00" }
+                val spoken = shown.cities.joinToString { "${Cities.name(it, locale)} ${at.atZone(ZoneId.of(it)).hour}:00" }
                 Column(
                     Modifier.testTag("hour-$hour").then(if (isChosen) Modifier.border(3.dp, Theme.ink) else Modifier)
                         .clickable(role = Role.Button) { TimeZones.chooseHour(job, at) }.semantics(mergeDescendants = true) { contentDescription = spoken },

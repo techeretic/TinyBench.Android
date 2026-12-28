@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +50,7 @@ import tools.tinybench.android.core.PageNumbers.Side
 import tools.tinybench.android.core.PdfPages
 import tools.tinybench.android.core.Watermark
 import tools.tinybench.android.core.WatermarkDrawing
+import tools.tinybench.android.job.Terms
 import tools.tinybench.android.job.ToolJob
 
 /** A page with its size in points, to draw something on. */
@@ -154,7 +156,7 @@ fun WatermarkOptions(job: ToolJob, set: (Watermark) -> Unit) {
     val mark = job.options.watermark
     val problem = remember(mark.text) { mark.problem }
     job.firstPdf?.let { (file, _) -> WatermarkPreview(file, mark.takeIf { problem == null }) }
-    TypedField(stringResource(R.string.text), "watermark-text", mark.text, { set(mark.copy(text = it)) }, "DRAFT") {
+    TypedField(stringResource(R.string.text), "watermark-text", mark.text, { set(mark.copy(text = it)) }, Terms(LocalResources.current).of("DRAFT")) {
         when (problem) {
             null -> PlanOutcome(job.plan) { pluralStringResource(R.plurals.goes_on_pages, it, it) }
             Watermark.Problem.NothingToSee -> Small(stringResource(R.string.type_watermark))
@@ -162,8 +164,9 @@ fun WatermarkOptions(job: ToolJob, set: (Watermark) -> Unit) {
             is Watermark.Problem.CannotDraw -> Small(stringResource(R.string.cannot_draw, problem.text), isWrong = true)
         }
     }
+    val say = Terms(LocalResources.current)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (text in common) {
+        for (text in common.map { say.of(it) }) {
             val isChosen = mark.text == text
             Text(
                 text,

@@ -53,7 +53,11 @@ object FakeMaker : Desk() {
     }
 
     private val seed = Line("seed", R.string.fake_seed, FakeData.START.seed)
-    private val place = Choice("place", R.string.fake_place, FakeData.Place.entries, FakeData.Place.EN_US) { it.title }
+    private val place = Choice("place", R.string.fake_place, FakeData.Place.entries, FakeData.Place.EN_US) { place ->
+        // "English (US)", and "Englisch (Vereinigte Staaten)" in German.
+        val locale = configuration.locales[0]
+        if (locale.language == "en") place.title else Locale.forLanguageTag(place.id).getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
+    }
     private val form = Choice("form", R.string.fake_format, FakeData.Form.entries, FakeData.Form.JSON, isList = false) { it.name }
     private val hasTables = Switch("create", R.string.fake_create, true)
     private val tables = HiddenNumber("tables")

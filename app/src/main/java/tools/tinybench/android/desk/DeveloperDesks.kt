@@ -187,7 +187,7 @@ object Timestamps : Desk() {
     val moment = Line("moment", R.string.timestamp_or_date, example = "1764770000", isCode = true)
     private object Zone : Hidden<Unit>("", Unit) {
         private val own get() = ZoneId.systemDefault().id
-        val field get() = Choice("zone", R.string.also_zone, (ZoneTimes.all + own).distinct(), own, isList = true) { zone -> "${ZoneTimes.city(zone)} · $zone" }
+        val field get() = Choice("zone", R.string.also_zone, (ZoneTimes.all + own).distinct(), own, isList = true) { zone -> "${tools.tinybench.android.job.Cities.name(zone, configuration.locales[0])} · $zone" }
     }
 
     override fun isTicking(answers: Answers) = answers[moment].isBlank()
@@ -205,7 +205,7 @@ object Timestamps : Desk() {
             Block.Row(say.getString(R.string.unix_seconds), "${at.epochSecond}", "seconds"), Block.Row(say.getString(R.string.unix_milliseconds), "${at.toEpochMilli()}", "milliseconds"),
             Block.Row(say.getString(R.string.iso_utc), DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT).format(at.atZone(ZoneOffset.UTC)), "iso"),
             Block.Row(say.getString(R.string.your_time, own.id), at.atZone(own).inWords(work.locale), "own"),
-            Block.Row(ZoneTimes.city(zone), at.atZone(ZoneId.of(zone)).inWords(work.locale), "zone").takeIf { zone != own.id && zone != "UTC" },
+            Block.Row(tools.tinybench.android.job.Cities.name(zone, work.locale), at.atZone(ZoneId.of(zone)).inWords(work.locale), "zone").takeIf { zone != own.id && zone != "UTC" },
             Block.Row("UTC", at.atZone(ZoneOffset.UTC).inWords(work.locale), "utc"),
             Block.Row("RFC 2822", DateTimeFormatter.ofPattern("EEE, dd MMM uuuu HH:mm:ss xx", Locale.ENGLISH).format(at.atZone(own)), "rfc"),
         )

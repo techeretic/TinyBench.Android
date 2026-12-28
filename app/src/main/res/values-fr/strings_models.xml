@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="models">Modèles ajoutés</string>
+    <string name="no_models">Aucun. Un outil qui a besoin d’un modèle vous le dit et vous aide à le télécharger.</string>
+    <string name="models_kept">Ils sont conservés sur cet appareil jusqu’à ce que vous les supprimiez.</string>
+    <string name="tap_again_to_delete">Touchez à nouveau pour le supprimer. Les outils qui l’utilisent vous le redemanderont.</string>
+    <string name="model_about">%1$s · %2$s · licence %3$s</string>
+    <string name="model_faces">Détecteur de visages</string>
+    <string name="model_plates">Détecteur de plaques d’immatriculation</string>
+    <string name="model_upscale_photo">Agrandisseur de photos</string>
+    <string name="model_upscale_art">Agrandisseur d’illustrations</string>
+    <string name="needs_model">%1$s nécessaire (%2$s)</string>
+    <string name="model_steps">Cet outil fait fonctionner un petit modèle d’IA sur votre appareil. Le modèle n’est pas dans l’application, et l’application n’a pas accès à Internet\u00A0: votre navigateur le télécharge donc depuis %1$s. Revenez ensuite ici et choisissez le fichier. Vous ne le faites qu’une fois.</string>
+    <string name="without_model">Sans lui, vous pouvez quand même couvrir des visages à la main.</string>
+    <string name="download_model">Télécharger via le navigateur (%s)</string>
+    <string name="choose_model">Choisir le fichier téléchargé</string>
+    <string name="model_source">Fichier\u00A0: %1$s. Modèle\u00A0: %2$s, licence %3$s.</string>
+    <string name="wrong_model">Ce n’est pas le bon fichier, ou il n’a pas été téléchargé en entier. Téléchargez-le à nouveau, puis choisissez ce fichier.</string>
+    <string name="other_model">Ce modèle sert à autre chose, et il est enregistré pour cet usage. Choisissez maintenant celui dont cet outil a besoin.</string>
+    <string name="no_room_for_model">Impossible d’enregistrer le modèle. Libérez de l’espace, puis réessayez.</string>
+    <string name="no_browser">Aucun navigateur trouvé pour télécharger le modèle.</string>
+    <string name="model_failed">Le modèle n’a pas pu fonctionner. Supprimez-le dans «\u00A0Réglages\u00A0», téléchargez-le à nouveau, puis réessayez.</string>
+
+    <string name="faces_headline">Flouter\ndes visages\net des plaques</string>
+    <string name="faces_summary">Trouvez et floutez les visages et les plaques d’immatriculation de vos photos avant de les partager.</string>
+    <string name="faces_tagline">Masquer qui est sur une photo</string>
+    <plurals name="save_covered"><item quantity="one">Enregistrer la photo</item><item quantity="many">Enregistrer %d photos</item><item quantity="other">Enregistrer %d photos</item></plurals>
+    <string name="cover_with">Couvrir avec</string>
+    <string name="cover_blur">Flou</string>
+    <string name="cover_pixelate">Pixels</string>
+    <string name="cover_fill">Couleur unie</string>
+    <string name="cover_strength">Intensité</string>
+    <string name="cover_details">Un flou ne peut pas être annulé dans la photo enregistrée. Sa date, ses données d’appareil et sa localisation n’y figurent pas.</string>
+    <string name="cover_hint">Touchez un cadre pour découvrir cette zone. Faites glisser sur la photo pour en couvrir d’autres.</string>
+    <string name="cover_by_hand">Pas encore vérifiée. Faites glisser sur ce que vous voulez couvrir.</string>
+    <string name="cover_the_middle">Couvrir le centre</string>
+    <string name="covered_photo">Photo avec des cadres sur les zones couvertes</string>
+    <string name="looking_for_faces">Recherche…</string>
+    <string name="looking_failed">Cette photo n’a pas pu être analysée. Couvrez les visages à la main.</string>
+    <string name="found_nothing">Rien n’a été trouvé. Vérifiez vous-même, car certains visages ne sont pas détectés.</string>
+    <plurals name="faces_found"><item quantity="one">%d visage trouvé.</item><item quantity="many">%d visages trouvés.</item><item quantity="other">%d visages trouvés.</item></plurals>
+    <plurals name="plates_found"><item quantity="one">%d plaque trouvée.</item><item quantity="many">%d plaques trouvées.</item><item quantity="other">%d plaques trouvées.</item></plurals>
+    <string name="face_number">Visage %d</string>
+    <string name="plate_number">Plaque d’immatriculation %d</string>
+    <string name="own_number">Votre cadre %d</string>
+    <string name="find_plates">Chercher aussi les plaques d’immatriculation</string>
+    <string name="plates_note">Les plaques échappent plus souvent à la détection que les visages, surtout hors de Chine. Vérifiez chaque plaque, et faites glisser sur celles qui restent.</string>
+    <string name="each_its_own">Chaque photo a ses propres cadres.</string>
+    <plurals name="not_checked"><item quantity="one">Cette photo n’a pas été analysée, des visages peuvent donc ne pas y être couverts\u00A0: %s</item><item quantity="many">Ces photos n’ont pas été analysées, des visages peuvent donc ne pas y être couverts\u00A0: %s</item><item quantity="other">Ces photos n’ont pas été analysées, des visages peuvent donc ne pas y être couverts\u00A0: %s</item></plurals>
+    <string name="save_anyway">Enregistrer quand même</string>
+    <string name="go_back">Revenir</string>
+
+    <string name="upscale_headline">Agrandir\nune image\navec l’IA</string>
+    <string name="upscale_summary">Agrandissez photos et illustrations 2× ou 4× avec une IA qui ajoute des détails.</string>
+    <string name="upscale_tagline">Plus grand et plus net</string>
+    <plurals name="upscale_photos"><item quantity="one">Agrandir</item><item quantity="many">Agrandir %d images</item><item quantity="other">Agrandir %d images</item></plurals>
+    <string name="kind_of_image">Type d’image</string>
+    <string name="upscale_photo">Photo</string>
+    <string name="upscale_art">Illustration</string>
+    <string name="upscale_photo_note">Pour les photos et les captures d’écran. Accentue les détails et corrige le flou et le bruit.</string>
+    <string name="upscale_art_note">Pour les dessins, l’anime et les cartoons. Garde des traits précis et des aplats propres.</string>
+    <string name="enlarge_by">Agrandir</string>
+    <string name="upscale_note">Ce que l’IA ajoute est une bonne supposition, pas ce qui était vraiment là. Une grande photo peut prendre quelques minutes. Les résultats vont jusqu’à 16 mégapixels.</string>
+    <string name="upscale_capped">Agrandie au maximum possible\u00A0: 16 mégapixels.</string>
+    <string name="already_large">Cette image a déjà la taille maximale d’un résultat\u00A0: 16 mégapixels.</string>
+
+    <string name="id_headline">Photo\nd’identité et\nde passeport</string>
+    <string name="id_summary">Transformez une photo de votre visage en photo de passeport, de visa ou d’identité à la bonne taille, avec une planche à imprimer.</string>
+    <string name="id_tagline">La bonne taille et le bon fond</string>
+    <plurals name="save_id_photo"><item quantity="one">Créer la photo</item><item quantity="many">Créer les photos</item><item quantity="other">Créer les photos</item></plurals>
+    <string name="no_face">Aucun visage trouvé. Utilisez une photo d’une seule personne qui regarde l’appareil photo, avec toute la tête dans l’image.</string>
+    <plurals name="more_faces"><item quantity="one">%d visage trouvé et utilisé.</item><item quantity="many">%d visages trouvés. Le plus grand est utilisé.</item><item quantity="other">%d visages trouvés. Le plus grand est utilisé.</item></plurals>
+    <string name="id_document">Document</string>
+    <string name="id_us">États-Unis\u00A0: passeport ou visa</string>
+    <string name="id_uk">Royaume-Uni\u00A0: passeport</string>
+    <string name="id_eu">UE et Schengen\u00A0: passeport, carte d’identité ou visa</string>
+    <string name="id_in">Inde\u00A0: passeport</string>
+    <string name="id_in_visa">Inde\u00A0: visa ou OCI</string>
+    <string name="id_ca">Canada\u00A0: passeport</string>
+    <string name="id_cn">Chine\u00A0: passeport ou visa</string>
+    <string name="id_us_note">2 × 2 pouces. Tête de 1 à 1 3/8 pouce, du menton au sommet. Yeux entre 1 1/8 et 1 3/8 pouce du bord inférieur. Fond blanc ou blanc cassé.</string>
+    <string name="id_uk_note">35 × 45 mm. Tête de 29 à 34 mm, du menton au sommet. Fond uni gris clair ou crème.</string>
+    <string name="id_eu_note">35 × 45 mm. Tête de 32 à 36 mm, du menton au sommet. Fond uni et clair.</string>
+    <string name="id_in_note">35 × 45 mm. Le visage occupe environ 80\u00A0% de la photo. Fond blanc uni.</string>
+    <string name="id_in_visa_note">2 × 2 pouces. Tête de 1 à 1 3/8 pouce, du menton au sommet. Yeux entre 1 1/8 et 1 3/8 pouce du bord inférieur. Fond blanc uni.</string>
+    <string name="id_ca_note">50 × 70 mm. Tête de 31 à 36 mm, du menton au sommet. Fond uni, blanc ou clair.</string>
+    <string name="id_cn_note">33 × 48 mm. Tête de 28 à 33 mm de haut et de 15 à 22 mm de large, avec 3 à 5 mm au-dessus. Fond blanc.</string>
+    <string name="id_as_asked">Comme exigé</string>
+    <string name="id_off_white">Blanc cassé</string>
+    <string name="id_grey">Gris clair</string>
+    <string name="head_size">Taille de la tête</string>
+    <string name="move_down_by">Déplacer vers le bas</string>
+    <string name="millimetres">%.1f\u00A0mm</string>
+    <string name="show_guides">Afficher les repères</string>
+    <string name="guides">Vert\u00A0: le sommet de la tête et la zone autorisée pour le menton. Bleu\u00A0: les yeux et le centre. Ils ne sont pas enregistrés.</string>
+    <string name="guides_eyes">Vert\u00A0: le sommet de la tête et la zone autorisée pour le menton. Bleu\u00A0: les yeux, leur zone autorisée et le centre. Ils ne sont pas enregistrés.</string>
+    <string name="print_sheet">Planche à imprimer</string>
+    <string name="sheet_inches">4 × 6 pouces</string>
+    <string name="sheet_metric">10 × 15 cm</string>
+    <string name="print_actual_size" formatted="false">Imprimez-la à 100\u00A0%, sans «\u00A0ajuster à la page\u00A0».</string>
+    <string name="id_size">Taille en pixels\u00A0: %1$d × %2$d, à 300 PPP.</string>
+    <string name="id_rules">Les règles changent, et les administrations peuvent être strictes. Consultez les règles en vigueur de l’administration concernée avant d’envoyer la photo.</string>
+    <string name="id_preview">Aperçu\u00A0: %s</string>
+    <string name="check_right">Correct</string>
+    <string name="check_wrong">À revoir</string>
+    <string name="check_yourself">À vérifier vous-même</string>
+    <string name="check_head">Hauteur de la tête\u00A0: %1$.1f mm (autorisé\u00A0: de %2$.1f à %3$.1f)</string>
+    <string name="check_eyes">Yeux à %1$.1f mm du bord inférieur (autorisé\u00A0: de %2$.1f à %3$.1f)</string>
+    <string name="check_top">Espace au-dessus de la tête\u00A0: %1$.1f mm (autorisé\u00A0: de %2$.1f à %3$.1f)</string>
+    <string name="check_level">La tête est droite</string>
+    <string name="check_straightened">La tête était penchée de %1$.1f°, elle est maintenant droite</string>
+    <string name="check_tilted">La tête était penchée de %1$.1f°. Reprenez la photo avec la tête droite</string>
+    <string name="check_facing">Regarde l’appareil photo</string>
+    <string name="check_turned">Le visage semble tourné d’un côté. Regardez l’appareil photo bien en face</string>
+    <string name="check_light">Lumière uniforme sur le visage</string>
+    <string name="check_shadow">Un côté du visage est plus sombre. Il y a peut-être une ombre</string>
+    <string name="check_detail">Assez de détails pour l’impression</string>
+    <string name="check_small">Le visage est petit sur cette photo\u00A0: il manquera de netteté à l’impression. Utilisez une photo plus rapprochée ou plus grande</string>
+    <string name="check_crown">Le sommet de la tête est coupé sur la photo\u00A0: la taille de la tête est peut-être fausse</string>
+    <string name="check_open_eyes">Yeux ouverts et bien visibles, sans reflet sur les lunettes</string>
+    <string name="check_neutral">Expression neutre, bouche fermée</string>
+    <string name="check_no_hat">Rien sur la tête, sauf si c’est porté tous les jours pour des raisons religieuses ou médicales</string>
+</resources>

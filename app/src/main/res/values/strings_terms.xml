@@ -1,0 +1,175 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Short words that go in names of files, such as "Lease, merged.pdf". See Terms.kt, which has the same English. -->
+    <string name="file_merged">merged</string>
+    <string name="file_rotated">rotated</string>
+    <string name="file_extracted">extracted</string>
+    <string name="file_organized">organized</string>
+    <string name="file_numbered">numbered</string>
+    <string name="file_watermark">watermark</string>
+    <string name="file_compressed">compressed</string>
+    <string name="file_redacted">redacted</string>
+    <string name="file_filled">filled</string>
+    <string name="file_signed">signed</string>
+    <string name="file_clean">clean</string>
+    <string name="file_edited">edited</string>
+    <string name="file_protected">protected</string>
+    <string name="file_unlocked">unlocked</string>
+    <string name="file_searchable">searchable</string>
+    <string name="file_cropped">cropped</string>
+    <string name="file_denoised">denoised</string>
+    <string name="file_blurred">blurred</string>
+    <string name="file_watermarked">watermarked</string>
+    <string name="file_upload">upload</string>
+    <string name="file_joined">joined</string>
+    <string name="file_styled">styled</string>
+    <string name="file_colors">colors</string>
+    <string name="file_selected_pages">selected pages</string>
+    <string name="file_page">page %1$s</string>
+    <string name="file_pages">pages %1$s</string>
+    <string name="file_row_column">row %1$s, column %2$s</string>
+    <string name="file_part">part %1$s</string>
+    <string name="file_side_by_side">Side by side</string>
+    <string name="file_difference_heat">Difference, heat map</string>
+    <string name="file_difference_marked">Difference, marked</string>
+    <string name="file_result">result</string>
+    <string name="file_paths">paths</string>
+    <string name="file_matches">matches</string>
+    <string name="file_problems">problems</string>
+    <string name="file_schema">schema</string>
+    <string name="file_types">types</string>
+    <string name="file_request">request</string>
+    <string name="file_contrast">contrast</string>
+    <string name="file_palette">palette</string>
+    <string name="file_gradient">gradient</string>
+    <string name="file_shadow">shadow</string>
+    <string name="file_optimized">optimized</string>
+    <string name="file_token">token</string>
+    <string name="file_uuids">uuids</string>
+    <string name="file_timestamp">timestamp</string>
+    <string name="file_subnet">subnet</string>
+    <string name="file_number">number</string>
+    <string name="file_schedule">schedule</string>
+    <string name="file_diff">diff</string>
+    <string name="file_replaced">replaced</string>
+    <string name="file_encrypted">encrypted</string>
+    <string name="file_decrypted">decrypted</string>
+    <string name="file_decoded">decoded</string>
+    <string name="file_counts">counts</string>
+    <string name="file_converted">converted</string>
+    <string name="file_cleaned">cleaned</string>
+    <string name="file_slugs">slugs</string>
+    <string name="file_web_page">page</string>
+    <string name="file_table">table</string>
+    <string name="file_invoice">invoice</string>
+
+    <!-- The ways to write a text, each written in its own way. -->
+    <string name="case_upper">UPPER CASE</string>
+    <string name="case_lower">lower case</string>
+    <string name="case_title">Title Case</string>
+    <string name="case_sentence">Sentence case</string>
+    <string name="case_alternating">aLtErNaTiNg</string>
+
+    <!-- In capitals. Takes the place of what was found, in square brackets. -->
+    <string name="tag_name">NAME</string>
+    <string name="tag_email">EMAIL</string>
+    <string name="tag_phone">PHONE</string>
+    <string name="tag_address">ADDRESS</string>
+    <string name="tag_card">CARD</string>
+    <string name="tag_bank">BANK ACCOUNT</string>
+    <string name="tag_id">ID NUMBER</string>
+    <string name="tag_ip">IP ADDRESS</string>
+    <string name="tag_secret">SECRET</string>
+    <string name="tag_birth">DATE OF BIRTH</string>
+
+    <!-- What exactly was found. -->
+    <string name="rule_email">Email address</string>
+    <string name="rule_private_key">Private key</string>
+    <string name="rule_access_token">Access token</string>
+    <string name="rule_web_token">Signed web token</string>
+    <string name="rule_password">Key or password</string>
+    <string name="rule_card">Card number (passes the checksum)</string>
+    <string name="rule_iban">IBAN (passes the checksum)</string>
+    <string name="rule_routing">Routing number (passes the checksum)</string>
+    <string name="rule_account">Account number</string>
+    <string name="rule_ssn">US Social Security number</string>
+    <string name="rule_nino">UK National Insurance number</string>
+    <string name="rule_aadhaar">Aadhaar number (passes the checksum)</string>
+    <string name="rule_pan">PAN (Indian tax ID)</string>
+    <string name="rule_sin">Canadian SIN (passes the checksum)</string>
+    <string name="rule_passport">Passport or license number</string>
+    <string name="rule_ipv4">IPv4 address</string>
+    <string name="rule_ipv6">IPv6 address</string>
+    <string name="rule_birth">Date of birth</string>
+    <string name="rule_phone">Phone number</string>
+    <string name="rule_street">Street address</string>
+    <string name="rule_postcode">Postal code</string>
+    <string name="rule_name_label">Name (after a label)</string>
+    <string name="rule_name_speaker">Name (someone who speaks in a chat)</string>
+    <string name="rule_name_greeting">Name (after a greeting)</string>
+    <string name="rule_name_title">Name (after a title)</string>
+    <string name="rule_name_elsewhere">Name (also found elsewhere)</string>
+
+    <!-- Parts of a certificate, in the words browsers use. -->
+    <string name="cert_digital_signature">Digital signature</string>
+    <string name="cert_non_repudiation">Non-repudiation</string>
+    <string name="cert_key_encipherment">Key encipherment</string>
+    <string name="cert_data_encipherment">Data encipherment</string>
+    <string name="cert_key_agreement">Key agreement</string>
+    <string name="cert_signing">Certificate signing</string>
+    <string name="cert_crl_signing">CRL signing</string>
+    <string name="cert_encipher_only">Encipher only</string>
+    <string name="cert_decipher_only">Decipher only</string>
+    <string name="cert_subject_names">Subject alternative names</string>
+    <string name="cert_issuer_names">Issuer alternative names</string>
+    <string name="cert_key_usage">Key usage</string>
+    <string name="cert_extended_usage">Extended key usage</string>
+    <string name="cert_basic_constraints">Basic constraints</string>
+    <string name="cert_name_constraints">Name constraints</string>
+    <string name="cert_subject_key">Subject key identifier</string>
+    <string name="cert_authority_key">Authority key identifier</string>
+    <string name="cert_authority_info">Authority information access</string>
+    <string name="cert_crl_points">CRL distribution points</string>
+    <string name="cert_policies">Certificate policies</string>
+    <string name="cert_transparency">Certificate transparency timestamps</string>
+    <string name="cert_tls_feature">TLS feature (OCSP must-staple)</string>
+    <string name="cert_tls_server">TLS server</string>
+    <string name="cert_tls_client">TLS client</string>
+    <string name="cert_code_signing">Code signing</string>
+    <string name="cert_email_protection">Email protection</string>
+    <string name="cert_time_stamping">Time stamping</string>
+    <string name="cert_ocsp_signing">OCSP signing</string>
+    <string name="cert_any">Any</string>
+    <string name="cert_ca_issuers">CA issuers</string>
+    <string name="cert_domain_validated">Domain validated</string>
+    <string name="cert_organization_validated">Organization validated</string>
+    <string name="cert_extended_validation">Extended validation</string>
+    <string name="cert_any_policy">Any policy</string>
+    <string name="cert_authority_yes">Certificate authority: yes</string>
+    <string name="cert_authority_no">Certificate authority: no</string>
+    <string name="cert_path_length">Path length limit: %1$s</string>
+    <string name="cert_key_id">Key ID: %1$s</string>
+    <string name="cert_timestamp">1 signed timestamp</string>
+    <string name="cert_timestamps">%1$s signed timestamps</string>
+    <string name="cert_bytes">%1$s bytes</string>
+    <string name="cert_email">Email</string>
+    <string name="cert_directory">Directory</string>
+    <string name="cert_registered_id">Registered ID</string>
+    <string name="cert_other_name">Other name (tag %1$s)</string>
+    <string name="cert_rsa_key">%1$s %2$s-bit (exponent %3$s)</string>
+    <string name="cert_custom_curve">EC custom curve</string>
+
+    <!-- Stamps for a watermark, in capitals. -->
+    <string name="stamp_confidential">CONFIDENTIAL</string>
+    <string name="stamp_draft">DRAFT</string>
+    <string name="stamp_copy">COPY</string>
+    <string name="stamp_sample">SAMPLE</string>
+    <string name="stamp_do_not_copy">DO NOT COPY</string>
+
+    <!-- Examples in Invoice Generator: something to bill, and names of a tax. -->
+    <string name="example_logo">Logo design</string>
+    <string name="example_tax">Tax, VAT, GST</string>
+
+    <!-- Shown in other languages than English. The words in quotes are what the tool looks for, so they stay in English. -->
+    <string name="english_only">This tool is made for text in English. The words it looks for, such as “Name:”, “Dear” and “password”, are English. In other languages it misses a lot, so check all of the text yourself before you share it.</string>
+    <string name="icon_readme">Put these files at the root of your site and add to &lt;head&gt;:</string>
+</resources>

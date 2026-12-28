@@ -5,6 +5,7 @@ import java.io.File
 import java.lang.ref.SoftReference
 import java.text.NumberFormat
 import tools.tinybench.android.R
+import tools.tinybench.android.job.Terms
 import tools.tinybench.android.core.data.Csv
 import tools.tinybench.android.core.FileName
 import tools.tinybench.android.core.text.TextFile
@@ -103,7 +104,7 @@ object TableViewer : Desk() {
         val column = answers[about(answers)].coerceIn(1, maxOf(names.size, 1)) - 1
         val form = answers[form]; val safe = answers[isSafe]; val header = answers[hasHeader]
         val isSmall = given(answers).length <= MOST_TO_COPY
-        val title = answers[document]?.takeIf { answers[words].isEmpty() }?.name?.let(FileName::withoutExtension) ?: "table"
+        val title = answers[document]?.takeIf { answers[words].isEmpty() }?.name?.let(FileName::withoutExtension) ?: Terms(work.say).of("table")
         val mime = when (form) { Csv.Form.CSV -> "text/csv"; Csv.Form.TSV -> "text/tab-separated-values"; Csv.Form.JSON -> "application/json"; Csv.Form.MARKDOWN -> "text/markdown" }
         val matching = if (sought.isEmpty()) say.count(R.plurals.csv_rows_count, total) else "${number.format(shown.size)} / ${number.format(total)}"
         return Made(

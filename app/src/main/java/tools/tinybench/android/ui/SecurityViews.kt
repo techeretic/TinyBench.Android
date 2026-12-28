@@ -1,21 +1,21 @@
 package tools.tinybench.android.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicText
@@ -30,15 +30,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,7 +51,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import tools.tinybench.android.R
 import tools.tinybench.android.core.QrCode
 import tools.tinybench.android.core.security.NewPassword
 import tools.tinybench.android.core.security.OneTimeCodes
@@ -59,6 +59,8 @@ import tools.tinybench.android.desk.DeskJob
 import tools.tinybench.android.desk.InfoFinder
 import tools.tinybench.android.desk.PasswordMaker
 import tools.tinybench.android.desk.QrMaker
+import tools.tinybench.android.job.Terms
+import tools.tinybench.android.R
 
 /** How much of something there is. */
 @Composable
@@ -140,7 +142,7 @@ private fun FindingRow(job: DeskJob, item: InfoFinder.Item) = Column(Modifier.to
         Box(Modifier.size(24.dp).border(Theme.rule, Theme.ink).background(if (item.isKept) Theme.surface else Theme.ink), Alignment.Center) { if (!item.isKept) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = Theme.background) }
         Column(Modifier.weight(1f)) {
             Text(item.words, style = Theme.bodyStrong, color = Theme.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Text(listOfNotNull(item.finding.note, if (item.page > 0) stringResource(R.string.on_page, item.page) else null).joinToString(" · "), style = Theme.small, color = Theme.muted)
+            Text(listOfNotNull(Terms(LocalResources.current).of(item.finding.note), if (item.page > 0) stringResource(R.string.on_page, item.page) else null).joinToString(" · "), style = Theme.small, color = Theme.muted)
         }
     }
     Rule(1.dp, Theme.row)

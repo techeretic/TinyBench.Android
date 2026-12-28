@@ -1,6 +1,7 @@
 package tools.tinybench.android.core.security
 
 import java.util.TreeMap
+import tools.tinybench.android.core.Say
 
 /**
  * Finds personal data in a text by its form: email addresses, phone, card, bank and ID numbers, addresses, keys, passwords and
@@ -319,12 +320,12 @@ object PersonalInfo {
     }
 
     /** The text with each of these replaced by what it is, or with [hasBlocks] by as many blocks. */
-    fun redact(text: String, findings: List<Finding>, hasBlocks: Boolean = false) = buildString {
+    fun redact(text: String, findings: List<Finding>, hasBlocks: Boolean = false, say: Say = Say.English) = buildString {
         var place = 0
         for (one in findings.sortedBy { it.start }) {
             if (one.end <= place) continue
             append(text, place, maxOf(place, one.start))
-            if (hasBlocks) text.substring(maxOf(place, one.start), one.end).codePoints().forEach { appendCodePoint(if (Character.isWhitespace(it)) it else 0x2588) } else append("[${one.kind.label}]")
+            if (hasBlocks) text.substring(maxOf(place, one.start), one.end).codePoints().forEach { appendCodePoint(if (Character.isWhitespace(it)) it else 0x2588) } else append("[${say.of(one.kind.label)}]")
             place = one.end
         }
         append(text, place, text.length)

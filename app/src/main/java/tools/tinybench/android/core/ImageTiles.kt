@@ -54,9 +54,9 @@ object ImageTiles {
     }
 
     /** "part 04", or "row 1, column 2". Numbers get zeros in front, so that files sort in order everywhere. */
-    fun name(tile: Tile, number: Int, all: List<Tile>, byPlace: Boolean): String {
+    fun name(tile: Tile, number: Int, all: List<Tile>, byPlace: Boolean, say: Say = Say.English): String {
         fun padded(value: Int, most: Int) = value.toString().padStart(most.toString().length, '0')
-        return if (byPlace) "row ${padded(tile.row + 1, all.maxOf { it.row } + 1)}, column ${padded(tile.column + 1, all.maxOf { it.column } + 1)}" else "part ${padded(number, all.size)}"
+        return if (byPlace) say.of("row %1\$s, column %2\$s", padded(tile.row + 1, all.maxOf { it.row } + 1), padded(tile.column + 1, all.maxOf { it.column } + 1)) else say.of("part %1\$s", padded(number, all.size))
     }
 
     fun cut(photo: Bitmap, tile: Tile): Bitmap = tile.area.let { Bitmap.createBitmap(photo, it.x, it.y, it.width, it.height) }

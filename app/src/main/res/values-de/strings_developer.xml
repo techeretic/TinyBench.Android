@@ -1,0 +1,258 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="encode">Codieren</string>
+    <string name="decode">Decodieren</string>
+
+    <string name="base64_headline">Base64\ncodieren und\ndecodieren</string>
+    <string name="base64_summary">Base64-Text codieren und decodieren, sicher für UTF-8.</string>
+    <string name="base64_tagline">Text in Base64 und zurück</string>
+    <string name="url_safe">URL-sicher</string>
+    <string name="not_base64">Das ist kein Base64. Es besteht nur aus Buchstaben, Ziffern und den Zeichen +, / und =. Prüfe, ob alles kopiert wurde.</string>
+    <string name="base64_not_text">Das ist Base64, aber von einer Datei statt von einem Text. Deshalb gibt es nichts anzuzeigen.</string>
+
+    <string name="url_headline">URL codieren\nund decodieren</string>
+    <string name="url_summary">URLs und Query-Strings mit Prozentcodierung codieren und decodieren.</string>
+    <string name="url_tagline">Text für einen Link und zurück</string>
+    <string name="whole_url">Ganze URL (:/?&amp;=# behalten)</string>
+    <string name="not_url_code" formatted="false">Nach einem % fehlen zwei Zeichen von 0 bis F, oder sie ergeben keinen Text. Prüfe, ob alles kopiert wurde.</string>
+    <string name="url_parts">Teile der URL</string>
+    <string name="url_protocol">Protokoll</string>
+    <string name="url_host">Host</string>
+    <string name="url_path">Pfad</string>
+    <string name="url_hash">Fragment</string>
+
+    <string name="entities_headline">HTML-Entitäten</string>
+    <string name="entities_summary">HTML-Entitäten codieren und decodieren.</string>
+    <string name="entities_tagline">Für Text in einer Webseite</string>
+    <string name="entities_which">Was codiert wird</string>
+    <string name="entities_needed">Nur &amp; &lt; > \" \'</string>
+    <string name="entities_not_ascii">+ Nicht-ASCII</string>
+    <string name="entities_all">Alle Symbole</string>
+    <string name="entities_names">Namen wie &amp;copy; verwenden</string>
+    <string name="about_entities">Es reicht, &amp; &lt; > \" \' zu codieren, damit Text in einer Webseite sicher ist. Die beiden anderen Optionen sind für Systeme, die kein UTF-8 können.</string>
+
+    <string name="jwt_headline">JWT-Decoder</string>
+    <string name="jwt_summary">Sieh dir Header, Inhalt und Ablauf eines Tokens an.</string>
+    <string name="jwt_tagline">Was in einem Token steht, und bis wann</string>
+    <string name="jwt_token">Token</string>
+    <string name="jwt_hint">Token einfügen</string>
+    <string name="jwt_secret">Signatur prüfen (HMAC-Secret)</string>
+    <string name="jwt_sample_secret">Das Secret dieses Beispiels ist %s.</string>
+    <string name="jwt_not_three">Ein JWT hat drei Teile mit einem Punkt dazwischen. Prüfe, ob alles kopiert wurde.</string>
+    <string name="jwt_unreadable">Das kann nicht decodiert werden. Prüfe, ob das ganze Token kopiert wurde.</string>
+    <string name="jwt_right">Die Signatur passt zu diesem Secret.</string>
+    <string name="jwt_right_note">Jemand mit dem Secret hat dieses Token signiert, und es wurde seitdem nicht verändert. Dein Server muss trotzdem noch Ablauf, Aussteller und Zielgruppe prüfen.</string>
+    <string name="jwt_wrong">Die Signatur passt nicht zu diesem Secret. Vertrau diesem Token nicht.</string>
+    <string name="jwt_wrong_note">Es wurde verändert, erfunden oder mit einem anderen Secret signiert.</string>
+    <string name="jwt_unchecked">Decodiert, nicht verifiziert. Jeder kann ein Token mit beliebigem Inhalt schreiben. Verlass dich also nicht auf das, was in diesem steht.</string>
+    <string name="jwt_unsigned">Es hat keine Signatur, also gibt es nichts zu prüfen.</string>
+    <string name="jwt_can_check">Um zu prüfen, ob es echt ist, gib sein Secret ein.</string>
+    <string name="jwt_cant_check">Dieses Tool kann %s-Signaturen nicht prüfen. Prüfe sie auf deinem Server, mit dem öffentlichen Schlüssel des Ausstellers.</string>
+    <string name="jwt_times">Zeiten</string>
+    <string name="jwt_issued">Ausgestellt</string>
+    <string name="jwt_not_before">Nicht gültig vor</string>
+    <string name="jwt_expires">Läuft ab</string>
+    <string name="jwt_expired">Abgelaufen</string>
+    <string name="jwt_header">Header</string>
+    <string name="jwt_payload">Inhalt (Payload)</string>
+    <string name="time_and_ago">%1$s (%2$s)</string>
+
+    <string name="uuid_headline">UUID-Generator</string>
+    <string name="uuid_summary">Erzeuge viele UUIDs v4 und v7 auf einmal.</string>
+    <string name="uuid_tagline">Namen, die sonst niemand hat</string>
+    <string name="uuid_version">Version</string>
+    <string name="uuid_random">v4 (zufällig)</string>
+    <string name="uuid_ordered">v7 (nach Zeit sortierbar)</string>
+    <string name="uuid_upper">Großbuchstaben</string>
+    <string name="uuid_plain">Ohne Bindestriche</string>
+    <string name="uuid_again">Neue UUIDs</string>
+    <plurals name="uuids_count"><item quantity="one">%d UUID</item><item quantity="other">%d UUIDs</item></plurals>
+
+    <string name="timestamp_headline">Timestamp-Umrechner</string>
+    <string name="timestamp_summary">Unix-Timestamps in Datum und Uhrzeit umrechnen und zurück.</string>
+    <string name="timestamp_tagline">Unix-Zeit in Datum und zurück</string>
+    <string name="timestamp_or_date">Timestamp oder Datum</string>
+    <string name="timestamp_empty" tools:ignore="TypographyDashes">Leer heißt jetzt. Möglich ist zum Beispiel: 1764770000, 1764770000000, 2026-12-03 14:30, Dec 3, 2026 2:30 PM.</string>
+    <string name="timestamp_far">Diese Zahl ist zu weit weg für ein Datum. Prüfe, wie viele Ziffern sie hat.</string>
+    <string name="timestamp_unread" tools:ignore="TypographyDashes">Dieses Datum kann das Tool nicht lesen. Probier 2026-12-03 14:30 oder einen Unix-Timestamp.</string>
+    <string name="read_as">Gelesen als %1$s, %2$s</string>
+    <string name="unit_seconds">Sekunden</string>
+    <string name="unit_milliseconds">Millisekunden</string>
+    <string name="unit_microseconds">Mikrosekunden</string>
+    <string name="unit_nanoseconds">Nanosekunden</string>
+    <string name="unix_seconds">Unix-Sekunden</string>
+    <string name="unix_milliseconds">Unix-Millisekunden</string>
+    <string name="iso_utc">ISO 8601 (UTC)</string>
+    <string name="your_time">Deine Zeit (%s)</string>
+    <string name="also_zone">Auch in dieser Zeitzone anzeigen</string>
+
+    <string name="subnet_headline">Subnetz-Rechner</string>
+    <string name="subnet_summary">CIDR-Bereiche, Masken und Aufteilen in Subnetze.</string>
+    <string name="subnet_tagline">Welche Adressen in einem Netzwerk sind</string>
+    <string name="subnet_address">IPv4-Adresse mit Präfix oder Netzmaske</string>
+    <string name="subnet_shape">Gib eine Adresse ein, etwa 192.168.1.10/24 oder 10.0.0.1 255.255.0.0.</string>
+    <string name="subnet_bad_address">„%s“ ist keine IPv4-Adresse. Sie besteht aus vier Zahlen von 0 bis 255.</string>
+    <string name="subnet_bad_prefix">Das Präfix muss zwischen 0 und 32 liegen.</string>
+    <string name="subnet_bad_mask">%s ist keine Netzmaske. Binär stehen darin alle Einsen vorn.</string>
+    <string name="subnet_network">Netzwerk</string>
+    <string name="subnet_mask">Netzmaske</string>
+    <string name="subnet_wildcard">Wildcard</string>
+    <string name="subnet_broadcast">Broadcast</string>
+    <string name="subnet_no_broadcast">Keiner bei /31 und /32</string>
+    <string name="subnet_usable">Nutzbare Hosts</string>
+    <string name="subnet_count">Anzahl der Hosts</string>
+    <string name="subnet_count_of">%1$s von %2$s nutzbar</string>
+    <string name="subnet_type">Typ</string>
+    <string name="subnet_bits">Adresse binär</string>
+    <string name="subnet_mask_bits">Maske binär</string>
+    <string name="subnet_private">Privat (RFC 1918)</string>
+    <string name="subnet_loopback">Loopback</string>
+    <string name="subnet_link_local">Link-Local</string>
+    <string name="subnet_carrier">Carrier-Grade-NAT (RFC 6598)</string>
+    <string name="subnet_multicast">Multicast</string>
+    <string name="subnet_reserved">Reserviert</string>
+    <string name="subnet_this">„Dieses Netzwerk“</string>
+    <string name="subnet_public">Öffentlich</string>
+    <string name="subnet_split">Aufteilen in</string>
+    <string name="subnet_subnet">Subnetz</string>
+    <string name="subnet_yours">Deine Adresse</string>
+    <string name="subnet_has_yours">hier</string>
+    <string name="subnet_split_count">%1$s Subnetze mit %2$s Adressen.</string>
+    <string name="subnet_split_first">%1$s Subnetze mit %2$s Adressen. Das sind die ersten %3$d.</string>
+
+    <string name="chmod_headline">chmod-Rechner</string>
+    <string name="chmod_summary">Unix-Dateirechte in oktaler und symbolischer Form.</string>
+    <string name="chmod_tagline">Wer was mit einer Datei darf</string>
+    <string name="chmod_mode">Modus</string>
+    <string name="chmod_hint" tools:ignore="TypographyDashes">Etwa 755, 0644, rwxr-xr-x oder -rw-r--r--</string>
+    <string name="chmod_wrong">Das ist kein Modus. Gib drei oder vier Ziffern von 0 bis 7 ein oder neun Buchstaben wie rwxr-xr-x.</string>
+    <string name="chmod_owner">Eigentümer</string>
+    <string name="chmod_group">Gruppe</string>
+    <string name="chmod_others">Andere</string>
+    <string name="chmod_read">Lesen</string>
+    <string name="chmod_write">Schreiben</string>
+    <string name="chmod_execute">Ausführen</string>
+    <string name="chmod_digit">Ziffer</string>
+    <string name="chmod_may">%1$s: %2$s</string>
+    <string name="chmod_setuid">setuid: als Eigentümer der Datei ausführen</string>
+    <string name="chmod_setgid">setgid: als Gruppe ausführen, oder neue Dateien bekommen die Gruppe des Ordners</string>
+    <string name="chmod_sticky">sticky: nur Eigentümer können löschen, wie in /tmp</string>
+    <string name="chmod_octal">Oktal</string>
+    <string name="chmod_symbolic">Symbolisch (ls -l)</string>
+    <string name="chmod_command" tools:ignore="TypographyDashes">Befehl</string>
+    <string name="chmod_path">Datei oder Ordner</string>
+    <string name="chmod_recursive">Rekursiv (-R)</string>
+    <string name="chmod_files">644 Dateien</string>
+    <string name="chmod_scripts">755 Skripte, Ordner</string>
+    <string name="chmod_keys">600 Private Schlüssel</string>
+    <string name="chmod_private">700 Private Ordner</string>
+    <string name="chmod_shared">775 Geteilte Gruppe</string>
+    <string name="chmod_tmp">1777 Wie /tmp</string>
+
+    <string name="radix_headline">Zahlensysteme\numrechnen</string>
+    <string name="radix_summary">Zahlen zwischen Binär, Oktal, Dezimal, Hex und jeder anderen Basis umrechnen.</string>
+    <string name="radix_tagline">Binär, Hex und jede andere Basis</string>
+    <string name="radix_from">Geschrieben in</string>
+    <string name="radix_binary">Binär</string>
+    <string name="radix_octal">Oktal</string>
+    <string name="radix_decimal">Dezimal</string>
+    <string name="radix_hex">Hex</string>
+    <string name="radix_base">Basis %d</string>
+    <string name="radix_named" tools:ignore="PluralsCandidate">%1$s (Basis %2$d)</string>
+    <string name="radix_other">Andere Basis</string>
+    <string name="radix_width">Breite</string>
+    <string name="radix_any">Beliebig</string>
+    <string name="radix_signed">Mit Vorzeichen (Zweierkomplement)</string>
+    <string name="radix_grouped">Ziffern gruppieren</string>
+    <string name="radix_note">Präfixe wie 0x, 0b und 0o funktionieren. Leerzeichen, Kommas und Unterstriche werden ignoriert. Zahlen können beliebig groß sein.</string>
+    <string name="radix_empty">Gib ein paar Ziffern ein.</string>
+    <string name="radix_prefix" tools:ignore="PluralsCandidate">Das Präfix %1$s gehört zur Basis %2$d. Wähle diese Basis oder entferne das Präfix.</string>
+    <string name="radix_digit" tools:ignore="PluralsCandidate">„%1$s“ ist keine Ziffer zur Basis %2$d. Entferne sie oder wähle eine andere Basis.</string>
+    <string name="radix_bits">Dafür sind mehr als %s Bits nötig. Wähle eine größere Breite.</string>
+    <string name="radix_range">%1$s passt nicht. Diese Breite reicht von %2$s bis %3$s.</string>
+    <string name="radix_needed">Benötigte Bits</string>
+    <string name="radix_fixed">Bits (feste Breite)</string>
+    <string name="radix_bytes">Bytes</string>
+    <string name="radix_negative">Wähle eine Breite, um die Bits einer negativen Zahl im Zweierkomplement zu sehen.</string>
+
+    <string name="cron_headline">Cron-Ausdrücke\nerklären</string>
+    <string name="cron_summary">Einen Cron-Ausdruck erklären und die nächsten Ausführungen anzeigen.</string>
+    <string name="cron_tagline">Wann läuft das?</string>
+    <string name="cron_expression">Cron-Ausdruck</string>
+    <string name="cron_note">Wenn Tag des Monats und Wochentag beide angegeben sind, läuft cron, sobald einer von beiden passt. Kurzformen wie @daily und @hourly gehen auch.</string>
+    <string name="cron_weekdays">Montag bis Freitag um 9:00</string>
+    <string name="cron_hourly">Stündlich</string>
+    <string name="cron_night">Täglich um 2:30</string>
+    <string name="cron_sunday">Sonntags um Mitternacht</string>
+    <string name="cron_first">Am Monatsersten</string>
+    <string name="cron_count">Ein Cron-Ausdruck hat 5 Teile: Minute, Stunde, Tag, Monat und Wochentag. Dieser hat %s.</string>
+    <string name="cron_value" tools:ignore="PluralsCandidate">%1$s: „%2$s“ liegt nicht zwischen %3$d und %4$d.</string>
+    <string name="cron_step">%1$s: „%2$s“ ist keine Schrittweite. Verwende eine ganze Zahl über 0, etwa */5.</string>
+    <string name="cron_backwards">%1$s: „%2$s“ läuft rückwärts. Schreib den kleineren Wert zuerst.</string>
+    <string name="cron_minute">Minute</string>
+    <string name="cron_hour">Stunde</string>
+    <string name="cron_day">Tag des Monats</string>
+    <string name="cron_month">Monat</string>
+    <string name="cron_weekday">Wochentag</string>
+    <string name="cron_next">Nächste Ausführungen</string>
+    <string name="cron_never">Dieser Zeitplan wird nie ausgeführt. Den 30. Februar zum Beispiel gibt es nicht.</string>
+    <string name="cron_times">Zeiten in</string>
+    <string name="cron_local">Ortszeit</string>
+    <string name="cron_parts">Die fünf Teile</string>
+    <plurals name="cron_minutes"><item quantity="one">jede Minute</item><item quantity="other">alle %d Minuten</item></plurals>
+    <plurals name="cron_hours"><item quantity="one">jede Stunde</item><item quantity="other">alle %d Stunden</item></plurals>
+    <plurals name="cron_days"><item quantity="one">jeden Tag</item><item quantity="other">alle %d Tage</item></plurals>
+    <string name="cron_at">um %s Uhr</string>
+    <string name="cron_at_minute">in Minute %s</string>
+    <string name="cron_in_hour">von %1$s bis %2$s</string>
+    <string name="cron_step_from">%1$s von %2$s bis %3$s</string>
+    <string name="cron_range">%1$s bis %2$s</string>
+    <string name="cron_on_day">an Tag %s des Monats</string>
+    <string name="cron_on">am %s</string>
+    <string name="cron_in">im %s</string>
+    <string name="cron_either">%1$s und auch %2$s</string>
+
+    <string name="diff_headline">Texte\nvergleichen</string>
+    <string name="diff_summary">Zwei Texte Zeile für Zeile vergleichen.</string>
+    <string name="diff_tagline">Was sich zwischen zwei Texten ändert</string>
+    <string name="diff_original">Original</string>
+    <string name="diff_original_hint">Original eingeben oder einfügen</string>
+    <string name="diff_changed">Geändert</string>
+    <string name="diff_spaces">Leerraum ignorieren</string>
+    <string name="diff_case">Groß-/Kleinschreibung ignorieren</string>
+    <string name="diff_same">Beide Texte sind gleich.</string>
+    <string name="diff_need">Füge jetzt den geänderten Text hinzu.</string>
+    <string name="diff_long">Diese Texte sind zu lang und zu verschieden, um sie hier zu vergleichen. Vergleiche einen Teil davon.</string>
+    <string name="diff_count" tools:ignore="PluralsCandidate">%1$d hinzugefügt, %2$d entfernt</string>
+    <string name="diff_title">Unterschiede</string>
+    <string name="diff_added">Hinzugefügt</string>
+    <string name="diff_removed">Entfernt</string>
+    <string name="copy_diff">Unterschiede kopieren</string>
+
+    <string name="regex_headline">Reguläre\nAusdrücke\ntesten</string>
+    <string name="regex_summary">Reguläre Ausdrücke testen, mit sofortiger Markierung und Gruppen.</string>
+    <string name="regex_tagline">Findet dieses Muster es?</string>
+    <string name="regex_text">Testtext</string>
+    <string name="regex_pattern">Muster</string>
+    <string name="regex_flags">Flags</string>
+    <string name="regex_global">g: alle Treffer, nicht nur der erste</string>
+    <string name="regex_case">i: Groß-/Kleinschreibung ignorieren</string>
+    <string name="regex_lines">m: ^ und $ passen auch bei jeder Zeile</string>
+    <string name="regex_dot">s: Ein Punkt passt auch auf ein Zeilenende</string>
+    <string name="regex_unicode">u: ganze Zeichen, und strenger</string>
+    <string name="regex_sticky">y: Jeder Treffer beginnt genau dort, wo der letzte endet</string>
+    <string name="regex_replace">Ersetzen durch (mit $1, $&lt;name>)</string>
+    <string name="regex_no_flags">Keine Flags</string>
+    <string name="regex_type">Gib ein Muster ein.</string>
+    <plurals name="regex_matches"><item quantity="one">%d Treffer</item><item quantity="other">%d Treffer</item></plurals>
+    <string name="regex_index">Index</string>
+    <string name="regex_match">Treffer</string>
+    <string name="regex_first">Das sind die ersten %d.</string>
+    <string name="regex_most" tools:ignore="PluralsCandidate">Es wird nur nach den ersten %d Treffern gesucht.</string>
+    <string name="regex_replaced">Nach dem Ersetzen</string>
+    <string name="copy_matches">Treffer kopieren</string>
+    <string name="copy_command">Befehl kopieren</string>
+    <string name="cron_hours_of">in den Stunden ab %s</string>
+    <plurals name="cron_month_days"><item quantity="one">jeden Tag</item><item quantity="other">alle %d Tage im Monat</item></plurals>
+    <string name="diff_open">Geänderten Text öffnen</string>
+    <string name="number">Zahl</string>
+</resources>
