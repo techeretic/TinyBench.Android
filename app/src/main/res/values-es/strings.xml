@@ -1,0 +1,509 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="tab_tools">Herramientas</string>
+    <string name="tab_files">Archivos</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="app_language">Idioma</string>
+    <string name="language_name">Español</string>
+    <string name="language_detail">Elige otro en los ajustes de Android</string>
+    <string name="language_of_device">TinyBench usa el idioma de este dispositivo, si lo tiene.</string>
+    <string name="your_toolbox">Tu caja de herramientas</string>
+    <plurals name="tools_here"><item quantity="one">%d herramienta. Nada sale de este dispositivo.</item><item quantity="many">%d herramientas. Nada sale de este dispositivo.</item><item quantity="other">%d herramientas. Nada sale de este dispositivo.</item></plurals>
+    <plurals name="tools"><item quantity="one">%d herramienta</item><item quantity="many">%d herramientas</item><item quantity="other">%d herramientas</item></plurals>
+    <plurals name="photos"><item quantity="one">%d foto</item><item quantity="many">%d fotos</item><item quantity="other">%d fotos</item></plurals>
+    <plurals name="files"><item quantity="one">%d archivo</item><item quantity="many">%d archivos</item><item quantity="other">%d archivos</item></plurals>
+    <plurals name="pages"><item quantity="one">%d página</item><item quantity="many">%d páginas</item><item quantity="other">%d páginas</item></plurals>
+    <plurals name="files_ready"><item quantity="one">%d archivo listo.</item><item quantity="many">%d archivos listos.</item><item quantity="other">%d archivos listos.</item></plurals>
+    <string name="category_images">Imágenes</string>
+    <string name="category_pdf">PDF</string>
+    <string name="category_text">Texto</string>
+    <string name="category_pdf_summary">Une, divide, firma, censura, comprime y más</string>
+    <string name="category_images_summary">Reduce, convierte, limpia y recorta fotos</string>
+    <string name="category_text_summary">Copia, cuenta, limpia, cambia y escribe texto</string>
+    <string name="unfolded">Desplegado</string>
+    <string name="folded">Plegado</string>
+    <string name="show_tools">mostrar las herramientas</string>
+    <string name="hide_tools">ocultar las herramientas</string>
+
+    <string name="start_with_a_file">Empieza con\nun archivo</string>
+    <string name="choose_first">Elígelo primero y luego mira qué herramientas sirven para él.</string>
+    <string name="files">Archivos</string>
+    <string name="files_detail">Elige PDF, fotos o textos de cualquier carpeta</string>
+    <string name="photos_title">Fotos</string>
+    <string name="photos_detail">Elige entre tus fotos</string>
+    <string name="whats_next">¿Y ahora qué?</string>
+
+    <string name="your_files">Tus archivos</string>
+    <string name="promise_long">Todas las herramientas funcionan en este dispositivo y tus archivos se quedan aquí. Sin cuenta ni analíticas.</string>
+    <string name="promise_copies">Trabaja con copias y las elimina cuando terminas. Tus originales nunca se modifican. Solo se conservan un borrador en «Editor de Markdown» y los modelos que añadas, hasta que los elimines. «Galería» no guarda copias: recuerda qué fotos y carpetas elegiste, hasta que las quites.</string>
+    <string name="fonts">Fuentes</string>
+    <string name="libraries">Código abierto</string>
+    <string name="version">Versión %1$s (%2$d)</string>
+    <string name="promise">Tus archivos se quedan en este dispositivo.</string>
+
+    <string name="back">Atrás</string>
+    <string name="start_over">Empezar de nuevo</string>
+    <string name="done">Listo</string>
+    <string name="ok">Aceptar</string>
+    <string name="remove">Quitar %s</string>
+    <string name="reading">Leyendo…</string>
+    <string name="working">Procesando… Toca para cancelar</string>
+    <string name="hint_photos">Toca una foto para verla.</string>
+    <string name="size_and_pixels">%1$s · %2$d × %3$d</string>
+
+    <string name="hint_one_more">Añade al menos un archivo más. Toca un archivo para verlo.</string>
+    <string name="hint_order">Toca un archivo para verlo. Las flechas cambian el orden.</string>
+    <string name="add_files">Añadir archivos</string>
+    <string name="move_up">Mover hacia arriba: %s</string>
+    <string name="move_down">Mover hacia abajo: %s</string>
+    <string name="pages_and_size">%1$s · %2$s</string>
+    <string name="no_tool">Ninguna herramienta de aquí admite estos archivos juntos. Elige solo PDF, solo fotos o solo textos.</string>
+
+    <string name="merge_headline">Unir\nPDF</string>
+    <string name="merge_summary">Une varios PDF en uno, en el orden que quieras.</string>
+    <string name="merge_tagline">Junta varios PDF en uno</string>
+    <plurals name="merge_pdfs"><item quantity="one">Unir PDF</item><item quantity="many">Unir %d PDF</item><item quantity="other">Unir %d PDF</item></plurals>
+    <string name="hint_files">Toca un archivo para verlo.</string>
+    <string name="add_file">Añadir un archivo</string>
+    <string name="every_page">Cada página</string>
+    <string name="pages_label">Páginas</string>
+    <string name="fewer">Menos</string>
+    <string name="more">Más</string>
+    <string name="type_pages" tools:ignore="TypographyDashes">Escribe las páginas que quieras, como 1-3, 5, 8-10.</string>
+    <string name="not_a_range" tools:ignore="TypographyDashes">«%s» no es una página ni un intervalo. Usa comas y guiones, como 1-3, 5, 8-10.</string>
+    <string name="backwards">«%1$d-%2$d» va al revés. Prueba con %2$d-%1$d.</string>
+    <plurals name="no_such_page"><item quantity="one">No existe la página %1$s en %2$s. Tiene %3$d página.</item><item quantity="many">No existe la página %1$s en %2$s. Tiene %3$d páginas.</item><item quantity="other">No existe la página %1$s en %2$s. Tiene %3$d páginas.</item></plurals>
+
+    <string name="split_headline">Dividir\nPDF</string>
+    <string name="split_summary">Divide un PDF en páginas sueltas o en los intervalos que quieras.</string>
+    <string name="split_tagline">Un PDF en varios</string>
+    <plurals name="split_pdfs"><item quantity="one">Dividir PDF</item><item quantity="many">Dividir %d PDF</item><item quantity="other">Dividir %d PDF</item></plurals>
+    <string name="split_into">Dividir en</string>
+    <string name="every_n_pages">Cada N páginas</string>
+    <string name="custom_ranges">Por intervalos</string>
+    <plurals name="pages_each"><item quantity="one">%d página en cada archivo</item><item quantity="many">%d páginas en cada archivo</item><item quantity="other">%d páginas en cada archivo</item></plurals>
+    <string name="ranges_together">Poner todos los intervalos en un solo archivo</string>
+    <plurals name="makes_files"><item quantity="one">Crea %d archivo.</item><item quantity="many">Crea %d archivos.</item><item quantity="other">Crea %d archivos.</item></plurals>
+
+    <string name="rotate_headline">Girar\nPDF</string>
+    <string name="rotate_summary">Gira todas las páginas o solo las que están de lado.</string>
+    <string name="rotate_tagline">Pon las páginas al derecho</string>
+    <plurals name="rotate_pdfs"><item quantity="one">Girar PDF</item><item quantity="many">Girar %d PDF</item><item quantity="other">Girar %d PDF</item></plurals>
+    <string name="turn">Girar</string>
+    <string name="left">Izquierda</string>
+    <string name="right">Derecha</string>
+    <string name="upside_down">Boca abajo</string>
+    <string name="which_pages">Qué páginas</string>
+    <string name="sideways_ones">Las de lado</string>
+    <string name="chosen_pages">Las que elijas</string>
+    <string name="nothing_sideways">Ninguna página es más ancha que alta, así que no hay nada que girar.</string>
+    <plurals name="turns_pages"><item quantity="one">Gira %1$d de %2$d página.</item><item quantity="many">Gira %1$d de %2$d páginas.</item><item quantity="other">Gira %1$d de %2$d páginas.</item></plurals>
+    <plurals name="turns_sideways"><item quantity="one">Gira %1$d de %2$d página: las más anchas que altas.</item><item quantity="many">Gira %1$d de %2$d páginas: las más anchas que altas.</item><item quantity="other">Gira %1$d de %2$d páginas: las más anchas que altas.</item></plurals>
+    <string name="none_sideways">No hay páginas de lado. Este es el original.</string>
+
+    <string name="organize_headline">Organizar\npáginas de PDF</string>
+    <string name="organize_summary">Reordena, gira, elimina y extrae páginas.</string>
+    <string name="organize_tagline">Mueve, gira y elimina páginas</string>
+    <plurals name="save_pdf"><item quantity="one">Guardar PDF</item><item quantity="many">Guardar PDF</item><item quantity="other">Guardar PDF</item></plurals>
+    <string name="organize_hint">Toca las páginas para seleccionarlas. Mantén pulsado y arrastra para moverlas.</string>
+    <string name="none_selected">Nada seleccionado</string>
+    <string name="all_selected">Todas seleccionadas. Tiene que quedar una página.</string>
+    <plurals name="selected"><item quantity="one">%d seleccionada</item><item quantity="many">%d seleccionadas</item><item quantity="other">%d seleccionadas</item></plurals>
+    <string name="select_all">Seleccionar todas</string>
+    <string name="select_none">Deseleccionar todas</string>
+    <string name="edit_pages">Editar páginas</string>
+    <string name="view_page">Ver página</string>
+    <string name="undo">Deshacer</string>
+    <string name="rotate">Girar</string>
+    <string name="move">Mover</string>
+    <string name="extract">Extraer</string>
+    <string name="delete">Eliminar</string>
+    <string name="to_start">Al principio</string>
+    <string name="earlier">Una posición antes</string>
+    <string name="later">Una posición después</string>
+    <string name="to_end">Al final</string>
+
+    <string name="view_pdf">Ver PDF</string>
+    <string name="cant_show_pdf">No se puede mostrar este PDF.</string>
+    <string name="page_of">Página %1$d de %2$d</string>
+    <string name="page_number">Página %d</string>
+    <string name="all_pages">Todas las páginas</string>
+    <string name="back_to_page">Volver a la página</string>
+    <string name="pdf_protected">Este PDF está protegido. Usa primero «Desbloquear PDF» y luego añade aquí la copia nueva.</string>
+    <string name="pdf_empty">Este PDF no tiene páginas. Quítalo de la lista para continuar.</string>
+    <string name="pdf_too_big">Estos archivos son demasiado grandes para que este dispositivo los procese a la vez. Cierra otras aplicaciones o prueba con menos archivos cada vez.</string>
+
+    <string name="compressor_headline">Comprimir\nimágenes</string>
+    <string name="compressor_summary">Reduce el tamaño de tus fotos, con la calidad que elijas.</string>
+    <string name="compressor_tagline">Fotos que ocupan menos</string>
+    <plurals name="compress_photos"><item quantity="one">Comprimir foto</item><item quantity="many">Comprimir %d fotos</item><item quantity="other">Comprimir %d fotos</item></plurals>
+    <string name="quality">Calidad</string>
+    <string name="smallest">Más ligero</string>
+    <string name="balanced">Equilibrado</string>
+    <string name="best">Mejor</string>
+    <string name="longest_side">Lado más largo</string>
+    <string name="original">Original</string>
+    <string name="pixels">%d px</string>
+    <string name="save_as">Guardar como</string>
+    <string name="automatic">Automático</string>
+    <string name="automatic_note">«Automático» conserva los JPEG y WebP, y convierte los demás tipos en JPEG, o en WebP si tienen partes transparentes.</string>
+    <string name="already_small">Ya no se puede reducir más. Este es el original.</string>
+
+    <string name="file_name">Nombre del archivo</string>
+    <string name="view_photo">Ver foto</string>
+    <string name="save_to_photos">Guardar en Fotos</string>
+    <string name="saved_to_photos">Guardado en Fotos</string>
+    <string name="share">Compartir</string>
+    <string name="save_to_files">Guardar en Archivos</string>
+    <string name="saved_to_files">Guardado en Archivos</string>
+    <string name="drop_pdfs">Suelta aquí los PDF</string>
+    <string name="drop_photos">Suelta aquí las fotos</string>
+    <string name="drop_detail">O añádelos a la izquierda. Aparecerán aquí.</string>
+    <string name="locked">Bloqueado</string>
+    <string name="locked_detail">Escribe su contraseña a la izquierda. La copia desbloqueada aparecerá aquí.</string>
+    <string name="use_elsewhere">Usar en otra herramienta</string>
+    <string name="change_options">Cambiar los archivos o las opciones</string>
+    <string name="size_change">%1$s → %2$s</string>
+    <string name="size_smaller">%1$s → %2$s, un %3$d\u00A0%% menos</string>
+    <string name="result">Resultado</string>
+
+    <string name="cant_read">No se puede leer este archivo. Quítalo de la lista para continuar.</string>
+    <string name="cant_read_short">No se puede leer este archivo.</string>
+    <string name="photo_too_big">Esta foto es demasiado grande para este dispositivo. Cierra otras aplicaciones o elige un lado más largo menor.</string>
+    <string name="cant_save">No se pudo guardar el resultado. Comprueba que este dispositivo tenga espacio libre.</string>
+    <string name="cant_save_photos">No se pudieron guardar las fotos. Prueba con «Guardar en Archivos».</string>
+    <string name="cant_save_files">No se pudieron guardar los archivos ahí. Prueba con otra carpeta.</string>
+    <string name="bad_name">Ese nombre no se puede usar para un archivo. Prueba con otro.</string>
+    <string name="none_done">No se pudo procesar ninguno de estos archivos. La lista explica por qué.</string>
+    <plurals name="some_missed"><item quantity="one">No se pudo procesar %d archivo. Vuelve a los archivos para ver por qué.</item><item quantity="many">No se pudieron procesar %d archivos. Vuelve a los archivos para ver por qué.</item><item quantity="other">No se pudieron procesar %d archivos. Vuelve a los archivos para ver por qué.</item></plurals>
+
+    <plurals name="images"><item quantity="one">%d imagen</item><item quantity="many">%d imágenes</item><item quantity="other">%d imágenes</item></plurals>
+    <string name="hint_photo_order">Toca una foto para verla. Las flechas cambian el orden.</string>
+    <string name="images_to_pdf_headline">Convertir\nimágenes\na PDF</string>
+    <string name="images_to_pdf_summary">Convierte fotos y documentos escaneados en un solo PDF.</string>
+    <string name="images_to_pdf_tagline">Fotos y escaneos en un PDF</string>
+    <plurals name="make_pdf"><item quantity="one">Crear un PDF</item><item quantity="many">Crear un PDF</item><item quantity="other">Crear un PDF</item></plurals>
+    <string name="page_size">Tamaño de página</string>
+    <string name="same_as_photo">Igual que la foto</string>
+    <string name="a4">A4</string>
+    <string name="letter">Carta</string>
+    <string name="white_margin">Margen blanco</string>
+
+    <string name="pdf_to_images_headline">Convertir PDF\na imágenes</string>
+    <string name="pdf_to_images_summary">Convierte las páginas de un PDF a JPEG o PNG.</string>
+    <string name="pdf_to_images_tagline">Cada página como imagen</string>
+    <plurals name="convert_pdfs"><item quantity="one">Convertir PDF</item><item quantity="many">Convertir %d PDF</item><item quantity="other">Convertir %d PDF</item></plurals>
+    <string name="resolution">Resolución</string>
+    <string name="normal">Normal</string>
+    <string name="high">Alta</string>
+    <string name="normal_note">150 puntos por pulgada. Va bien para pantallas y mensajes.</string>
+    <string name="high_note">300 puntos por pulgada. Se imprime nítido, pero los archivos son más grandes.</string>
+    <plurals name="makes_images"><item quantity="one">Crea %d imagen.</item><item quantity="many">Crea %d imágenes.</item><item quantity="other">Crea %d imágenes.</item></plurals>
+    <string name="page_reduced">Esta página es enorme, así que su imagen tiene menos detalle del que elegiste.</string>
+    <string name="pdf_too_big_high">Este dispositivo no tiene suficiente memoria libre para este PDF. Cierra otras aplicaciones o prueba con «Normal».</string>
+    <string name="pdf_too_big_page">Este dispositivo no tiene suficiente memoria libre para este PDF. Cierra otras aplicaciones e inténtalo de nuevo.</string>
+    <string name="photo_too_big_whole">Esta foto es demasiado grande para este dispositivo. Cierra otras aplicaciones e inténtalo de nuevo.</string>
+
+    <string name="details_headline">Ver y eliminar\ndatos EXIF</string>
+    <string name="details_summary">Mira y elimina la ubicación y los datos de la cámara de tus fotos.</string>
+    <string name="details_tagline">Elimina ubicación y datos de cámara</string>
+    <plurals name="clean_photos"><item quantity="one">Limpiar foto</item><item quantity="many">Limpiar %d fotos</item><item quantity="other">Limpiar %d fotos</item></plurals>
+    <string name="hint_details">Toca una foto para ver lo que dice de ti.</string>
+    <string name="remove_what">Quitar</string>
+    <string name="everything">Todo</string>
+    <string name="only_location">Solo la ubicación</string>
+    <string name="picker_hides_location">Android puede ocultar la ubicación cuando eliges desde «Fotos». Para verla, añade la foto desde «Archivos».</string>
+    <string name="saved_as_jpeg">Android no puede guardar este tipo de foto, así que la copia limpia es un JPEG.</string>
+    <string name="saved_as_png">Android no puede guardar este tipo de foto, así que la copia limpia es un PNG.</string>
+    <string name="no_details">Esta foto no tiene ubicación, fecha ni datos de la cámara.</string>
+    <string name="photo">Foto</string>
+    <string name="details">Detalles</string>
+    <string name="yes">Sí</string>
+    <string name="location">Ubicación</string>
+    <string name="coordinates">Coordenadas</string>
+    <string name="altitude">Altitud</string>
+    <string name="direction">Dirección</string>
+    <string name="date">Fecha</string>
+    <string name="taken">Fecha de la foto</string>
+    <string name="time_zone">Zona horaria</string>
+    <string name="changed">Modificado</string>
+    <string name="camera">Cámara</string>
+    <string name="make">Marca</string>
+    <string name="model">Modelo</string>
+    <string name="lens">Objetivo</string>
+    <string name="serial_number">Número de serie</string>
+    <string name="shutter">Obturador</string>
+    <string name="aperture">Apertura</string>
+    <string name="iso">ISO</string>
+    <string name="focal_length">Distancia focal</string>
+    <string name="notes">Notas</string>
+    <string name="software">Software</string>
+    <string name="author">Autor</string>
+    <string name="copyright">Copyright</string>
+    <string name="description">Descripción</string>
+    <string name="comment">Comentario</string>
+    <string name="makers_notes">Notas del fabricante de la cámara</string>
+    <string name="other_hidden">Otros datos ocultos</string>
+    <string name="picture">Imagen</string>
+    <string name="size">Tamaño</string>
+    <string name="type">Tipo</string>
+    <string name="type_name">Escribir</string>
+    <string name="colors">Colores</string>
+
+    <string name="convert_headline">Convertir\nfotos HEIC\ny RAW</string>
+    <string name="convert_summary">Convierte fotos HEIC, RAW de cámara y otras a JPEG, PNG o WebP.</string>
+    <string name="convert_tagline">A JPEG, PNG o WebP</string>
+    <plurals name="convert_photos"><item quantity="one">Convertir foto</item><item quantity="many">Convertir %d fotos</item><item quantity="other">Convertir %d fotos</item></plurals>
+    <string name="convert_to">Convertir a</string>
+    <string name="convert_note">Se conservan la fecha, la cámara y la ubicación. Android puede ocultar la ubicación cuando eliges desde «Fotos»: para conservarla, añade la foto desde «Archivos».</string>
+
+    <string name="numbers_headline">Numerar\npáginas de PDF</string>
+    <string name="numbers_summary">Pon números de página en un PDF, como «3», «Página 3» o «3 de 12».</string>
+    <string name="numbers_tagline">Un número en cada página</string>
+    <plurals name="number_pdfs"><item quantity="one">Numerar páginas</item><item quantity="many">Numerar %d PDF</item><item quantity="other">Numerar %d PDF</item></plurals>
+    <string name="position">Posición</string>
+    <string name="top">Arriba</string>
+    <string name="bottom">Abajo</string>
+    <string name="side">Lado</string>
+    <string name="middle">Centro</string>
+    <string name="style">Estilo</string>
+    <string name="skip_cover">Omitir la primera página (portada)</string>
+    <string name="first_number">Primer número</string>
+    <string name="whole_number">Escribe un número entero, como 1.</string>
+    <string name="nothing_to_number">No hay ninguna página después de la primera, así que no hay nada que numerar.</string>
+    <string name="none_numbered">No hay ninguna página después de la primera. Este es el original.</string>
+    <plurals name="numbers_pages"><item quantity="one">Numera %d página.</item><item quantity="many">Numera %d páginas.</item><item quantity="other">Numera %d páginas.</item></plurals>
+    <plurals name="numbers_some"><item quantity="one">Numera %1$d de %2$d página.</item><item quantity="many">Numera %1$d de %2$d páginas.</item><item quantity="other">Numera %1$d de %2$d páginas.</item></plurals>
+    <string name="preview_of">Vista previa de la página %d</string>
+    <string name="page_will_look" tools:ignore="PluralsCandidate">Así quedará la página %d.</string>
+    <string name="page_will_look_smaller">Así quedará la página 1. El texto es más pequeño de lo que elegiste, para que quepa.</string>
+
+    <string name="watermark_headline">Poner marca\nde agua en PDF</string>
+    <string name="watermark_summary">Pon un texto como BORRADOR o CONFIDENCIAL sobre las páginas.</string>
+    <string name="watermark_tagline">BORRADOR u otro texto en las páginas</string>
+    <plurals name="watermark_pdfs"><item quantity="one">Poner marca de agua</item><item quantity="many">Poner marca de agua en %d PDF</item><item quantity="other">Poner marca de agua en %d PDF</item></plurals>
+    <string name="text">Texto</string>
+    <string name="type_watermark">Escribe el texto que quieres poner en las páginas, como BORRADOR.</string>
+    <string name="watermark_too_long" tools:ignore="PluralsCandidate">Este texto es demasiado largo. Usa %d caracteres como máximo.</string>
+    <string name="cannot_draw">Este dispositivo no puede dibujar «%s». Quítalo o usa otras letras.</string>
+    <plurals name="goes_on_pages"><item quantity="one">Se pone en %d página.</item><item quantity="many">Se pone en %d páginas.</item><item quantity="other">Se pone en %d páginas.</item></plurals>
+    <string name="diagonal">Diagonal</string>
+    <string name="straight">Recta</string>
+    <string name="small">Pequeño</string>
+    <string name="medium">Medio</string>
+    <string name="large">Grande</string>
+    <string name="strength">Intensidad</string>
+    <string name="light">Suave</string>
+    <string name="strong">Fuerte</string>
+    <string name="color">Color</string>
+    <string name="red">Rojo</string>
+    <string name="gray">Gris</string>
+    <string name="blue">Azul</string>
+    <string name="black">Negro</string>
+
+    <string name="protect_headline">Proteger\nPDF</string>
+    <string name="protect_summary">Añade una contraseña a un PDF con cifrado AES-256.</string>
+    <string name="protect_tagline">Protégelo con una contraseña</string>
+    <plurals name="protect_pdfs"><item quantity="one">Proteger PDF</item><item quantity="many">Proteger %d PDF</item><item quantity="other">Proteger %d PDF</item></plurals>
+    <string name="password">Contraseña</string>
+    <string name="repeat_password">Repite la contraseña</string>
+    <string name="show_password">Mostrar la contraseña</string>
+    <string name="hide_password">Ocultar la contraseña</string>
+    <string name="plain_password">Usa solo letras sin acentos, cifras, espacios y símbolos. Algunas aplicaciones de PDF no pueden abrir archivos con otros caracteres.</string>
+    <string name="not_the_same">Las contraseñas no coinciden.</string>
+    <string name="keep_password">Guarda la contraseña en un lugar seguro. Sin ella, nadie puede abrir el archivo, ni siquiera tú. TinyBench no la guarda.</string>
+
+    <string name="info_headline">Editar\nmetadatos\nde PDF</string>
+    <string name="info_summary">Mira, edita o elimina el título, el autor y otros datos de un PDF.</string>
+    <string name="info_tagline">Mira y cambia los datos ocultos</string>
+    <string name="info_title">Título</string>
+    <string name="info_author">Autor</string>
+    <string name="info_subject">Asunto</string>
+    <string name="info_keywords">Palabras clave, separadas por comas</string>
+    <string name="info_creator">Creador (la app que lo hizo)</string>
+    <string name="info_producer">Productor (biblioteca de PDF)</string>
+    <string name="info_created">Fecha de creación</string>
+    <string name="info_modified">Fecha de modificación</string>
+    <string name="not_set">Sin definir</string>
+    <string name="info_copy">Este PDF tiene una segunda copia de sus datos (XMP). Se elimina al guardar, para que no diga otra cosa.</string>
+    <string name="info_reset">Deshacer mis cambios</string>
+    <string name="info_wipe">Eliminar todos los metadatos</string>
+    <string name="info_wipe_note">Esto también elimina lo que las aplicaciones anotaron sobre páginas e imágenes concretas. Las fotos que hay dentro del PDF aún pueden tener sus propios datos.</string>
+    <string name="info_nothing">Este PDF no tiene metadatos.</string>
+    <string name="unlock_headline">Desbloquear\nPDF</string>
+    <string name="unlock_summary">Quita la contraseña de un PDF que puedes abrir.</string>
+    <string name="unlock_tagline">Quita una contraseña que conoces</string>
+    <plurals name="unlock_pdf"><item quantity="one">Desbloquear PDF</item><item quantity="many">Desbloquear PDF</item><item quantity="other">Desbloquear PDF</item></plurals>
+    <string name="remove_limits">Quitar las restricciones</string>
+    <string name="hint_locked">Este PDF necesita su contraseña.</string>
+    <string name="size_locked">%s · Bloqueado</string>
+    <string name="wrong_password">Esa contraseña no es correcta. Inténtalo de nuevo.</string>
+    <string name="password_needed">TinyBench no guarda la contraseña y no puede abrir el PDF sin ella.</string>
+    <string name="only_limits">Este PDF se abre sin contraseña, pero su propietario puede limitar la impresión, la copia o la edición. La copia no tiene límites.</string>
+    <string name="only_if_allowed">Quita las restricciones solo de los documentos que tengas derecho a usar de esta forma.</string>
+    <string name="nothing_to_unlock">Este PDF no está protegido, así que no hay nada que desbloquear.</string>
+    <string name="no_password">Ninguna contraseña puede abrir este PDF. Puede que esté reservado a una persona o aplicación. Pide a quien te lo envió una copia que no lo esté.</string>
+    <string name="had_limits">Su propietario podía limitar la impresión, la copia o la edición. Esta copia no tiene límites.</string>
+    <string name="broken_signature">El original estaba firmado. Su firma no es válida en esta copia, así que conserva también el original.</string>
+    <string name="pdf_damaged">Este PDF está dañado. Ábrelo en otra aplicación, guarda allí una copia y añádela aquí.</string>
+
+    <string name="compress_pdf_headline">Comprimir\nPDF</string>
+    <string name="compress_pdf_summary">Reduce el tamaño de tus PDF para enviarlos por correo o subirlos.</string>
+    <string name="compress_pdf_tagline">Más ligeros para enviar o subir</string>
+    <plurals name="compress_pdfs"><item quantity="one">Comprimir PDF</item><item quantity="many">Comprimir %d PDF</item><item quantity="other">Comprimir %d PDF</item></plurals>
+    <string name="smallest_note">Las imágenes y las páginas escaneadas pierden nitidez de forma visible. Va bien para leer en pantalla.</string>
+    <string name="balanced_note">Las imágenes y las páginas escaneadas pierden un poco de nitidez. Va bien para el correo.</string>
+    <string name="best_note">Las imágenes y las páginas escaneadas siguen viéndose bien impresas. Es lo que menos espacio ahorra.</string>
+    <string name="only_pictures">Solo se reducen las imágenes. El texto sigue siendo texto y los enlaces siguen funcionando.</string>
+    <string name="pdf_already_small">Ya no se puede reducir más. Este es el original.</string>
+    <string name="pdf_not_smaller">Este nivel no reduce el tamaño, así que este es el original. Prueba con «Más ligero».</string>
+    <string name="pdf_too_big_compress">Este dispositivo no tiene suficiente memoria libre para este PDF. Cierra otras aplicaciones o prueba con «Más ligero».</string>
+
+    <string name="pdf_to_text_headline">Extraer\ntexto de PDF</string>
+    <string name="pdf_to_text_summary">Copia el texto de un PDF o guárdalo como archivo.</string>
+    <string name="pdf_to_text_tagline">Copia las palabras o guárdalas</string>
+    <plurals name="get_text"><item quantity="one">Extraer el texto</item><item quantity="many">Extraer el texto</item><item quantity="other">Extraer el texto</item></plurals>
+    <string name="page_numbers">Números de página</string>
+    <string name="page_numbers_note">Pone una línea como «--- Página 2 ---» encima del texto de cada página.</string>
+    <plurals name="words"><item quantity="one">%d palabra</item><item quantity="many">%d palabras</item><item quantity="other">%d palabras</item></plurals>
+    <string name="words_and_size">%1$s · %2$s</string>
+    <string name="view_text">Ver texto</string>
+    <string name="copy_text">Copiar texto</string>
+    <string name="copied">Copiado</string>
+    <string name="cant_copy">Este texto es demasiado largo para copiarlo. Guárdalo en Archivos.</string>
+    <string name="no_text">No se encontró texto en este PDF. Si sus páginas están escaneadas, revisa el idioma o prueba con un escaneo más nítido.</string>
+    <plurals name="scans_missing"><item quantity="one">La página %s es una imagen en la que no se encontró texto.</item><item quantity="many">Las páginas %s son imágenes en las que no se encontró texto.</item><item quantity="other">Las páginas %s son imágenes en las que no se encontró texto.</item></plurals>
+    <string name="read_headline">Extraer texto\nde imágenes\n(OCR)</string>
+    <string name="read_summary">Copia el texto de capturas de pantalla, fotos y documentos escaneados.</string>
+    <string name="read_tagline">Copia el texto de una foto</string>
+    <plurals name="read_text"><item quantity="one">Leer el texto</item><item quantity="many">Leer el texto</item><item quantity="other">Leer el texto</item></plurals>
+    <string name="read_note">Funciona mejor con fotos nítidas, rectas y con luz uniforme. La letra manuscrita normalmente no se puede leer.</string>
+    <string name="language">Idioma del texto</string>
+    <string name="cut_headline">Quitar el\nfondo de una\nimagen</string>
+    <string name="cut_summary">Quita el fondo de tus fotos. PNG transparente o un fondo nuevo.</string>
+    <string name="cut_tagline">Recorta personas y cosas</string>
+    <plurals name="remove_backgrounds"><item quantity="one">Quitar fondo</item><item quantity="many">Quitar %d fondos</item><item quantity="other">Quitar %d fondos</item></plurals>
+    <string name="new_background">Fondo nuevo</string>
+    <string name="cut_note">Funciona mejor con un solo motivo claro. Si hay grupos, pelo o bordes finos, revisa bien el resultado antes de usarlo.</string>
+    <string name="none">Ninguno</string>
+    <string name="white">Blanco</string>
+    <string name="no_subject">Nada destaca sobre el fondo. Prueba con una foto que tenga un motivo claro.</string>
+    <string name="language_note">Solo hace falta para páginas escaneadas, que se leen como imágenes. Revisa si su texto tiene errores.</string>
+    <string name="no_text_in_photo">No se encontró texto. Revisa el idioma o prueba con una foto más nítida y recta.</string>
+    <string name="not_safe">El PDF nuevo no se pudo comprobar por completo, así que no se guardó. El original no ha cambiado.</string>
+
+    <string name="sign_headline">Firmar\ny rellenar\nPDF</string>
+    <string name="sign_summary">Rellena formularios PDF y añade tu firma, la fecha o texto.</string>
+    <string name="sign_tagline">Tu firma y formularios</string>
+    <string name="signature">Firma</string>
+    <string name="form">Formulario</string>
+    <string name="edit">Editar</string>
+    <string name="smaller">Más pequeño</string>
+    <string name="larger">Más grande</string>
+    <string name="cancel">Cancelar</string>
+    <string name="go_to_page">Ir a la página</string>
+    <string name="cant_show_page">No se puede mostrar esta página. Prueba con otra.</string>
+    <string name="sign_hint">Añade una firma, un texto o una fecha. Después, arrástralo a su sitio.</string>
+    <string name="form_hint">Toca un campo de la página para rellenarlo, o «Formulario» para verlos todos.</string>
+    <string name="cannot_draw_in">Este dispositivo no puede dibujar «%1$s» en «%2$s». Quítalo o usa otras letras.</string>
+    <string name="already_signed">Este PDF ya está firmado. Si cambias algo, su firma digital no será válida en la copia nueva. El original se queda como está.</string>
+    <string name="unknown_form">Este formulario no se puede rellenar aquí. Solo funciona en la aplicación para la que se creó. Aun así, puedes añadir encima tu firma, una fecha o texto.</string>
+    <string name="is_a_picture">Tu firma es una imagen, no una firma digital con certificado.</string>
+    <string name="field">Campo</string>
+    <string name="nameless_field">Campo sin nombre</string>
+    <string name="signed">Firmado</string>
+    <string name="not_signed">Sin firmar</string>
+    <string name="on">Activado</string>
+    <string name="off">Desactivado</string>
+    <string name="empty">Vacío</string>
+    <string name="your_signature">Tu firma</string>
+    <string name="put_on_page">Ponerla en la página</string>
+    <string name="change_it">Cambiarla</string>
+    <string name="use_last">Usar otra vez la última</string>
+    <string name="how">Cómo</string>
+    <string name="ink">Tinta</string>
+    <string name="clear">Borrar</string>
+    <string name="your_name">Tu nombre</string>
+    <string name="drawing_area">Zona de dibujo</string>
+    <string name="has_drawing">Tiene un dibujo</string>
+    <string name="draw_here">Dibuja aquí con un dedo o un lápiz</string>
+    <string name="photo_of_signature">Firma en papel blanco con un bolígrafo oscuro y hazle una foto desde arriba.</string>
+    <string name="remove_paper">Quitar el papel</string>
+    <string name="signature_preview">Vista previa de tu firma</string>
+    <string name="type_name_first">Primero escribe tu nombre.</string>
+    <string name="not_in_signature">«%s» no puede formar parte de una firma. Quítalo.</string>
+    <string name="no_ink">No se encontró ninguna firma en esta foto. Usa un bolígrafo oscuro sobre papel blanco con luz uniforme, o deja el papel.</string>
+    <string name="photo_unreadable">No se puede leer esta foto. Prueba con otra.</string>
+    <string name="not_digital">Esto añade una imagen de tu firma. No es una firma digital con certificado.</string>
+    <string name="never_saved">Nunca se guarda en la aplicación. Desaparece cuando empiezas de nuevo o cierras esta herramienta.</string>
+    <string name="text_example">Nombre, dirección o cualquier otra cosa</string>
+    <string name="written_as">Formato</string>
+    <string name="make_permanent">Hacer permanentes las respuestas</string>
+    <string name="is_permanent">Las respuestas pasan a formar parte de la página. Ya nadie puede cambiarlas en el formulario.</string>
+    <string name="is_not_permanent">El formulario se puede seguir rellenando y cambiando en la copia guardada.</string>
+    <string name="adds_up">Este formulario calcula algunos campos por sí solo, pero aquí no. Revisa los totales y escríbelos tú.</string>
+    <plurals name="of_characters"><item quantity="one">%1$d de %2$d carácter</item><item quantity="many">%1$d de %2$d caracteres</item><item quantity="other">%1$d de %2$d caracteres</item></plurals>
+    <string name="choose">Elige…</string>
+    <string name="nothing">Nada</string>
+
+    <string name="redact_headline">Censurar\nPDF</string>
+    <string name="redact_summary">Tapa de negro textos e imágenes para que desaparezcan de verdad.</string>
+    <string name="redact_tagline">Recuadros negros sin nada debajo</string>
+    <string name="page_before">Página anterior</string>
+    <string name="page_after">Página siguiente</string>
+    <string name="black_box">Recuadro negro %d</string>
+    <string name="box_place">A un %1$d\u00A0%% del ancho y un %2$d\u00A0%% del alto de la página</string>
+    <string name="draw">Dibujar</string>
+    <string name="stop_drawing">Dejar de dibujar</string>
+    <string name="add_box">Añadir recuadro</string>
+    <string name="search">Buscar</string>
+    <string name="boxes">Recuadros</string>
+    <string name="size_menu">Tamaño</string>
+    <string name="remove_box">Quitar</string>
+    <string name="up">Arriba</string>
+    <string name="down">Abajo</string>
+    <string name="wider">Más ancho</string>
+    <string name="narrower">Más estrecho</string>
+    <string name="taller">Más alto</string>
+    <string name="less_tall">Menos alto</string>
+    <string name="draw_hint">Arrastra para dibujar un recuadro. Desplázate con dos dedos.</string>
+    <string name="no_draw_hint">Toca «Dibujar» para dibujar un recuadro con un dedo.</string>
+    <string name="tap_box_hint">Toca un recuadro para cambiarlo.</string>
+    <string name="box_hint">Arrastra para moverlo o tira de su esquina.</string>
+    <plurals name="check_boxes"><item quantity="one">Revisa tus recuadros. Falta %d página.</item><item quantity="many">Revisa tus recuadros. Faltan %d páginas.</item><item quantity="other">Revisa tus recuadros. Faltan %d páginas.</item></plurals>
+    <string name="pages_with_boxes">Páginas con recuadros</string>
+    <string name="boxes_note">En el archivo nuevo, cada página con un recuadro es una imagen con recuadros negros opacos. El resto de su texto no se puede seleccionar. Tampoco se incluyen el título, el autor, los marcadores ni los archivos adjuntos.</string>
+    <plurals name="box_count"><item quantity="one">%d recuadro</item><item quantity="many">%d recuadros</item><item quantity="other">%d recuadros</item></plurals>
+    <string name="looked_at">Revisada</string>
+    <string name="not_looked_at">Aún sin revisar</string>
+    <string name="search_example">Un nombre, un número o una dirección</string>
+    <string name="box_matches">Marcar todas las coincidencias</string>
+    <string name="searching">Buscando… %d\u00A0%% Toca para cancelar</string>
+    <string name="search_limits">La búsqueda no ve las palabras de las páginas escaneadas ni de las imágenes. Búscalas tú y dibuja recuadros sobre ellas.</string>
+    <string name="cant_search">No se pudo buscar en el PDF. Dibuja tú los recuadros.</string>
+    <string name="not_found">No se encontró «%s».</string>
+    <plurals name="boxed_matches"><item quantity="one">Se puso un recuadro sobre %1$d coincidencia. Página: %2$s.</item><item quantity="many">Se pusieron recuadros sobre %1$d coincidencias. Páginas: %2$s.</item><item quantity="other">Se pusieron recuadros sobre %1$d coincidencias. Páginas: %2$s.</item></plurals>
+    <string name="check_each">Revisa cada uno antes de guardar.</string>
+    <string name="hidden_matches">Algunas están donde nadie las ve, así que hay un recuadro pequeño en la esquina. Páginas: %s.</string>
+    <string name="silent_pages">Estas páginas no tienen texto en el que buscar: %s.</string>
+    <plurals name="still_there"><item quantity="one">«%1$s» sigue en la página %2$s, que no tiene ningún recuadro.</item><item quantity="many">«%1$s» sigue en las páginas %2$s, que no tienen ningún recuadro.</item><item quantity="other">«%1$s» sigue en las páginas %2$s, que no tienen ningún recuadro.</item></plurals>
+    <plurals name="more_left"><item quantity="one">Pasa lo mismo con %d texto más que marcaste en otra parte.</item><item quantity="many">Pasa lo mismo con %d textos más que marcaste en otra parte.</item><item quantity="other">Pasa lo mismo con %d textos más que marcaste en otra parte.</item></plurals>
+    <string name="name_says">El nombre del archivo contiene «%s». Cámbialo también.</string>
+    <plurals name="are_pictures"><item quantity="one">La página con un recuadro ahora es una imagen, así que no se puede seleccionar nada de su texto.</item><item quantity="many">Las %d páginas con un recuadro ahora son imágenes, así que no se puede seleccionar nada de su texto.</item><item quantity="other">Las %d páginas con un recuadro ahora son imágenes, así que no se puede seleccionar nada de su texto.</item></plurals>
+    <string name="look_through">Revisa todas las páginas antes de compartirlo.</string>
+    <string name="lost_fields">Los campos de formulario que también están en una página con recuadro han desaparecido de estas páginas: %s.</string>
+    <string name="lost_media">No se han incluido los archivos, sonidos y videos adjuntos a las páginas.</string>
+
+    <string name="searchable_headline">Hacer un PDF\nbuscable</string>
+    <string name="searchable_summary">Añade una capa de texto oculta a los PDF escaneados con OCR para que puedas buscar, seleccionar y copiar su texto.</string>
+    <string name="searchable_tagline">Busca palabras en páginas escaneadas</string>
+    <plurals name="make_searchable"><item quantity="one">Hacer buscable</item><item quantity="many">Hacer buscables %d PDF</item><item quantity="other">Hacer buscables %d PDF</item></plurals>
+    <string name="skip_text">Omitir las páginas que ya tienen texto</string>
+    <string name="searchable_note">Cada página tarda unos segundos. La letra manuscrita normalmente no se puede leer, y puede haber errores en el texto.</string>
+    <string name="nothing_readable">No se pudo leer texto en estas páginas. Revisa el idioma o escanéalas de nuevo, nítidas y con luz uniforme.</string>
+    <string name="all_have_text">Todas las páginas ya tienen texto, así que en este PDF ya se puede buscar. Para leer las páginas de todos modos, desactiva «Omitir las páginas que ya tienen texto».</string>
+    <plurals name="words_read"><item quantity="one">%d palabra</item><item quantity="many">%d palabras</item><item quantity="other">%d palabras</item></plurals>
+    <plurals name="pages_read"><item quantity="one">Se leyó %1$d página: %2$s.</item><item quantity="many">Se leyeron %1$d páginas: %2$s.</item><item quantity="other">Se leyeron %1$d páginas: %2$s.</item></plurals>
+    <plurals name="pages_with_text"><item quantity="one">%d página ya tenía texto y se dejó como estaba.</item><item quantity="many">%d páginas ya tenían texto y se dejaron como estaban.</item><item quantity="other">%d páginas ya tenían texto y se dejaron como estaban.</item></plurals>
+    <plurals name="pages_without_text"><item quantity="one">No se pudo leer texto en la página %s.</item><item quantity="many">No se pudo leer texto en las páginas %s.</item><item quantity="other">No se pudo leer texto en las páginas %s.</item></plurals>
+    <string name="looks_the_same">Las páginas se ven igual. El texto está oculto detrás de ellas, para buscarlo, seleccionarlo y copiarlo.</string>
+</resources>

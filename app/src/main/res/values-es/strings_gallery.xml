@@ -1,0 +1,25 @@
+<resources>
+    <string name="gallery">Galería</string>
+    <string name="gallery_about">Las fotos y carpetas que elijas se quedan aquí para todas las herramientas. La aplicación no guarda copias y no ve nada más.</string>
+    <string name="gallery_empty">Aquí todavía no hay nada. Añade algunas fotos o una carpeta, como Cámara. Las fotos nuevas de una carpeta aparecen solas.</string>
+    <string name="add_photos">Añadir fotos</string>
+    <string name="add_folder">Añadir una carpeta</string>
+    <string name="all_photos">Todas</string>
+    <string name="choose_photos">Seleccionar</string>
+    <string name="stop_choosing">Dejar de seleccionar</string>
+    <string name="use_in_tool">Usar en una herramienta</string>
+    <string name="remove_from_gallery">Quitar de la galería</string>
+    <string name="remove_folder">Quitar esta carpeta de la galería</string>
+    <string name="stays_on_device">Al quitarlas no se elimina nada. Tus fotos se quedan donde están.</string>
+    <string name="folder_gone">No se puede abrir esta carpeta. Puede que se haya movido o eliminado. Quítala de aquí y vuelve a añadirla.</string>
+    <string name="folder_empty">No hay fotos en esta carpeta.</string>
+    <string name="photo_gone">No se puede abrir esta foto. Puede que se haya eliminado o que tu teléfono no conozca su formato.</string>
+    <string name="gallery_cut">Hay más fotos que las %s que se muestran aquí. Añade una carpeta más pequeña para ver otras.</string>
+    <string name="photo_number">Foto %d</string>
+    <string name="photo_of">%1$d de %2$d</string>
+    <string name="open_photo">verla</string>
+    <string name="select_photo">seleccionarla</string>
+    <plurals name="add_chosen"><item quantity="one">Añadir %d foto</item><item quantity="many">Añadir %d fotos</item><item quantity="other">Añadir %d fotos</item></plurals>
+    <plurals name="photos_refused"><item quantity="one">%d foto no puede quedarse en la galería, porque la aplicación de la que viene no lo permite. Elígela dentro de una herramienta.</item><item quantity="many">%d fotos no pueden quedarse en la galería, porque la aplicación de la que vienen no lo permite. Elígelas dentro de una herramienta.</item><item quantity="other">%d fotos no pueden quedarse en la galería, porque la aplicación de la que vienen no lo permite. Elígelas dentro de una herramienta.</item></plurals>
+    <plurals name="photos_pushed_out"><item quantity="one">Android solo recuerda un número limitado, así que la más antigua salió de la galería. Mejor añade una carpeta: cuenta como una sola.</item><item quantity="many">Android solo recuerda un número limitado, así que las %d más antiguas salieron de la galería. Mejor añade una carpeta: cuenta como una sola.</item><item quantity="other">Android solo recuerda un número limitado, así que las %d más antiguas salieron de la galería. Mejor añade una carpeta: cuenta como una sola.</item></plurals>
+</resources>

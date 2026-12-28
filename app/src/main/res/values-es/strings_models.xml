@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="models">Modelos que añadiste</string>
+    <string name="no_models">Ninguno. Si una herramienta necesita un modelo, te lo dice y te ayuda a descargarlo.</string>
+    <string name="models_kept">Se conservan en este dispositivo hasta que los elimines.</string>
+    <string name="tap_again_to_delete">Toca otra vez para eliminarlo. Las herramientas que lo usan volverán a pedirlo.</string>
+    <string name="model_about">%1$s · %2$s · licencia %3$s</string>
+    <string name="model_faces">Detector de caras</string>
+    <string name="model_plates">Detector de matrículas</string>
+    <string name="model_upscale_photo">Ampliador de fotos</string>
+    <string name="model_upscale_art">Ampliador de ilustraciones</string>
+    <string name="needs_model">Hace falta: %1$s (%2$s)</string>
+    <string name="model_steps">Esta herramienta usa un pequeño modelo de IA en tu dispositivo. El modelo no está en la aplicación y la aplicación no tiene acceso a internet, así que tu navegador lo descarga de %1$s. Después, vuelve aquí y elige el archivo. Solo tienes que hacerlo una vez.</string>
+    <string name="without_model">Sin él, también puedes cubrir caras a mano.</string>
+    <string name="download_model">Descargar en el navegador (%s)</string>
+    <string name="choose_model">Elegir el archivo descargado</string>
+    <string name="model_source">Archivo: %1$s. Modelo: %2$s, licencia %3$s.</string>
+    <string name="wrong_model">Este no es el modelo, o no se descargó por completo. Descárgalo de nuevo y elige ese archivo.</string>
+    <string name="other_model">Este modelo es para otra cosa y se ha guardado para eso. Ahora elige el que necesita esta herramienta.</string>
+    <string name="no_room_for_model">No se pudo guardar el modelo. Libera algo de espacio e inténtalo de nuevo.</string>
+    <string name="no_browser">No se encontró ningún navegador con el que descargar el modelo.</string>
+    <string name="model_failed">El modelo no pudo funcionar. Elimínalo en «Ajustes», descárgalo de nuevo e inténtalo otra vez.</string>
+
+    <string name="faces_headline">Desenfocar\ncaras y\nmatrículas</string>
+    <string name="faces_summary">Encuentra y desenfoca caras y matrículas (placas) en tus fotos antes de compartirlas.</string>
+    <string name="faces_tagline">Oculta quién sale en una foto</string>
+    <plurals name="save_covered"><item quantity="one">Guardar foto</item><item quantity="many">Guardar %d fotos</item><item quantity="other">Guardar %d fotos</item></plurals>
+    <string name="cover_with">Cubrir con</string>
+    <string name="cover_blur">Desenfoque</string>
+    <string name="cover_pixelate">Pixelado</string>
+    <string name="cover_fill">Color sólido</string>
+    <string name="cover_strength">Intensidad</string>
+    <string name="cover_details">El desenfoque no se puede deshacer en la foto guardada. No se incluyen su fecha, cámara ni ubicación.</string>
+    <string name="cover_hint">Toca un recuadro para descubrirlo. Arrastra sobre la foto para cubrir más.</string>
+    <string name="cover_by_hand">Aún sin revisar. Arrastra sobre lo que quieras cubrir.</string>
+    <string name="cover_the_middle">Cubrir el centro</string>
+    <string name="covered_photo">Foto con recuadros sobre lo que está cubierto</string>
+    <string name="looking_for_faces">Buscando…</string>
+    <string name="looking_failed">No se pudo revisar esta foto. Cubre las caras a mano.</string>
+    <string name="found_nothing">No se encontró nada. Compruébalo tú, porque algunas caras se pasan por alto.</string>
+    <plurals name="faces_found"><item quantity="one">Se encontró %d cara.</item><item quantity="many">Se encontraron %d caras.</item><item quantity="other">Se encontraron %d caras.</item></plurals>
+    <plurals name="plates_found"><item quantity="one">Se encontró %d matrícula.</item><item quantity="many">Se encontraron %d matrículas.</item><item quantity="other">Se encontraron %d matrículas.</item></plurals>
+    <string name="face_number">Cara %d</string>
+    <string name="plate_number">Matrícula %d</string>
+    <string name="own_number">Tu recuadro %d</string>
+    <string name="find_plates">Buscar también matrículas (placas)</string>
+    <string name="plates_note">Las matrículas se pasan por alto más a menudo que las caras, sobre todo fuera de China. Mira todas las matrículas y arrastra sobre las que queden.</string>
+    <string name="each_its_own">Cada foto tiene sus propios recuadros.</string>
+    <plurals name="not_checked"><item quantity="one">Esta foto no se ha revisado, así que puede haber caras sin cubrir en ella: %s</item><item quantity="many">Estas fotos no se han revisado, así que puede haber caras sin cubrir en ellas: %s</item><item quantity="other">Estas fotos no se han revisado, así que puede haber caras sin cubrir en ellas: %s</item></plurals>
+    <string name="save_anyway">Guardar de todos modos</string>
+    <string name="go_back">Volver</string>
+
+    <string name="upscale_headline">Ampliar\nimágenes\ncon IA</string>
+    <string name="upscale_summary">Amplía fotos e ilustraciones 2× o 4× con IA que añade detalle.</string>
+    <string name="upscale_tagline">Más grandes y nítidas</string>
+    <plurals name="upscale_photos"><item quantity="one">Ampliar</item><item quantity="many">Ampliar %d imágenes</item><item quantity="other">Ampliar %d imágenes</item></plurals>
+    <string name="kind_of_image">Tipo de imagen</string>
+    <string name="upscale_photo">Foto</string>
+    <string name="upscale_art">Ilustración</string>
+    <string name="upscale_photo_note">Para fotos y capturas de pantalla. Realza los detalles y corrige el desenfoque y el ruido.</string>
+    <string name="upscale_art_note">Para dibujos, anime y caricaturas. Mantiene nítidas las líneas y limpios los colores planos.</string>
+    <string name="enlarge_by">Ampliar</string>
+    <string name="upscale_note">Lo que añade es una buena suposición, no lo que había en realidad. Una foto grande puede tardar unos minutos. El resultado llega hasta 16 megapíxeles.</string>
+    <string name="upscale_capped">Ampliada hasta donde cabe: 16 megapíxeles.</string>
+    <string name="already_large">Esta imagen ya es tan grande como puede ser un resultado: 16 megapíxeles.</string>
+
+    <string name="id_headline">Fotos de\npasaporte\ny carnet</string>
+    <string name="id_summary">Convierte una foto de tu cara en una foto de pasaporte, visa o carnet del tamaño correcto, con una hoja para imprimir.</string>
+    <string name="id_tagline">Con el tamaño y el fondo correctos</string>
+    <plurals name="save_id_photo"><item quantity="one">Crear foto</item><item quantity="many">Crear fotos</item><item quantity="other">Crear fotos</item></plurals>
+    <string name="no_face">No se encontró ninguna cara. Usa una foto de una sola persona mirando a la cámara, con toda la cabeza en la imagen.</string>
+    <plurals name="more_faces"><item quantity="one">Se encontró %d cara y es la que se usa.</item><item quantity="many">Se encontraron %d caras. Se usa la más grande.</item><item quantity="other">Se encontraron %d caras. Se usa la más grande.</item></plurals>
+    <string name="id_document">Documento</string>
+    <string name="id_us">Estados Unidos: pasaporte o visa</string>
+    <string name="id_uk">Reino Unido: pasaporte</string>
+    <string name="id_eu">UE y Schengen: pasaporte, documento de identidad o visa</string>
+    <string name="id_in">India: pasaporte</string>
+    <string name="id_in_visa">India: visa u OCI</string>
+    <string name="id_ca">Canadá: pasaporte</string>
+    <string name="id_cn">China: pasaporte o visa</string>
+    <string name="id_us_note">2 × 2 pulgadas. Cabeza de 1 a 1 3/8 pulgadas, de la barbilla a la coronilla. Ojos entre 1 1/8 y 1 3/8 pulgadas desde el borde inferior. Fondo blanco o casi blanco.</string>
+    <string name="id_uk_note">35 × 45 mm. Cabeza de 29 a 34 mm, de la barbilla a la coronilla. Fondo liso gris claro o crema.</string>
+    <string name="id_eu_note">35 × 45 mm. Cabeza de 32 a 36 mm, de la barbilla a la coronilla. Fondo liso y claro.</string>
+    <string name="id_in_note">35 × 45 mm. La cara ocupa alrededor del 80\u00A0% de la foto. Fondo blanco liso.</string>
+    <string name="id_in_visa_note">2 × 2 pulgadas. Cabeza de 1 a 1 3/8 pulgadas, de la barbilla a la coronilla. Ojos entre 1 1/8 y 1 3/8 pulgadas desde el borde inferior. Fondo blanco liso.</string>
+    <string name="id_ca_note">50 × 70 mm. Cabeza de 31 a 36 mm, de la barbilla a la coronilla. Fondo liso, blanco o claro.</string>
+    <string name="id_cn_note">33 × 48 mm. Cabeza de 28 a 33 mm de alto y de 15 a 22 mm de ancho, con 3 a 5 mm por encima. Fondo blanco.</string>
+    <string name="id_as_asked">Como se pide</string>
+    <string name="id_off_white">Casi blanco</string>
+    <string name="id_grey">Gris claro</string>
+    <string name="head_size">Tamaño de la cabeza</string>
+    <string name="move_down_by">Mover hacia abajo</string>
+    <string name="millimetres">%.1f mm</string>
+    <string name="show_guides">Mostrar guías</string>
+    <string name="guides">Verde: la parte más alta de la cabeza y dónde puede estar la barbilla. Azul: los ojos y el centro. No se guardan.</string>
+    <string name="guides_eyes">Verde: la parte más alta de la cabeza y dónde puede estar la barbilla. Azul: los ojos, dónde pueden estar, y el centro. No se guardan.</string>
+    <string name="print_sheet">Hoja para imprimir</string>
+    <string name="sheet_inches">4 × 6 pulgadas</string>
+    <string name="sheet_metric">10 × 15 cm</string>
+    <string name="print_actual_size" formatted="false">Imprímela al 100\u00A0%, sin «ajustar a la página».</string>
+    <string name="id_size">Tamaño en píxeles: %1$d × %2$d, a 300 DPI.</string>
+    <string name="id_rules">Las normas cambian y las oficinas pueden ser estrictas. Consulta las normas actuales de la oficina antes de enviar la foto.</string>
+    <string name="id_preview">Vista previa: %s</string>
+    <string name="check_right">Correcto</string>
+    <string name="check_wrong">Revisa esto</string>
+    <string name="check_yourself">Compruébalo tú</string>
+    <string name="check_head">Altura de la cabeza: %1$.1f mm (permitido: de %2$.1f a %3$.1f)</string>
+    <string name="check_eyes">Ojos a %1$.1f mm del borde inferior (permitido: de %2$.1f a %3$.1f)</string>
+    <string name="check_top">Espacio sobre la cabeza: %1$.1f mm (permitido: de %2$.1f a %3$.1f)</string>
+    <string name="check_level">La cabeza está recta</string>
+    <string name="check_straightened">La cabeza estaba inclinada %1$.1f° y ahora está recta</string>
+    <string name="check_tilted">La cabeza estaba inclinada %1$.1f°. Repite la foto con la cabeza recta</string>
+    <string name="check_facing">Mira a la cámara</string>
+    <string name="check_turned">La cara parece girada hacia un lado. Mira de frente a la cámara</string>
+    <string name="check_light">Luz uniforme en la cara</string>
+    <string name="check_shadow">Un lado de la cara está más oscuro. Puede haber una sombra</string>
+    <string name="check_detail">Detalle suficiente para imprimir</string>
+    <string name="check_small">La cara es pequeña en esta foto, así que se imprimirá poco nítida. Usa una foto más cercana o más grande</string>
+    <string name="check_crown">La parte de arriba de la cabeza está cortada en la foto, así que el tamaño de la cabeza puede ser incorrecto</string>
+    <string name="check_open_eyes">Ojos abiertos y bien visibles, sin reflejos en las gafas (lentes)</string>
+    <string name="check_neutral">Expresión neutra y boca cerrada</string>
+    <string name="check_no_hat">Nada en la cabeza, salvo que se lleve a diario por motivos religiosos o médicos</string>
+</resources>

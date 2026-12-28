@@ -42,7 +42,7 @@ class FaviconTest {
     }
 
     @Test fun makesAllFiles() {
-        val files = icon().files("My \"best\" site/shop")
+        val files = icon().files("My \"best\" site/shop", "Read this")
         assertEquals(listOf("favicon.ico", "favicon-16x16.png", "favicon-32x32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "site.webmanifest", "README.txt"), files.keys.toList())
         fun side(name: String) = files.getValue(name).let { BitmapFactory.decodeByteArray(it, 0, it.size) }.width
         assertEquals(listOf(16, 32, 192, 512, 180), listOf("favicon-16x16.png", "favicon-32x32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png").map(::side))

@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tools.tinybench.android.R
 import tools.tinybench.android.core.data.FileMode
@@ -56,12 +57,12 @@ fun ModeGrid(job: DeskJob, special: List<Pair<Int, Int>>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
             Text("", Modifier.weight(1.3f))
-            for ((_, name) in rights) Text(stringResource(name), Modifier.weight(1f), style = Theme.smallStrong, color = Theme.muted, maxLines = 1)
+            for ((_, name) in rights) WordText(stringResource(name), Theme.smallStrong, Theme.muted, Modifier.weight(1f), TextAlign.Start)
             Text(stringResource(R.string.chmod_digit), Modifier.weight(0.7f), style = Theme.smallStrong, color = Theme.muted, maxLines = 1)
         }
         listOf(R.string.chmod_owner, R.string.chmod_group, R.string.chmod_others).forEachIndexed { who, name ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(name), Modifier.weight(1.3f), style = Theme.bodyStrong, color = Theme.ink)
+                WordText(stringResource(name), Theme.bodyStrong, Theme.ink, Modifier.weight(1.3f), TextAlign.Start)
                 for ((what, right) in rights) {
                     val spoken = stringResource(R.string.chmod_may, stringResource(name), stringResource(right))
                     val isOn = mode.has(who, what)

@@ -29,6 +29,7 @@ import tools.tinybench.android.core.PdfSearch
 import tools.tinybench.android.core.Workspace
 import tools.tinybench.android.core.text.TextFile
 import tools.tinybench.android.core.text.TextProblem
+import tools.tinybench.android.job.Terms
 import tools.tinybench.android.job.ToolKind
 
 /** One job with a [Desk]. What someone types is only in memory, goes with the job, and is never logged. */
@@ -300,7 +301,7 @@ class DeskJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     }
 
     private fun textFile(text: String, ending: String, word: String): MadeFile {
-        val title = name?.let { FileName.adding(word, it) } ?: FileName.clean(kind.tool.name, ending)
+        val title = name?.let { FileName.adding(Terms(context).of(word), it) } ?: FileName.clean(kind.name(context.resources), ending)
         return MadeFile("$title.$ending", TYPES[ending] ?: "text/plain", text.toByteArray())
     }
 

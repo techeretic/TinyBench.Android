@@ -194,6 +194,7 @@ All 107 tools of TinyBench.Tools `b506e74`, on 2026-12-23: 86 ready, 0 to do, 21
 | Tabs, tool screen, results, viewer | Ready | Four tabs, with Gallery, where iOS has three |
 | Gallery | Different | Not on iOS yet. Photos and folders someone chose, to look at and use in any tool that takes photos. Android remembers the access, so there are no copies and no permission |
 | Home screen | Different | Three blocks that unfold (PDF, Images, Text), so all fit on one screen. iOS shows all tiles at once, in two groups. PDF to Text and Image to Text are in Text here, and yellow |
+| Languages | Different | English, Spanish, Brazilian Portuguese, French and German, like the website. iOS is only in English. The choice is on Android's own page for the app, from Android 13 on. Names in code, sample data, "Untitled" and "document" as names of files, and the licenses stay in English. Find Personal Info only knows English words, and says so in other languages. Title Case and Slug Generator leave out small English words only |
 | Light and dark | Ready | |
 | Share sheet | Ready | Opens the app itself, as Android apps do |
 | Location of picked photos | Different | Android's photo picker takes it out before the app gets the photo. Files keeps it, and the tools say so |

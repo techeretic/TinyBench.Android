@@ -66,6 +66,7 @@ import tools.tinybench.android.core.PhotoText
 import tools.tinybench.android.core.SearchablePdf
 import tools.tinybench.android.core.SignablePdf
 import tools.tinybench.android.core.TextSummary
+import tools.tinybench.android.core.Watermark
 import tools.tinybench.android.core.Workspace
 import tools.tinybench.android.core.IdPhoto
 import tools.tinybench.android.core.Model
@@ -85,6 +86,7 @@ data class ViewedFile(
 
 /** One job with one tool, from choosing files to the finished ones. */
 class ToolJob(val kind: ToolKind, private val context: Context, parent: CoroutineScope) {
+    private val say = Terms(context)
     sealed interface State {
         data object Reading : State
         data class Photo(val summary: ImageSummary) : State
@@ -147,7 +149,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
 
     val items = mutableStateListOf<Item>()
     val outputs = mutableStateListOf<Output>()
-    var options by mutableStateOf(ToolOptions())
+    var options by mutableStateOf(ToolOptions(watermark = Watermark(text = say.of("CONFIDENTIAL"))))
     var problem by mutableStateOf<Problem?>(null)
     /** Kept here and not on the screen, which Android makes again when the phone turns. */
     var viewing by mutableStateOf<ViewedFile?>(null)
@@ -520,7 +522,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     private suspend fun saveColors() {
         val now = picking ?: return
         show(listOf(withContext(Dispatchers.IO) {
-            val to = workspace.newFile("${FileName.adding("colors", now.name)}.${now.code.ending}")
+            val to = workspace.newFile("${FileName.adding(say.of("colors"), now.name)}.${now.code.ending}")
             Output(to, now.code.mime, null, text = PdfText.write(now.text, to))
         }))
     }
@@ -534,7 +536,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     private suspend fun saveScreenshot() {
         val now = styling ?: return
         val made = now.make()
-        show(listOf(withContext(Dispatchers.IO) { try { picture(made, FileName.adding("styled", now.name)) } finally { made.recycle() } }))
+        show(listOf(withContext(Dispatchers.IO) { try { picture(made, FileName.adding(say.of("styled"), now.name)) } finally { made.recycle() } }))
     }
 
     /** The photo at the size of the document, and copies of it on a sheet. Nothing else about the photo comes along. */
@@ -676,7 +678,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         val made = withContext(Dispatchers.IO) {
             var started = 0
             val picture = ImageTiles.write(files, joined, chosen.behind) { ensureActive(); done = started++ }
-            try { picture(picture, FileName.adding("joined", items[0].name), chosen.format) } finally { picture.recycle() }
+            try { picture(picture, FileName.adding(say.of("joined"), items[0].name), chosen.format) } finally { picture.recycle() }
         }
         show(listOf(made))
     }
@@ -695,7 +697,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val cut = ImageTiles.cut(photo, tile)
                 try {
                     if (chosen.mode == Tiling.Mode.FRAMES && chosen.skipsEmpty && ImageTiles.isEmpty(cut)) continue
-                    val name = FileName.adding(ImageTiles.name(tile, made.size + 1, tiles, chosen.byPlace), item.name)
+                    val name = FileName.adding(ImageTiles.name(tile, made.size + 1, tiles, chosen.byPlace, say), item.name)
                     val output = workspace.newFile(FileName.unique(name, chosen.format.extension, taken))
                     ImageFiles.save(cut, file, output, chosen.format, 92)
                     made += Output(output, chosen.format.mime, null, image = ImageSummary(cut.width, cut.height, output.length(), chosen.format.mime))
@@ -719,7 +721,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
         show(
             withContext(Dispatchers.IO) {
                 val both = Comparing.sideBySide(framed, now.first.name, now.second.name)
-                try { listOf(picture(both, "Side by side"), picture(if (isHeat) found.heat else found.marked, if (isHeat) "Difference, heat map" else "Difference, marked")) } finally { both.recycle() }
+                try { listOf(picture(both, say.of("Side by side")), picture(if (isHeat) found.heat else found.marked, say.of(if (isHeat) "Difference, heat map" else "Difference, marked"))) } finally { both.recycle() }
             },
         )
     }
@@ -735,7 +737,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
     private suspend fun join(chosen: ToolOptions) {
         val files = items.mapNotNull { it.file }
         val first = items[0].name
-        val name = if (kind == ToolKind.MERGE) FileName.adding("merged", first) else FileName.clean(FileName.withoutExtension(first), "pdf")
+        val name = if (kind == ToolKind.MERGE) FileName.adding(say.of("merged"), first) else FileName.clean(FileName.withoutExtension(first), "pdf")
         val made = withContext(Dispatchers.IO) {
             val output = workspace.newFile("$name.pdf")
             var started = 0
@@ -790,7 +792,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             ToolKind.SPLIT -> {
                 val made = PdfFiles.split(
                     file, options.split.parts(summary.pages),
-                    { part -> place(FileName.adding(FileName.pages(part, summary.pages), item.name)) }, goOn,
+                    { part -> place(FileName.adding(FileName.pages(part, summary.pages, say), item.name)) }, goOn,
                 )
                 // There can be hundreds, so a list draws its pictures when they are needed.
                 made.singleOrNull()?.let { listOf(output(it.first, it.second)) }
@@ -800,28 +802,28 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val pages = options.turned.pages(summary)
                 // Among several files, some can have no page to turn.
                 val plain = FileName.clean(FileName.withoutExtension(item.name), "pdf")
-                val to = place(if (pages.isEmpty()) plain else FileName.adding("rotated", item.name))
+                val to = place(if (pages.isEmpty()) plain else FileName.adding(say.of("rotated"), item.name))
                 val made = PdfFiles.rotate(file, pages, options.turn.degrees, to, goOn)
                 listOf(output(to, made, if (pages.isEmpty()) R.string.none_sideways else null))
             }
             ToolKind.ORGANIZE -> {
                 val arranged = arrangement ?: throw PdfProblem(PdfProblem.Kind.EMPTY)
-                val to = place(FileName.adding(if (extracting) "extracted" else "organized", item.name))
+                val to = place(FileName.adding(say.of(if (extracting) "extracted" else "organized"), item.name))
                 listOf(output(to, PdfFiles.organize(file, if (extracting) arranged.selected else arranged.pages, to, goOn)))
             }
             ToolKind.NUMBERS -> {
                 val numbers = options.numbering ?: error("no first number")
-                val to = place(FileName.adding("numbered", item.name))
+                val to = place(FileName.adding(say.of("numbered"), item.name))
                 val made = numbers.add(file, to) { goOn(); part = it }
                 listOf(output(to, made.summary, if (numbers.pages(summary.pages).isEmpty()) R.string.none_numbered else null, made.brokeSignature))
             }
             ToolKind.WATERMARK -> {
-                val to = place(FileName.adding("watermark", item.name))
+                val to = place(FileName.adding(say.of("watermark"), item.name))
                 val made = options.watermark.add(file, to) { goOn(); part = it }
                 listOf(output(to, made.summary, isSigned = made.brokeSignature))
             }
             ToolKind.COMPRESS_PDF -> {
-                var to = place(FileName.adding("compressed", item.name))
+                var to = place(FileName.adding(say.of("compressed"), item.name))
                 val made = PdfCompressor.compress(file, to, options.level, ::memory) { goOn(); part = it }
                 if (!made.isSmaller) {
                     // The name says whether it was compressed, which is only known now.
@@ -837,27 +839,27 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
             }
             ToolKind.REDACT -> {
                 val marks = redacting ?: throw PdfProblem(PdfProblem.Kind.EMPTY)
-                val to = place(FileName.adding("redacted", item.name))
+                val to = place(FileName.adding(say.of("redacted"), item.name))
                 val made = PdfRedactor.save(file, marks.items.all, marks.words, to, ::memory) { goOn(); part = it }
                 listOf(output(to, made.summary, isSigned = made.brokeSignature).copy(redaction = made))
             }
             ToolKind.SIGN -> {
                 val signing = signing ?: throw PdfProblem(PdfProblem.Kind.EMPTY)
-                val to = place(FileName.adding(if (signing.items.all.isEmpty()) "filled" else "signed", item.name))
+                val to = place(FileName.adding(say.of(if (signing.items.all.isEmpty()) "filled" else "signed"), item.name))
                 val made = signing.document.save(signing.items.all, signing.values, signing.isPermanent && signing.hasForm, to) { goOn(); part = it }
                 listOf(output(to, made, if (signing.hasSignature) R.string.is_a_picture else null, signing.document.isSigned))
             }
             ToolKind.PDF_INFO -> {
-                val to = place(FileName.adding(if (isWiping) "clean" else "edited", item.name))
+                val to = place(FileName.adding(say.of(if (isWiping) "clean" else "edited"), item.name))
                 val made = PdfInfo.write(file, if (isWiping) null else info, to)
                 listOf(output(to, made.summary, isSigned = made.brokeSignature))
             }
             ToolKind.PROTECT -> {
-                val to = place(FileName.adding("protected", item.name))
+                val to = place(FileName.adding(say.of("protected"), item.name))
                 listOf(output(to, PdfLocks.protect(file, options.password, to), password = options.password))
             }
             ToolKind.UNLOCK -> {
-                val to = place(FileName.adding("unlocked", item.name))
+                val to = place(FileName.adding(say.of("unlocked"), item.name))
                 val made = PdfLocks.unlock(file, options.password, to)
                 listOf(output(to, made.summary, if (made.hadLimits) R.string.had_limits else null, made.brokeSignature))
             }
@@ -872,7 +874,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 listOf(Output(to, "text/plain", null, text = text, scans = found.scans))
             }
             ToolKind.SEARCHABLE -> {
-                val to = place(FileName.adding("searchable", item.name))
+                val to = place(FileName.adding(say.of("searchable"), item.name))
                 var page = 0f
                 val made = PhotoText(context, options.language) { goOn(); part = page + it / summary.pages }.use { reader ->
                     SearchablePdf.make(file, to, options.skipsText, ::memory, { goOn(); page = it; part = it }, reader::words)
@@ -884,7 +886,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val made = PdfToImages.write(
                     file, pages, options.pagesAs, options.resolution, ::memory, { goOn(); part = it.toFloat() / pages.size },
                 ) { page ->
-                    val name = FileName.adding(FileName.pages(listOf(page), summary.pages), item.name)
+                    val name = FileName.adding(FileName.pages(listOf(page), summary.pages, say), item.name)
                     FileName.unique(name, options.pagesAs.extension, taken).let { taken += it; workspace.newFile(it) }
                 }
                 made.map {
@@ -948,21 +950,21 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
                 val picture = (crop ?: error("no crop")).cut(file)
                 format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
-                made = workspace.newFile(FileName.unique(FileName.adding("cropped", item.name), format.extension, taken))
+                made = workspace.newFile(FileName.unique(FileName.adding(say.of("cropped"), item.name), format.extension, taken))
                 try { ImageFiles.save(picture, file, made, format, 92) } finally { picture.recycle() }
             }
             ToolKind.EDIT_PHOTO, ToolKind.REMOVE_NOISE -> {
                 if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
                 val picture = editor?.let { all -> all.make(all.photos.first { it.id == item.id }) } ?: cleaner!!.let { all -> all.make(all.photos.first { it.id == item.id }) }
                 format = options.resizeTo ?: ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
-                made = workspace.newFile(FileName.unique(FileName.adding(if (editor != null) "edited" else "denoised", item.name), format.extension, taken))
+                made = workspace.newFile(FileName.unique(FileName.adding(say.of(if (editor != null) "edited" else "denoised"), item.name), format.extension, taken))
                 try { ImageFiles.save(picture, file, made, format, options.finish) } finally { picture.recycle() }
             }
             ToolKind.COVER_FACES -> {
                 if (!fits(image)) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
                 val picture = coverer!!.let { all -> all.make(all.photos.first { it.id == item.id }) }
                 format = ImageResizer.sameFormat(image.mime) { ImageFiles.isSeeThrough(picture) }
-                made = workspace.newFile(FileName.unique(FileName.adding("blurred", item.name), format.extension, taken))
+                made = workspace.newFile(FileName.unique(FileName.adding(say.of("blurred"), item.name), format.extension, taken))
                 // Who wants to hide a face doesn't want to say where it was.
                 try { ImageFiles.write(picture, made, format, 92) } finally { picture.recycle() }
             }
@@ -986,7 +988,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val picture = try { plain.copy(Bitmap.Config.ARGB_8888, true) } catch (e: OutOfMemoryError) { throw ImageProblem(ImageProblem.Kind.TOO_BIG, e) } finally { plain.recycle() }
                 try {
                     options.mark.draw(Canvas(picture), picture.width, picture.height, logo?.picture)
-                    val name = if (options.keepsNames) FileName.withoutExtension(item.name) else FileName.adding("watermarked", item.name)
+                    val name = if (options.keepsNames) FileName.withoutExtension(item.name) else FileName.adding(say.of("watermarked"), item.name)
                     made = workspace.newFile(FileName.unique(FileName.clean(name, format.extension), format.extension, taken))
                     ImageFiles.save(picture, file, made, format, 92)
                 } finally { picture.recycle() }
@@ -1003,7 +1005,7 @@ class ToolJob(val kind: ToolKind, private val context: Context, parent: Coroutin
                 val limits = options.limits ?: error("no limits")
                 if (!ImageFiles.fits(image, 2 * maxOf(limits.wide, limits.tall ?: limits.wide), memory())) throw ImageProblem(ImageProblem.Kind.TOO_BIG)
                 format = ImageFormat.JPEG
-                made = workspace.newFile(FileName.unique(FileName.adding("upload", item.name), format.extension, taken))
+                made = workspace.newFile(FileName.unique(FileName.adding(say.of("upload"), item.name), format.extension, taken))
                 note = if (ImageResizer.fit(file, limits, options.keepsDetails, made).hasLocation) R.string.fit_location else R.string.fit_no_location
             }
             ToolKind.CUT_OUT -> {

@@ -8,6 +8,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import tools.tinybench.android.R
+import tools.tinybench.android.job.Terms
 import tools.tinybench.android.core.text.LetterCase
 import tools.tinybench.android.core.text.LoremIpsum
 import tools.tinybench.android.core.text.SlugMaker
@@ -59,7 +60,7 @@ object CaseConverter : Desk() {
     override fun make(answers: Answers, work: Work): Made {
         val text = answers[words]
         val versions = LetterCase.entries.map { case ->
-            Block.Version(case.beginning(text), case.name.lowercase(), case.title, work.say.getString(R.string.case_spoken, case.name.lowercase()), canReplace = true) { case.convert(text, it) }
+            Block.Version(case.beginning(text), case.name.lowercase(), Terms(work.say).of(case.title), work.say.getString(R.string.case_spoken, if (work.locale.language == "en") case.name.lowercase() else Terms(work.say).of(case.title)), canReplace = true) { case.convert(text, it) }
         }
         return Made(listOf(Block.Versions(work.say.getString(R.string.versions), null, versions, "")), fact = work.say.getString(R.string.tap_done), fileWord = "converted")
     }

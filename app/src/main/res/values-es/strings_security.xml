@@ -1,0 +1,167 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="one_moment">Un momento…</string>
+    <string name="kind">Tipo</string>
+    <string name="work_on">Trabajar con</string>
+    <string name="file">Archivo</string>
+    <string name="choose_file">Elegir un archivo</string>
+    <plurals name="bytes_count"><item quantity="one">%d byte</item><item quantity="many">%d bytes</item><item quantity="other">%d bytes</item></plurals>
+
+    <string name="password_headline">Generador de\ncontraseñas</string>
+    <string name="password_summary">Contraseñas fuertes y aleatorias, y frases de contraseña fáciles de recordar.</string>
+    <string name="password_tagline">Aleatorias, y nunca se envían a ningún sitio</string>
+    <string name="passphrase">Frase de contraseña</string>
+    <string name="length">Longitud</string>
+    <string name="words_title">Palabras</string>
+    <string name="signs_lower">a–z</string>
+    <string name="signs_upper">A–Z</string>
+    <string name="signs_digits">0–9</string>
+    <string name="signs_symbols">Símbolos</string>
+    <string name="avoid_alike">Evitar caracteres parecidos (l, 1, O, 0)</string>
+    <string name="word_separator">Entre palabras (hasta 3 caracteres)</string>
+    <string name="separated_by">Separadas por %s</string>
+    <string name="capitalize_words">Iniciales en mayúscula</string>
+    <string name="choose_signs">Elige al menos un tipo de carácter en «Opciones».</string>
+    <string name="copy_password">Copiar contraseña</string>
+    <string name="another_one">Otra</string>
+    <string name="weak">Débil</string>
+    <string name="fair">Aceptable</string>
+    <string name="very_strong">Muy fuerte</string>
+    <string name="strength_bits" tools:ignore="PluralsCandidate">%1$s, unos %2$d bits</string>
+
+    <string name="hash_headline">Generador\nde hash</string>
+    <string name="hash_summary">SHA-1, SHA-256, SHA-384, SHA-512 y HMAC de textos o archivos.</string>
+    <string name="hash_tagline">Huellas digitales de textos y archivos</string>
+    <string name="hmac_key">Clave HMAC (déjala vacía para un hash normal)</string>
+    <string name="write_as">Escribir como</string>
+    <string name="hexadecimal">Hex</string>
+    <string name="capital_letters">Mayúsculas</string>
+    <string name="hashes">Hashes</string>
+    <string name="hmacs">HMAC</string>
+    <string name="about_hashes">No se ofrece MD5 porque ya no es seguro. SHA-1 se muestra solo por compatibilidad.</string>
+
+    <string name="encrypt_headline">Cifrar y\ndescifrar</string>
+    <string name="encrypt_summary">Protege textos o archivos con contraseña y AES-256.</string>
+    <string name="encrypt_tagline">Protege un texto o archivo con contraseña</string>
+    <string name="encrypt">Cifrar</string>
+    <string name="decrypt">Descifrar</string>
+    <string name="text_to_encrypt">Texto para cifrar</string>
+    <string name="encrypted_text">Texto cifrado</string>
+    <string name="confirm_password">Repite la contraseña</string>
+    <string name="passwords_differ">Las contraseñas no coinciden.</string>
+    <string name="about_encryption">AES-256-GCM con una clave creada a partir de tu contraseña (PBKDF2-SHA-256, 600.000 rondas). Si pierdes la contraseña, los datos no se pueden recuperar.</string>
+    <string name="encrypted">Cifrado</string>
+    <string name="decrypted">Descifrado</string>
+    <string name="empty_text">El texto está vacío.</string>
+    <string name="not_encrypted_here">Esto no lo cifró esta herramienta, o está incompleto. Elige el archivo .enc que creó esta herramienta.</string>
+    <string name="no_encrypted_text">Eso no parece un texto cifrado con esta herramienta. Pégalo entero.</string>
+    <string name="wrong_or_changed">La contraseña es incorrecta o los datos se han modificado.</string>
+    <string name="too_big_to_encrypt">Este archivo es demasiado grande. Aquí se admiten archivos de hasta 40\u00A0MB.</string>
+
+    <string name="totp_headline">Códigos TOTP\ny 2FA</string>
+    <string name="totp_summary">Genera y prueba códigos de autenticación en dos pasos.</string>
+    <string name="totp_tagline">Prueba el acceso en dos pasos</string>
+    <string name="totp_secret">Secreto (Base32)</string>
+    <string name="new_secret">Nuevo secreto</string>
+    <string name="not_base32">Un secreto solo lleva las letras A–Z y las cifras 2–7 (Base32).</string>
+    <string name="issuer">Emisor</string>
+    <string name="account">Cuenta</string>
+    <string name="signs_count">Dígitos</string>
+    <string name="changes_every">Cambia cada</string>
+    <string name="algorithm">Algoritmo</string>
+    <plurals name="seconds_count"><item quantity="one">%d segundo</item><item quantity="many">%d segundos</item><item quantity="other">%d segundos</item></plurals>
+    <plurals name="digits_count"><item quantity="one">%d dígito</item><item quantity="many">%d dígitos</item><item quantity="other">%d dígitos</item></plurals>
+    <string name="about_totp">La mayoría de las aplicaciones (Google Authenticator, 1Password, Authy) esperan 6 dígitos, 30 segundos y SHA-1.</string>
+    <string name="check_a_code">Comprueba un código de tu aplicación</string>
+    <string name="code_matches">Coincide con el código actual.</string>
+    <string name="code_is_near">Coincide con el código anterior o el siguiente: un reloj va un poco desajustado, algo que la mayoría de los servidores permite.</string>
+    <string name="code_is_wrong">No coincide. Comprueba el secreto, los dígitos, los segundos y el algoritmo.</string>
+    <string name="current_code">Código actual</string>
+    <plurals name="seconds_left"><item quantity="one">Queda %d segundo</item><item quantity="many">Quedan %d segundos</item><item quantity="other">Quedan %d segundos</item></plurals>
+    <string name="codes_around">Anterior: %1$s · siguiente: %2$s</string>
+    <string name="totp_picture">Código QR para añadir este secreto a una aplicación de autenticación</string>
+    <string name="scan_this">Escanéalo con una aplicación de autenticación.</string>
+    <string name="to_type_in">Para copiar</string>
+
+    <string name="certificate_headline">Decodificador\nde certificados\nSSL</string>
+    <string name="certificate_summary">Lee un certificado SSL/TLS, una cadena o una CSR: nombres, fechas, clave y huellas digitales.</string>
+    <string name="certificate_tagline">Qué dice un certificado</string>
+    <string name="certificate_text">Certificado, cadena o solicitud</string>
+    <string name="certificate_hint">Pega un texto que empiece por -----BEGIN CERTIFICATE----- o abre un archivo .pem, .crt, .cer, .der o .csr.</string>
+    <string name="about_certificates">Esto muestra lo que dice un certificado. No comprueba las firmas ni si el certificado es de confianza o está revocado.</string>
+    <string name="not_a_certificate">Esto no parece un certificado. Pega un texto que empiece por -----BEGIN CERTIFICATE----- o abre el archivo.</string>
+    <string name="not_a_certificate_file">En este archivo no hay ningún certificado que se pueda leer.</string>
+    <string name="is_a_private_key">Esto es una clave privada, no un certificado. No se ha decodificado. Mantenla en secreto y no la pegues en ningún sitio en el que no confíes.</string>
+    <string name="cant_decode">No se puede decodificar: %s. Puede que esté dañado o incompleto, así que cópialo entero de nuevo.</string>
+    <string name="certificate">Certificado</string>
+    <string name="ca_certificate">Certificado de CA</string>
+    <string name="certificate_request">Solicitud de certificado</string>
+    <string name="nobody_named">(sin sujeto)</string>
+    <string name="empty_value">(vacío)</string>
+    <string name="subject_name">Sujeto</string>
+    <string name="certificate_issuer">Emitido por</string>
+    <string name="self_signed">Autofirmado (el sujeto y el emisor son el mismo)</string>
+    <string name="issued_by_one">También está aquí: %s</string>
+    <string name="valid_from">Válido desde</string>
+    <string name="valid_until">Válido hasta</string>
+    <string name="public_key">Clave pública</string>
+    <string name="signature_kind">Firma</string>
+    <string name="format_version">Versión</string>
+    <string name="extensions">Extensiones</string>
+    <string name="critical_one">%s (crítica)</string>
+    <string name="cant_be_shown">No se puede mostrar</string>
+    <string name="fingerprints">Huellas digitales</string>
+    <string name="only_first" tools:ignore="PluralsCandidate">Solo se muestran los primeros %1$d de %2$d.</string>
+    <plurals name="starts_in_days"><item quantity="one">Aún no es válido: empieza en %d día</item><item quantity="many">Aún no es válido: empieza en %d días</item><item quantity="other">Aún no es válido: empieza en %d días</item></plurals>
+    <plurals name="expired_days_ago"><item quantity="one">Caducó hace %d día</item><item quantity="many">Caducó hace %d días</item><item quantity="other">Caducó hace %d días</item></plurals>
+    <plurals name="valid_days_left"><item quantity="one">Válido: queda %d día</item><item quantity="many">Válido: quedan %d días</item><item quantity="other">Válido: quedan %d días</item></plurals>
+
+    <string name="ssh_headline">Generador de\nclaves SSH</string>
+    <string name="ssh_summary">Crea un par de claves SSH Ed25519 o RSA en formato OpenSSH.</string>
+    <string name="ssh_tagline">Un nuevo par de claves</string>
+    <string name="key_type">Tipo de clave</string>
+    <string name="key_comment">Comentario</string>
+    <string name="generate_keys">Generar par de claves</string>
+    <string name="about_rsa">Las claves RSA tardan un momento en crearse, sobre todo las de 4096. Ed25519 es más corta y rápida, y hoy es la opción habitual.</string>
+    <string name="about_ssh">Las claves se crean en este teléfono y no se guardan. Cuando sales, la clave privada desaparece, salvo que la hayas guardado.</string>
+    <string name="about_public_key">Ponla en los servidores y sitios en los que inicias sesión, por ejemplo en ~/.ssh/authorized_keys. Es seguro compartirla.</string>
+    <string name="private_key">Clave privada</string>
+    <string name="about_private_key">Mantenla en secreto y no la compartas con nadie. Guárdala como ~/.ssh/%1$s y luego ejecuta chmod 600 ~/.ssh/%1$s. No tiene frase de contraseña. Para añadir una, ejecuta ssh-keygen -p -f ~/.ssh/%1$s.</string>
+    <string name="fingerprint">Huella digital</string>
+    <string name="about_fingerprint">ssh-keygen -l y los servidores muestran la misma para esta clave, así que puedes comprobar que se trata de la misma.</string>
+    <string name="key_drawing">Imagen randomart de la clave</string>
+
+    <string name="pii_headline">Detectar\ndatos\npersonales</string>
+    <string name="pii_summary">Encuentra y censura correos, teléfonos, números de tarjeta y de identificación, direcciones y contraseñas.</string>
+    <string name="pii_tagline">Revisa un texto o PDF antes de compartirlo</string>
+    <string name="text_to_check">Texto para revisar</string>
+    <string name="choose_pdf_or_text">Elige un PDF o un archivo de texto</string>
+    <string name="what_to_redact">Qué censurar</string>
+    <string name="replace_by">Reemplazar por</string>
+    <string name="its_label">[ETIQUETA]</string>
+    <string name="all_kinds">Todas las categorías</string>
+    <string name="some_kinds" tools:ignore="PluralsCandidate">%1$d de %2$d categorías</string>
+    <string name="pii_names">Nombres</string>
+    <string name="pii_emails">Correos electrónicos</string>
+    <string name="pii_phones">Números de teléfono</string>
+    <string name="pii_addresses">Direcciones</string>
+    <string name="pii_cards">Números de tarjeta</string>
+    <string name="pii_banks">Cuentas bancarias</string>
+    <string name="pii_ids">Números de identificación</string>
+    <string name="pii_ips">Direcciones IP</string>
+    <string name="pii_secrets">Claves y contraseñas</string>
+    <string name="pii_births">Fechas de nacimiento</string>
+    <string name="about_names">Se pueden escapar nombres: solo se encuentran los que van tras una etiqueta, un saludo o un tratamiento («Name:», «Dear», «Dr.»), y esos mismos nombres en el resto del texto. Lee el resultado antes de compartirlo.</string>
+    <string name="nothing_personal">No se encontró información personal en las categorías elegidas.</string>
+    <plurals name="items_to_redact"><item quantity="one">%d dato para censurar</item><item quantity="many">%d datos para censurar</item><item quantity="other">%d datos para censurar</item></plurals>
+    <plurals name="unchecked_pages"><item quantity="one">La página %s no tiene texto, así que no se ha revisado. Puede que esté escaneada: usa primero «Hacer un PDF buscable» y revísala de nuevo.</item><item quantity="many">Las páginas %s no tienen texto, así que no se han revisado. Puede que estén escaneadas: usa primero «Hacer un PDF buscable» y revísalas de nuevo.</item><item quantity="other">Las páginas %s no tienen texto, así que no se han revisado. Puede que estén escaneadas: usa primero «Hacer un PDF buscable» y revísalas de nuevo.</item></plurals>
+    <string name="pdf_is_silent">Este PDF no tiene texto, así que puede que esté escaneado. Usa primero «Hacer un PDF buscable» y revísalo de nuevo.</string>
+    <string name="pdf_unreadable_here">No se puede leer este PDF. Puede que esté dañado, así que elige otra copia.</string>
+    <string name="found_here">Datos encontrados</string>
+    <string name="tap_to_keep">Desmarca lo que quieras conservar.</string>
+    <string name="on_page">página %d</string>
+    <string name="open_in_redact">Abrir en Censurar PDF</string>
+    <string name="about_redacting">«Censurar PDF» se abre con un recuadro sobre cada dato. Revísalos y guarda: las páginas con recuadros se rehacen, así que el texto que hay debajo desaparece de verdad.</string>
+    <string name="some_not_boxed">Algunos de los datos encontrados no se pudieron localizar en su página. Revisa las páginas y dibuja recuadros sobre ellos a mano.</string>
+    <string name="redacted_text">Texto censurado</string>
+    <string name="copy_redacted">Copiar el texto censurado</string>
+</resources>

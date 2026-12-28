@@ -1,0 +1,25 @@
+<resources>
+    <string name="gallery">Galerie</string>
+    <string name="gallery_about">Fotos und Ordner, die du auswählst, stehen hier für alle Tools bereit. Die App behält keine Kopien und sieht sonst nichts.</string>
+    <string name="gallery_empty">Hier ist noch nichts. Füge ein paar Fotos hinzu oder einen Ordner wie „Kamera“. Neue Fotos in einem Ordner erscheinen von selbst.</string>
+    <string name="add_photos">Fotos hinzufügen</string>
+    <string name="add_folder">Ordner hinzufügen</string>
+    <string name="all_photos">Alle</string>
+    <string name="choose_photos">Auswählen</string>
+    <string name="stop_choosing">Auswahl beenden</string>
+    <string name="use_in_tool">In Tool nutzen</string>
+    <string name="remove_from_gallery">Aus Galerie entfernen</string>
+    <string name="remove_folder">Diesen Ordner aus der Galerie entfernen</string>
+    <string name="stays_on_device">Beim Entfernen wird nichts gelöscht. Deine Fotos bleiben, wo sie sind.</string>
+    <string name="folder_gone">Dieser Ordner kann nicht geöffnet werden. Vielleicht wurde er verschoben oder gelöscht. Entferne ihn hier und füge ihn dann neu hinzu.</string>
+    <string name="folder_empty">In diesem Ordner sind keine Fotos.</string>
+    <string name="photo_gone">Dieses Foto kann nicht geöffnet werden. Vielleicht wurde es gelöscht, oder dein Smartphone kennt das Format nicht.</string>
+    <string name="gallery_cut">Es gibt mehr Fotos als die %s, die hier zu sehen sind. Füge einen kleineren Ordner hinzu, um andere zu sehen.</string>
+    <string name="photo_number">Foto %d</string>
+    <string name="photo_of">%1$d von %2$d</string>
+    <string name="open_photo">Ansehen</string>
+    <string name="select_photo">Auswählen</string>
+    <plurals name="add_chosen"><item quantity="one">%d Foto hinzufügen</item><item quantity="other">%d Fotos hinzufügen</item></plurals>
+    <plurals name="photos_refused"><item quantity="one">%d Foto kann nicht in der Galerie bleiben, weil die App, aus der es stammt, das nicht erlaubt. Wähle es stattdessen in einem Tool aus.</item><item quantity="other">%d Fotos können nicht in der Galerie bleiben, weil die App, aus der sie stammen, das nicht erlaubt. Wähle sie stattdessen in einem Tool aus.</item></plurals>
+    <plurals name="photos_pushed_out"><item quantity="one">Android merkt sich nur eine begrenzte Anzahl, deshalb ist das älteste Foto nicht mehr in der Galerie. Füge stattdessen einen Ordner hinzu: Er zählt nur einmal.</item><item quantity="other">Android merkt sich nur eine begrenzte Anzahl, deshalb sind die %d ältesten Fotos nicht mehr in der Galerie. Füge stattdessen einen Ordner hinzu: Er zählt nur einmal.</item></plurals>
+</resources>

@@ -14,7 +14,7 @@
     <string name="url_summary">Percent-encode and decode URLs and query strings.</string>
     <string name="url_tagline">Text for a link and back</string>
     <string name="whole_url">Whole URL (keep :/?&amp;=#)</string>
-    <string name="not_url_code">There is a % without two digits from 0 to F after it, or what they say isn’t text. Check that all of it was copied.</string>
+    <string name="not_url_code" formatted="false">There is a % without two digits from 0 to F after it, or what they say isn’t text. Check that all of it was copied.</string>
     <string name="url_parts">URL parts</string>
     <string name="url_protocol">Protocol</string>
     <string name="url_host">Host</string>

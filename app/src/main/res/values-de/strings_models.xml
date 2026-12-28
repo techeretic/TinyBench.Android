@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="models">Hinzugefügte Modelle</string>
+    <string name="no_models">Keine. Wenn ein Tool ein Modell braucht, sagt es das und hilft dir beim Herunterladen.</string>
+    <string name="models_kept">Sie bleiben auf diesem Gerät, bis du sie löschst.</string>
+    <string name="tap_again_to_delete">Tippe noch einmal, um es zu löschen. Die Tools, die es nutzen, fragen dann wieder danach.</string>
+    <string name="model_about">%1$s · %2$s · Lizenz: %3$s</string>
+    <string name="model_faces">Modell für Gesichter</string>
+    <string name="model_plates">Modell für Kfz-Kennzeichen</string>
+    <string name="model_upscale_photo">Modell zum Vergrößern von Fotos</string>
+    <string name="model_upscale_art">Modell zum Vergrößern von Illustrationen</string>
+    <string name="needs_model">%1$s nötig (%2$s)</string>
+    <string name="model_steps">Dieses Tool nutzt ein kleines KI-Modell auf deinem Gerät. Das Modell ist nicht in der App enthalten, und die App hat keinen Internetzugang. Deshalb lädt dein Browser es von %1$s herunter. Komm danach hierher zurück und wähle die Datei aus. Das machst du nur einmal.</string>
+    <string name="without_model">Ohne das Modell kannst du Gesichter trotzdem von Hand verdecken.</string>
+    <string name="download_model">Im Browser herunterladen (%s)</string>
+    <string name="choose_model">Heruntergeladene Datei auswählen</string>
+    <string name="model_source">Datei: %1$s. Modell: %2$s, Lizenz: %3$s.</string>
+    <string name="wrong_model">Das ist nicht das Modell, oder es wurde nicht vollständig heruntergeladen. Lade es noch einmal herunter und wähle dann diese Datei aus.</string>
+    <string name="other_model">Dieses Modell ist für etwas anderes und wurde dafür gespeichert. Wähle jetzt das aus, das dieses Tool braucht.</string>
+    <string name="no_room_for_model">Das Modell konnte nicht gespeichert werden. Gib etwas Speicherplatz frei und versuch es noch einmal.</string>
+    <string name="no_browser">Es wurde kein Browser gefunden, mit dem das Modell heruntergeladen werden kann.</string>
+    <string name="model_failed">Das Modell konnte nicht ausgeführt werden. Lösche es in den Einstellungen, lade es neu herunter und versuch es noch einmal.</string>
+
+    <string name="faces_headline">Gesichter und\nKennzeichen\nverpixeln</string>
+    <string name="faces_summary">Finde und verdecke Gesichter und Kfz-Kennzeichen in Fotos, bevor du sie teilst.</string>
+    <string name="faces_tagline">Verbergen, wer auf einem Foto ist</string>
+    <plurals name="save_covered"><item quantity="one">Foto speichern</item><item quantity="other">%d Fotos speichern</item></plurals>
+    <string name="cover_with">Verdecken mit</string>
+    <string name="cover_blur">Unschärfe</string>
+    <string name="cover_pixelate">Pixel</string>
+    <string name="cover_fill">Farbfläche</string>
+    <string name="cover_strength">Stärke</string>
+    <string name="cover_details">Im gespeicherten Foto lässt sich die Unschärfe nicht rückgängig machen. Datum, Kamera und Standort werden weggelassen.</string>
+    <string name="cover_hint">Tippe auf einen Rahmen, um die Stelle nicht zu verdecken. Zieh auf dem Foto, um mehr zu verdecken.</string>
+    <string name="cover_by_hand">Noch nicht durchsucht. Zieh über das, was du verdecken möchtest.</string>
+    <string name="cover_the_middle">Mitte verdecken</string>
+    <string name="covered_photo">Foto mit Rahmen um alles, was verdeckt ist</string>
+    <string name="looking_for_faces">Suche läuft …</string>
+    <string name="looking_failed">Dieses Foto konnte nicht durchsucht werden. Verdecke Gesichter von Hand.</string>
+    <string name="found_nothing">Es wurde nichts gefunden. Sieh selbst nach, denn manche Gesichter werden übersehen.</string>
+    <plurals name="faces_found"><item quantity="one">%d Gesicht gefunden.</item><item quantity="other">%d Gesichter gefunden.</item></plurals>
+    <plurals name="plates_found"><item quantity="one">%d Kennzeichen gefunden.</item><item quantity="other">%d Kennzeichen gefunden.</item></plurals>
+    <string name="face_number">Gesicht %d</string>
+    <string name="plate_number">Kfz-Kennzeichen %d</string>
+    <string name="own_number">Dein Rahmen %d</string>
+    <string name="find_plates">Auch Kfz-Kennzeichen suchen</string>
+    <string name="plates_note">Kennzeichen werden öfter übersehen als Gesichter, vor allem außerhalb Chinas. Sieh dir jedes Kennzeichen an und zieh über alle, die noch zu sehen sind.</string>
+    <string name="each_its_own">Jedes Foto hat seine eigenen Rahmen.</string>
+    <plurals name="not_checked"><item quantity="one">Dieses Foto wurde nicht durchsucht, Gesichter darin sind also vielleicht nicht verdeckt: %s</item><item quantity="other">Diese Fotos wurden nicht durchsucht, Gesichter darin sind also vielleicht nicht verdeckt: %s</item></plurals>
+    <string name="save_anyway">Trotzdem speichern</string>
+    <string name="go_back">Zurück</string>
+
+    <string name="upscale_headline">Bilder mit KI\nvergrößern</string>
+    <string name="upscale_summary">Vergrößere Fotos und Illustrationen 2× oder 4×, mit KI, die Details ergänzt.</string>
+    <string name="upscale_tagline">Größer und schärfer</string>
+    <plurals name="upscale_photos"><item quantity="one">Vergrößern</item><item quantity="other">%d Bilder vergrößern</item></plurals>
+    <string name="kind_of_image">Art des Bildes</string>
+    <string name="upscale_photo">Foto</string>
+    <string name="upscale_art">Illustration</string>
+    <string name="upscale_photo_note">Für Fotos und Screenshots. Schärft Details und bereinigt Unschärfe und Rauschen.</string>
+    <string name="upscale_art_note">Für Zeichnungen, Anime und Cartoons. Linien bleiben scharf und einfarbige Flächen sauber.</string>
+    <string name="enlarge_by">Vergrößern um</string>
+    <string name="upscale_note">Was dazukommt, ist gut geraten und nicht das, was wirklich da war. Ein großes Foto kann ein paar Minuten dauern. Ergebnisse haben höchstens 16 Megapixel.</string>
+    <string name="upscale_capped">So groß wie möglich gemacht: 16 Megapixel.</string>
+    <string name="already_large">Dieses Bild ist schon so groß, wie ein Ergebnis sein kann: 16 Megapixel.</string>
+
+    <string name="id_headline">Passbilder und\nAusweisfotos\nerstellen</string>
+    <string name="id_summary">Mach aus einem Foto deines Gesichts ein Foto für Pass, Visum oder Ausweis in der richtigen Größe, mit Druckbogen.</string>
+    <string name="id_tagline">Richtige Größe, richtiger Hintergrund</string>
+    <plurals name="save_id_photo"><item quantity="one">Foto erstellen</item><item quantity="other">Fotos erstellen</item></plurals>
+    <string name="no_face">Es wurde kein Gesicht gefunden. Nimm ein Foto, auf dem eine Person in die Kamera schaut und der ganze Kopf zu sehen ist.</string>
+    <plurals name="more_faces"><item quantity="one">%d Gesicht wurde gefunden und wird verwendet.</item><item quantity="other">%d Gesichter wurden gefunden. Das größte wird verwendet.</item></plurals>
+    <string name="id_document">Dokument</string>
+    <string name="id_us">USA: Pass oder Visum</string>
+    <string name="id_uk">Vereinigtes Königreich: Pass</string>
+    <string name="id_eu">EU und Schengen: Pass, Personalausweis oder Visum</string>
+    <string name="id_in">Indien: Pass</string>
+    <string name="id_in_visa">Indien: Visum oder OCI</string>
+    <string name="id_ca">Kanada: Pass</string>
+    <string name="id_cn">China: Pass oder Visum</string>
+    <string name="id_us_note">2 × 2 Zoll. Kopf 1 bis 1 3/8 Zoll vom Kinn bis zum Scheitel. Augen 1 1/8 bis 1 3/8 Zoll vom unteren Rand. Weißer oder fast weißer Hintergrund.</string>
+    <string name="id_uk_note">35 × 45 mm. Kopf 29 bis 34 mm vom Kinn bis zum Scheitel. Einfarbiger Hintergrund in Hellgrau oder Creme.</string>
+    <string name="id_eu_note">35 × 45 mm. Kopf 32 bis 36 mm vom Kinn bis zum Scheitel. Einfarbiger, heller Hintergrund.</string>
+    <string name="id_in_note">35 × 45 mm. Das Gesicht nimmt etwa 80\u00A0% des Fotos ein. Einfarbig weißer Hintergrund.</string>
+    <string name="id_in_visa_note">2 × 2 Zoll. Kopf 1 bis 1 3/8 Zoll vom Kinn bis zum Scheitel. Augen 1 1/8 bis 1 3/8 Zoll vom unteren Rand. Einfarbig weißer Hintergrund.</string>
+    <string name="id_ca_note">50 × 70 mm. Kopf 31 bis 36 mm vom Kinn bis zum Scheitel. Einfarbiger, weißer oder heller Hintergrund.</string>
+    <string name="id_cn_note">33 × 48 mm. Kopf 28 bis 33 mm hoch und 15 bis 22 mm breit, mit 3 bis 5 mm darüber. Weißer Hintergrund.</string>
+    <string name="id_as_asked">Wie vorgegeben</string>
+    <string name="id_off_white">Fast weiß</string>
+    <string name="id_grey">Hellgrau</string>
+    <string name="head_size">Kopfgröße</string>
+    <string name="move_down_by">Nach unten</string>
+    <string name="millimetres">%.1f mm</string>
+    <string name="show_guides">Hilfslinien anzeigen</string>
+    <string name="guides">Grün: der Scheitel und der erlaubte Bereich für das Kinn. Blau: die Augen und die Mitte. Die Linien werden nicht gespeichert.</string>
+    <string name="guides_eyes">Grün: der Scheitel und der erlaubte Bereich für das Kinn. Blau: die Augen, ihr erlaubter Bereich und die Mitte. Die Linien werden nicht gespeichert.</string>
+    <string name="print_sheet">Druckbogen</string>
+    <string name="sheet_inches">4 × 6 Zoll</string>
+    <string name="sheet_metric">10 × 15 cm</string>
+    <string name="print_actual_size" formatted="false">Drucke ihn mit 100\u00A0%, nicht mit „An Seite anpassen“.</string>
+    <string name="id_size">Größe in Pixeln: %1$d × %2$d, bei 300 DPI.</string>
+    <string name="id_rules">Vorschriften ändern sich, und Behörden können streng sein. Sieh dir die aktuellen Vorgaben der Behörde an, bevor du das Foto einreichst.</string>
+    <string name="id_preview">Vorschau: %s</string>
+    <string name="check_right">In Ordnung</string>
+    <string name="check_wrong">Sieh dir das an</string>
+    <string name="check_yourself">Selbst prüfen</string>
+    <string name="check_head">Kopfhöhe %1$.1f mm (erlaubt: %2$.1f bis %3$.1f)</string>
+    <string name="check_eyes">Augen %1$.1f mm vom unteren Rand (erlaubt: %2$.1f bis %3$.1f)</string>
+    <string name="check_top">Abstand über dem Kopf %1$.1f mm (erlaubt: %2$.1f bis %3$.1f)</string>
+    <string name="check_level">Der Kopf ist gerade</string>
+    <string name="check_straightened">Der Kopf war um %1$.1f° geneigt und ist jetzt gerade</string>
+    <string name="check_tilted">Der Kopf war um %1$.1f° geneigt. Nimm das Foto mit geradem Kopf neu auf</string>
+    <string name="check_facing">Schaut in die Kamera</string>
+    <string name="check_turned">Das Gesicht scheint zur Seite gedreht. Schau gerade in die Kamera</string>
+    <string name="check_light">Gleichmäßiges Licht im Gesicht</string>
+    <string name="check_shadow">Eine Gesichtshälfte ist dunkler. Vielleicht fällt ein Schatten darauf</string>
+    <string name="check_detail">Genug Details für den Druck</string>
+    <string name="check_small">Das Gesicht ist auf diesem Foto klein und wird im Druck unscharf. Nimm ein Foto aus kürzerer Entfernung oder ein größeres</string>
+    <string name="check_crown">Der Kopf ist auf dem Foto oben abgeschnitten, deshalb stimmt die Kopfgröße vielleicht nicht</string>
+    <string name="check_open_eyes">Die Augen sind offen und gut zu sehen, ohne Spiegelung auf der Brille</string>
+    <string name="check_neutral">Neutraler Ausdruck, Mund geschlossen</string>
+    <string name="check_no_hat">Nichts auf dem Kopf, außer es wird aus religiösen oder medizinischen Gründen jeden Tag getragen</string>
+</resources>

@@ -28,10 +28,10 @@ object FileName {
      * Says which pages a file has: "page 7", "pages 1-3", or "selected pages" if they aren't in a row. Numbers get zeros in
      * front to be as long as the last page's, so that files sort in order everywhere.
      */
-    fun pages(numbers: List<Int>, count: Int): String {
-        if (numbers.isEmpty() || numbers != (numbers[0] until numbers[0] + numbers.size).toList()) return "selected pages"
+    fun pages(numbers: List<Int>, count: Int, say: Say = Say.English): String {
+        if (numbers.isEmpty() || numbers != (numbers[0] until numbers[0] + numbers.size).toList()) return say.of("selected pages")
         fun padded(number: Int) = number.toString().padStart(count.toString().length, '0')
-        return if (numbers.size == 1) "page ${padded(numbers[0])}" else "pages ${padded(numbers[0])}-${padded(numbers.last())}"
+        return if (numbers.size == 1) say.of("page %1\$s", padded(numbers[0])) else say.of("pages %1\$s", "${padded(numbers[0])}-${padded(numbers.last())}")
     }
 
     fun withoutExtension(name: String) = if (name.lastIndexOf('.') > 0) name.substringBeforeLast('.') else name

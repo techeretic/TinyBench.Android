@@ -54,6 +54,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -683,7 +684,7 @@ private fun Result(job: ToolJob, isWide: Boolean, use: (ToolKind) -> Unit, view:
                         BlockButton(stringResource(R.string.use_elsewhere), Modifier.testTag("use-elsewhere"), R.drawable.ic_use) { isOpen = true }
                         DropdownMenu(isOpen, { isOpen = false }, shape = RectangleShape) {
                             for (kind in job.next) {
-                                DropdownMenuItem({ Text(kind.tool.name, style = Theme.bodyStrong) }, { isOpen = false; commitName(); use(kind) }, Modifier.testTag("use-in-${kind.slug}"))
+                                DropdownMenuItem({ Text(kind.name(LocalResources.current), style = Theme.bodyStrong) }, { isOpen = false; commitName(); use(kind) }, Modifier.testTag("use-in-${kind.slug}"))
                             }
                         }
                     }

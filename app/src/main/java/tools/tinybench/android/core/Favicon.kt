@@ -60,12 +60,12 @@ class Favicon(
     private fun png(side: Int, isSolid: Boolean = false) = ByteArrayOutputStream().also { out -> draw(side, isSolid).let { it.compress(Bitmap.CompressFormat.PNG, 100, out); it.recycle() } }.toByteArray()
 
     /** Each file by its name. */
-    fun files(site: String): Map<String, ByteArray> = linkedMapOf(
+    fun files(site: String, readme: String): Map<String, ByteArray> = linkedMapOf(
         "favicon.ico" to ico(listOf(16, 32, 48).associateWith { png(it) }),
         "favicon-16x16.png" to png(16), "favicon-32x32.png" to png(32), "icon-192.png" to png(192), "icon-512.png" to png(512),
         "apple-touch-icon.png" to png(180, isSolid = true),
         "site.webmanifest" to manifest(site).toByteArray(),
-        "README.txt" to "Put these files at the root of your site and add to <head>:\n\n$HTML\n".toByteArray(),
+        "README.txt" to "$readme\n\n$HTML\n".toByteArray(),
     )
 
     private fun manifest(site: String): String {

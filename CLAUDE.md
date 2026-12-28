@@ -20,6 +20,9 @@ Read `README.md` first. Rules that are easy to miss:
 - **State that must survive turning the phone** goes in `ToolJob` or `AppModel`, not in `remember`.
 - **Words:** plain and short, sentence case, in `strings.xml`. Errors say what to do next.
   Never mention the website in the app: people only see an app, and nothing in it goes online.
+- **Every new or changed text needs all five languages:** `values`, `-es`, `-pt` (Brazilian), `-fr` and `-de`. Lint and `TranslationsTest` fail without them.
+  Tone and words are in the website's `docs/languages`. Whole sentences only, never glued from parts. What `core` says goes through `Say`, in English, and is in `Terms`.
+  `LanguagesTest` opens every tool in each language and finds words that don't fit.
 - **Look:** square corners, 2dp ink rules, category colour for identity only.
 - **Test files are made in code.** Never commit a real document or photo.
 - **PdfBox stays in `core/`** so it can be replaced. `docs/PDF.md` says why it was chosen and what is weak.

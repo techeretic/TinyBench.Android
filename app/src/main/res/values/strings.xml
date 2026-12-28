@@ -1,8 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">TinyBench</string>
+    <string name="app_name" translatable="false">TinyBench</string>
     <string name="tab_tools">Tools</string>
     <string name="tab_files">Files</string>
     <string name="tab_settings">Settings</string>
+    <string name="app_language">Language</string>
+    <!-- The name of this language, in this language. -->
+    <string name="language_name">English</string>
+    <string name="language_detail">Choose another one in Android’s settings</string>
+    <string name="language_of_device">TinyBench uses the language of this device, if it has it.</string>
     <string name="your_toolbox">Your toolbox</string>
     <plurals name="tools_here"><item quantity="one">%d tool. Nothing leaves this device.</item><item quantity="other">%d tools. Nothing leaves this device.</item></plurals>
     <plurals name="tools"><item quantity="one">%d tool</item><item quantity="other">%d tools</item></plurals>
@@ -243,6 +248,8 @@
     <string name="picture">Picture</string>
     <string name="size">Size</string>
     <string name="type">Type</string>
+    <!-- A verb, on a button: to type your name, where the others are Draw and Photo. -->
+    <string name="type_name">Type</string>
     <string name="colors">Colors</string>
 
     <string name="convert_headline">HEIC &amp; RAW\nConverter</string>

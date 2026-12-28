@@ -260,7 +260,7 @@ fun UseElsewhere(kinds: List<ToolKind>, enabled: Boolean = true, use: (ToolKind)
     var isOpen by remember { mutableStateOf(false) }
     BlockButton(stringResource(R.string.use_elsewhere), Modifier.testTag("use-elsewhere"), R.drawable.ic_use, enabled = enabled) { isOpen = true }
     DropdownMenu(isOpen, { isOpen = false }, shape = RectangleShape) {
-        for (kind in kinds) DropdownMenuItem({ Text(kind.tool.name, style = Theme.bodyStrong) }, { isOpen = false; use(kind) }, Modifier.testTag("use-in-${kind.slug}"))
+        for (kind in kinds) DropdownMenuItem({ Text(kind.name(LocalResources.current), style = Theme.bodyStrong) }, { isOpen = false; use(kind) }, Modifier.testTag("use-in-${kind.slug}"))
     }
 }
 

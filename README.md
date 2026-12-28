@@ -140,6 +140,11 @@ TinyBench's tools as a native Android app, with no web views. It follows
 The whole toolbox fits on one screen: three blocks that unfold with a tap. Light and dark, phones and tablets. Start from a tool, from a file, or from the share sheet of another app, and send a result
 straight on to the next tool.
 
+## 🟦 In five languages
+
+English, Español, Português (Brasil), Français and Deutsch: the same as the website, with its words for the tools. The app follows the phone. On Android 13 and newer,
+Settings has a row to choose another one. The translations are made and checked by AI, and no native speaker has read them yet.
+
 ## 🟩 0 bytes sent
 
 | | |
@@ -172,6 +177,7 @@ powershell -File scripts\check-permissions.ps1
 | Text in photos | [Tesseract](https://github.com/tesseract-ocr/tesseract), on the phone |
 | Backgrounds | [U2-Net](https://github.com/xuebinqin/U-2-Net) (the small model) with [ONNX Runtime](https://github.com/microsoft/onnxruntime), on the phone |
 | Faces, plates, larger photos | [YuNet and LPD-YuNet](https://github.com/opencv/opencv_zoo) and [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), as models that people download |
+| Languages | `values`, `values-es`, `values-pt`, `values-fr` and `values-de`. The words and tone follow the website's guides in `docs/languages` |
 
 In `app/src/main/java/tools/tinybench/android`:
 
