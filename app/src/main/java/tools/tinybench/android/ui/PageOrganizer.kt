@@ -265,7 +265,7 @@ fun RowScope.ActionTile(
     val ink = if (isOn == true) Theme.background else Theme.ink
     Column(
         Modifier.fillMaxWidth().testTag("action-${LocalResources.current.getResourceEntryName(name)}")
-            .clickable(enabled, role = if (isOn == null) Role.Button else Role.Switch, onClick = onClick).semantics { if (isOn != null) toggleableState = ToggleableState(isOn) }.padding(vertical = 8.dp).alpha(if (enabled) 1f else 0.4f),
+            .clickable(enabled, role = if (isOn == null) Role.Button else Role.Switch, onClick = onClick).semantics { if (isOn != null) toggleableState = ToggleableState(isOn) }.padding(horizontal = 6.dp, vertical = 8.dp).alpha(if (enabled) 1f else 0.4f),
         Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally,
     ) {
         Icon(painterResource(symbol), null, tint = ink)

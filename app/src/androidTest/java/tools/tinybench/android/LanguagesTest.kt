@@ -59,6 +59,7 @@ class LanguagesTest {
             val cut = mutableListOf<String>()
             val noName = mutableListOf<String>()
             fun look(place: String): List<String> { val roots = screen.onAllNodes(isRoot()).fetchSemanticsNodes(); cut += roots.flatMap(::broken).map { "$place: $it" }; return roots.flatMap(::texts) }
+            scenario.onActivity { model.unfolded = ToolCategory.shown.toSet() }
             for (place in Place.entries) { scenario.onActivity { model.place = place }; screen.waitForIdle(); look("$place") }
             val photo = Uri.fromFile(Samples.photo(folder, "Tree.jpg"))
             val pdf = Uri.fromFile(Samples.pdf(folder, "Lease.pdf", 3))

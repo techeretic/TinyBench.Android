@@ -68,6 +68,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
@@ -209,6 +210,9 @@ private fun ToolBlock(category: ToolCategory, isOpen: Boolean, isWide: Boolean, 
     }
 }
 
+/** Between two letters, as in "PDF-Seiten". */
+private val HYPHEN = Regex("(?<=\\p{L})-(?=\\p{L})")
+
 /** As many as fit next to each other on a small phone. */
 private const val MOST_SYMBOLS = 8
 
@@ -222,7 +226,8 @@ private fun ToolTile(kind: ToolKind, isWide: Boolean, modifier: Modifier, open: 
     ) {
         Icon(painterResource(kind.tool.icon), null, tint = ink)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(kind.name(LocalResources.current), style = Theme.display(17, -0.02), color = ink)
+            // Android doesn't go on in a new line after a hyphen by itself.
+            WordText(kind.name(LocalResources.current).replace(HYPHEN, "-\u200B"), Theme.display(17, -0.02), ink, align = TextAlign.Start)
             if (isWide) Text(stringResource(kind.tagline), style = Theme.smallStrong, color = ink)
         }
     }

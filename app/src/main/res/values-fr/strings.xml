@@ -34,7 +34,7 @@
 
     <string name="your_files">Vos fichiers</string>
     <string name="promise_long">Tous les outils fonctionnent sur cet appareil, et vos fichiers y restent. Pas de compte, pas de statistiques d’utilisation.</string>
-    <string name="promise_copies">L’application travaille sur des copies et les supprime quand vous avez terminé. Vos originaux ne sont jamais modifiés. Seuls un brouillon dans «\u00A0Éditeur Markdown\u00A0» et les modèles que vous ajoutez sont conservés, jusqu’à ce que vous les supprimiez. La galerie ne conserve aucune copie\u00A0: elle retient les photos et les dossiers que vous avez choisis, jusqu’à ce que vous les retiriez.</string>
+    <string name="promise_copies">L’application travaille sur des copies et les supprime quand vous avez terminé. Vos originaux ne sont jamais modifiés. Quelques éléments sont conservés sur cet appareil pour la prochaine fois\u00A0: un brouillon dans «\u00A0Éditeur Markdown\u00A0», votre dernière facture, les réglages du minuteur, votre liste de villes, les styles que vous enregistrez dans «\u00A0Retouche photo\u00A0» et les modèles que vous ajoutez. La galerie ne conserve aucune copie\u00A0: elle retient les photos et les dossiers que vous avez choisis, jusqu’à ce que vous les retiriez.</string>
     <string name="fonts">Polices</string>
     <string name="libraries">Code open source</string>
     <string name="version">Version %1$s (%2$d)</string>
