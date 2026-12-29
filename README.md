@@ -13,7 +13,7 @@ TinyBench's tools as a native Android app, with no web views. It follows
 [TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
 
 > [!NOTE]
-> **Version 0.1.0, not released yet.** All 86 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.9.0, getting ready for a beta on Google Play.** All 86 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -152,7 +152,7 @@ Settings has a row to choose another one. The translations are made and checked 
 | 🚫 **No internet permission** | Android itself stops the app from sending anything |
 | 🔒 **No permissions at all** | It only sees the files, photos and folders you choose |
 | 🙈 **No account, ads or analytics** | Nobody knows what you use it for |
-| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over. Only a Markdown draft and models you add are kept, until you delete them. Gallery keeps no copies, and only remembers what you chose |
+| 🧹 **Nothing left behind** | Tools work on copies in a private folder, which is deleted when the job is over. A Markdown draft, your last invoice, settings of Focus Timer, your list of cities, looks you save in Photo Editor and models you add are kept on the phone for the next time. Gallery keeps no copies, and only remembers what you chose |
 
 `scripts/check-permissions.ps1` fails if a permission ever gets in.
 
@@ -194,8 +194,7 @@ The pictures on this page come from `docs/art/art.html`. Run `scripts/make-art.p
 ## 🟧 Size
 
 > [!TIP]
-> Release the App Bundle (`gradlew bundleRelease`), not the APK. A phone then downloads only its own part, about **26 MB** by
-> estimate. One APK for every kind of processor is about 160 MB, because of Tesseract and ONNX Runtime.
+> Release the App Bundle, not the APK: [docs/RELEASE.md](docs/RELEASE.md) says how. A phone then downloads only its own part, about **27 MB**. One APK for every kind of processor is about 160 MB, because of Tesseract and ONNX Runtime.
 
 Models for three tools are an optional download, and never in the app: `core/Model.kt` lists them. Other and larger ones are for later: see
 [the issue about larger models](https://github.com/techeretic/TinyBench.Android/issues/1).

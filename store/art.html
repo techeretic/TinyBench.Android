@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- The pictures for Google Play. scripts/make-store.ps1 saves them. The address says which: #<language>/shots or #<language>/banner, or #icon. -->
+<html><head><meta charset="utf-8"><title>TinyBench in the store</title><style>
+@font-face{font-family:Grotesk;src:url(../app/src/main/res/font/spacegrotesk_bold.ttf)}
+@font-face{font-family:Inter;font-weight:700;src:url(../app/src/main/res/font/inter_bold.ttf)}
+*{box-sizing:border-box;margin:0}body{color:#111;overflow:hidden}
+h1,h2{font-family:Grotesk;letter-spacing:-.03em;line-height:1;text-wrap:balance}
+.phone{position:absolute;border:16px solid #111;border-radius:76px;overflow:hidden;background:#111}.phone img{display:block;width:100%}
+#shots{display:flex}
+.shot{position:relative;width:1080px;height:1920px;overflow:hidden;flex:none}
+.shot h2{position:absolute;left:76px;right:76px;top:0;height:356px;display:flex;align-items:center;font-size:104px}
+.shot .phone{width:836px;left:122px;top:356px}
+#banner{position:relative;width:1024px;height:500px;background:#fafaf7;overflow:hidden}
+#banner .panel{position:absolute;right:0;top:0;width:420px;height:100%;display:grid;grid-template:1fr 1fr/1fr 1fr}
+#banner h1{position:absolute;left:48px;top:150px;width:540px;font-size:78px}
+.brand{position:absolute;left:48px;top:46px;display:flex;align-items:center;gap:14px;font:700 30px Grotesk;letter-spacing:-.03em}.brand em{color:#ff4d2e;font-style:normal}.brand svg{width:54px}
+#banner .phone{width:236px;border-width:7px;border-radius:32px}
+.blocks{position:absolute;left:0;right:0;bottom:0;display:flex;height:24px}.blocks i{flex:1}
+#icon svg{display:block;width:512px;height:512px}
+</style></head><body><script>
+const WORDS = {
+  'en-US': ['Your files stay home.', '86 tools in one toolbox', '15 PDF tools, one tap away', 'Covered up for good', 'Pages in the right order', 'See what a photo gives away', 'Your photos, together', 'QR codes and barcodes', 'For developers too'],
+  'es-ES': ['Tus archivos se quedan en casa.', '86 herramientas en una caja', '15 herramientas de PDF a un toque', 'Tapado para siempre', 'Las páginas, en orden', 'Mira qué revela una foto', 'Tus fotos, juntas', 'Códigos QR y de barras', 'También para programar'],
+  'pt-BR': ['Seus arquivos ficam em casa.', '86 ferramentas em uma só caixa', '15 ferramentas de PDF a um toque', 'Coberto de vez', 'Páginas na ordem certa', 'Veja o que uma foto revela', 'Suas fotos, juntas', 'QR Codes e códigos de barras', 'Também para quem programa'],
+  'fr-FR': ['Vos fichiers restent chez vous.', '86 outils dans une seule boîte', '15 outils PDF à portée de main', 'Masqué pour de bon', 'Les pages dans le bon ordre', 'Ce qu’une photo révèle', 'Vos photos réunies', 'QR codes et codes-barres', 'Pour les développeurs aussi'],
+  'de-DE': ['Deine Dateien bleiben zu Hause.', '86 Tools in einer Werkzeugkiste', '15 PDF-Tools, nur einen Tipp entfernt', 'Für immer geschwärzt', 'Seiten in der richtigen Reihenfolge', 'Was ein Foto verrät', 'Deine Fotos, vereint', 'QR-Codes und Barcodes', 'Auch fürs Entwickeln'],
+}
+const SHOTS = [['home', '#ffd23f'], ['pdf', '#ff9ad5'], ['redact', '#7055ff', '#fff'], ['organize', '#c6f432'], ['details', '#ff4d2e'], ['collage', '#2f5bff', '#fff'], ['qr', '#14b86e'], ['json', '#ffd23f']]
+const MARK = '<path fill="#fafaf7" d="M9 34h46v8H9zM14 42h8v13h-8zM42 42h8v13h-8z"/><path fill="#ff4d2e" d="M26 19h13v13H26z"/></svg>'
+const at = new URLSearchParams(location.search).get('shots') ?? ''
+const [language, what] = decodeURIComponent(location.hash.slice(1)).split('/')
+const words = WORDS[language], image = name => `<div class="phone" STYLE><img src="${at}/${language}/${name}.png" alt=""></div>`
+if (language === 'icon') document.body.innerHTML = `<div id="icon"><svg viewBox="0 0 96 96"><rect width="96" height="96" fill="#111"/><g transform="translate(16 14) translate(32 34) scale(1.1) translate(-32 -34)">${MARK.replace('</svg>', '</g></svg>')}</div>`
+else if (what === 'shots') document.body.innerHTML = `<div id="shots">${SHOTS.map(([name, fill, ink], i) => `<div class="shot" style="background:${fill};color:${ink ?? '#111'}"><h2><span>${words[i + 1]}</span></h2>${image(name).replace('STYLE', '')}</div>`).join('')}</div>`
+else document.body.innerHTML = `<div id="banner"><div class="panel">${['#ffd23f', '#ff4d2e', '#2f5bff', '#14b86e'].map(c => `<i style="background:${c}"></i>`).join('')}</div>
+<div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#111"/>${MARK}<span>TinyBench<em>.</em>Tools</span></div><h1><span>${words[0]}</span></h1>
+${image('home').replace('STYLE', 'style="right:164px;top:40px"')}${image('redact').replace('STYLE', 'style="right:-46px;top:96px"')}
+<div class="blocks">${['#ff4d2e', '#ffd23f', '#14b86e', '#2f5bff', '#ff9ad5', '#7055ff', '#c6f432'].map(c => `<i style="background:${c}"></i>`).join('')}</div></div>`
+// Long words get smaller until they fit.
+document.fonts.ready.then(() => { for (const h of document.querySelectorAll('h1,h2')) for (let size = parseFloat(getComputedStyle(h).fontSize); size > 40; size -= 2) { h.style.fontSize = `px`; const box = h.firstChild.getBoundingClientRect(); if (box.width <= h.clientWidth && box.height <= 310) break } })
+</script></body></html>

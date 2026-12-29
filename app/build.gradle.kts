@@ -1,7 +1,12 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// For Google Play only: a .properties file outside the repo names the upload key. See docs/RELEASE.md.
+val uploadKey = System.getenv("TINYBENCH_ANDROID_SIGNING")?.let { path -> Properties().apply { file(path).inputStream().use { load(it) } } }
 
 android {
     testOptions {
@@ -19,12 +24,23 @@ android {
         applicationId = "tools.tinybench.android"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = System.getenv("BUILD_NUMBER")?.toInt() ?: 1
+        versionName = "0.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    uploadKey?.let { key ->
+        signingConfigs.create("upload") {
+            storeFile = file(key.getProperty("storeFile"))
+            storePassword = key.getProperty("storePassword")
+            keyAlias = key.getProperty("keyAlias")
+            keyPassword = key.getProperty("keyPassword")
+        }
+    }
+    // Google Play would leave out the languages a phone doesn't use, and the app can't go online to get them later.
+    bundle { language { enableSplit = false } }
     buildTypes {
         release {
+            uploadKey?.let { signingConfig = signingConfigs.getByName("upload") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

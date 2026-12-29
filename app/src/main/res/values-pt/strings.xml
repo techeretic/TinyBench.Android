@@ -34,7 +34,7 @@
 
     <string name="your_files">Seus arquivos</string>
     <string name="promise_long">Todas as ferramentas funcionam neste dispositivo, e seus arquivos ficam aqui. Sem conta, sem análise de uso.</string>
-    <string name="promise_copies">O app trabalha com cópias e as exclui quando você termina. Seus originais nunca são alterados. Só ficam guardados um rascunho no Editor de Markdown e os modelos que você adicionar, até você excluí-los. A Galeria não guarda cópias: ela lembra quais fotos e pastas você escolheu, até você removê-las.</string>
+    <string name="promise_copies">O app trabalha com cópias e as exclui quando você termina. Seus originais nunca são alterados. Algumas coisas ficam guardadas neste dispositivo para a próxima vez: um rascunho no Editor de Markdown, sua última fatura, os ajustes do temporizador, sua lista de cidades, os estilos que você salvar no Editor de fotos e os modelos que adicionar. A Galeria não guarda cópias: ela lembra quais fotos e pastas você escolheu, até você removê-las.</string>
     <string name="fonts">Fontes</string>
     <string name="libraries">Código aberto usado</string>
     <string name="version">Versão %1$s (%2$d)</string>

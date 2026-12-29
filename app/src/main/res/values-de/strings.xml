@@ -34,7 +34,7 @@
 
     <string name="your_files">Deine Dateien</string>
     <string name="promise_long">Alle Tools laufen auf diesem Gerät, und deine Dateien bleiben hier. Kein Konto, keine Nutzungsanalyse.</string>
-    <string name="promise_copies">Die App arbeitet mit Kopien und löscht sie, wenn du fertig bist. Deine Originale werden nie verändert. Nur ein Entwurf im Markdown-Editor und Modelle, die du hinzufügst, bleiben erhalten, bis du sie löschst. Die Galerie behält keine Kopien: Sie merkt sich, welche Fotos und Ordner du ausgewählt hast, bis du sie entfernst.</string>
+    <string name="promise_copies">Die App arbeitet mit Kopien und löscht sie, wenn du fertig bist. Deine Originale werden nie verändert. Einiges bleibt für das nächste Mal auf diesem Gerät: ein Entwurf im Markdown-Editor, deine letzte Rechnung, die Einstellungen des Fokus-Timers, deine Liste von Städten, Looks, die du beim Bearbeiten von Fotos speicherst, und Modelle, die du hinzufügst. Die Galerie behält keine Kopien: Sie merkt sich, welche Fotos und Ordner du ausgewählt hast, bis du sie entfernst.</string>
     <string name="fonts">Schriften</string>
     <string name="libraries">Open-Source-Code</string>
     <string name="version">Version %1$s (%2$d)</string>
