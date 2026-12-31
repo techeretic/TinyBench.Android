@@ -3,6 +3,7 @@
 
 <p align="center">
   <a href="https://tinybench.tools"><b>Website</b></a> ·
+  <a href="https://tinybench.tools/apps/"><b>Join the beta</b></a> ·
   <a href="#-the-toolbox"><b>Tools</b></a> ·
   <a href="#-0-bytes-sent"><b>Privacy</b></a> ·
   <a href="#-run-it"><b>Run it</b></a> ·
@@ -10,10 +11,10 @@
 </p>
 
 TinyBench's tools as a native Android app, with no web views. It follows
-[TinyBench for iOS](https://github.com/techeretic/TinyBench.iOS) in design, words and tools.
+TinyBench for iOS, which isn't out yet, in design, words and tools.
 
 > [!NOTE]
-> **Version 0.9.0, getting ready for a beta on Google Play.** All 86 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
+> **Version 0.9.0, in an open beta on Google Play.** [How to join](https://tinybench.tools/apps/). All 86 tools work. Testing with TalkBack and scanning paper with the camera are still to do.
 
 ## 🟥 The toolbox
 
@@ -198,3 +199,9 @@ The pictures on this page come from `docs/art/art.html`. Run `scripts/make-art.p
 
 Models for three tools are an optional download, and never in the app: `core/Model.kt` lists them. Other and larger ones are for later: see
 [the issue about larger models](https://github.com/techeretic/TinyBench.Android/issues/1).
+
+## 📜 License
+
+**Source available** under the [Functional Source License 1.1, Apache 2.0 future](LICENSE.md) (FSL-1.1-ALv2), the same as [the website](https://github.com/techeretic/TinyBench.Tools). You can read, run, change and share the code for anything except a competing commercial product or service, and each version becomes Apache 2.0 two years after its release. The license gives no rights to the TinyBench name or logo.
+
+The libraries, fonts and models keep their own licenses: see [NOTICE](NOTICE). Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).

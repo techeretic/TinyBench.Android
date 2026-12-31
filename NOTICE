@@ -1,0 +1,27 @@
+TinyBench for Android
+Copyright 2026 Prathamesh Shetye
+
+Licensed under the Functional Source License, Version 1.1, ALv2 Future License
+(FSL-1.1-ALv2; see LICENSE.md). Each version becomes available under the
+Apache License, Version 2.0 on the second anniversary of its release.
+
+This repository and the app contain third-party work that this license does not
+cover. Each part keeps its own license:
+
+- PdfBox-Android: Apache License 2.0
+- Bouncy Castle: MIT License
+- Tesseract, Tesseract4Android and the language data: Apache License 2.0
+- Leptonica: BSD 2-Clause License
+- ONNX Runtime: MIT License
+- U2-Net (the small model): Apache License 2.0
+- AndroidX, Jetpack Compose and Kotlin: Apache License 2.0
+- Inter and Space Grotesk: SIL Open Font License 1.1
+- JSON Schema Test Suite (tests only): MIT License
+- Gradle Wrapper: Apache License 2.0
+
+License texts are in app/src/main/res/raw, and in the app under Settings. The
+one for the JSON Schema Test Suite is next to its files, in
+app/src/test/resources/json-schema-suite. The photo used in tests is by NASA and
+in the public domain: see app/src/androidTest/README.md.
+
+Models that people download themselves are not part of this repository.
