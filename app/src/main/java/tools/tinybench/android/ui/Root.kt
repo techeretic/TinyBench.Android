@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -337,6 +338,7 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
         Text(stringResource(R.string.promise_long), style = Theme.body, color = Theme.ink)
         Text(stringResource(R.string.promise_copies), style = Theme.body, color = Theme.ink)
     }
+    PrivacyPolicyRow()
     SectionLabel(R.string.app_language)
     LanguageRow()
     SectionLabel(R.string.models)
@@ -357,6 +359,32 @@ private fun SettingsPage() = Column(Modifier.widthIn(max = Theme.readableWidth).
     )
 }
 
+/** Google Play wants the policy to be reachable in the app too. The app has no internet, so the browser opens it. */
+private const val PRIVACY_POLICY = "https://tinybench.tools/privacy/android/"
+
+@Composable
+private fun PrivacyPolicyRow() {
+    val browser = LocalUriHandler.current
+    var hasNoBrowser by rememberSaveable { mutableStateOf(false) }
+    LinkRow(
+        "privacy-policy", stringResource(R.string.privacy_policy),
+        if (hasNoBrowser) stringResource(R.string.privacy_policy_no_browser, PRIVACY_POLICY) else stringResource(R.string.privacy_policy_detail),
+    ) { try { browser.openUri(PRIVACY_POLICY) } catch (_: IllegalArgumentException) { hasNoBrowser = true } }
+}
+
+/** A row that leads out of the app. */
+@Composable
+private fun LinkRow(tag: String, title: String, detail: String, open: () -> Unit) = Row(
+    Modifier.testTag(tag).fillMaxWidth().clickable(role = Role.Button, onClick = open).padding(20.dp),
+    Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+        Text(title, style = Theme.bodyStrong, color = Theme.ink)
+        Text(detail, style = Theme.small, color = Theme.muted)
+    }
+    Icon(painterResource(R.drawable.ic_next), null, tint = Theme.ink)
+}
+
 /** Android 13 and newer have a page where people choose the language of an app. Before that, it is the language of the device. */
 @Composable
 private fun LanguageRow() {
@@ -365,21 +393,12 @@ private fun LanguageRow() {
         Text(stringResource(R.string.language_of_device), Modifier.padding(20.dp), style = Theme.body, color = Theme.ink)
         return
     }
-    Row(
-        Modifier.testTag("language").fillMaxWidth().clickable(role = Role.Button) {
-            try {
-                context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
-            } catch (_: ActivityNotFoundException) {
-                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
-            }
-        }.padding(20.dp),
-        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.language_name), style = Theme.bodyStrong, color = Theme.ink)
-            Text(stringResource(R.string.language_detail), style = Theme.small, color = Theme.muted)
+    LinkRow("language", stringResource(R.string.language_name), stringResource(R.string.language_detail)) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
+        } catch (_: ActivityNotFoundException) {
+            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
         }
-        Icon(painterResource(R.drawable.ic_next), null, tint = Theme.ink)
     }
 }
 

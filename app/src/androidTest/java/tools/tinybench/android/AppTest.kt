@@ -1,6 +1,9 @@
 package tools.tinybench.android
 
 import android.Manifest
+import android.app.Instrumentation.ActivityMonitor
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.ClipData
 import android.content.ClipDescription
@@ -11,6 +14,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
+import android.os.PatternMatcher
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -122,6 +126,19 @@ class AppTest {
     }
 
     /** All groups are on the screen at once, and what was unfolded still is after coming back. */
+    @Test fun settingsLeadToThePrivacyPolicy() {
+        val page = IntentFilter(Intent.ACTION_VIEW).apply { addDataScheme("https"); addDataAuthority("tinybench.tools", null); addDataPath("/privacy/android/", PatternMatcher.PATTERN_LITERAL) }
+        // Catches the way out, so no browser opens.
+        val out = ActivityMonitor(page, null, true)
+        InstrumentationRegistry.getInstrumentation().addMonitor(out)
+        try {
+            screen.runOnUiThread { model.place = Place.SETTINGS }
+            screen.onNodeWithTag("privacy-policy").performScrollTo().performClick()
+            screen.waitForIdle()
+            assertEquals(1, out.hits)
+        } finally { InstrumentationRegistry.getInstrumentation().removeMonitor(out) }
+    }
+
     @Test fun groupsUnfoldAndStayThatWay() {
         for (group in listOf("pdf", "images", "text")) screen.onNodeWithTag("group-$group").assertIsDisplayed()
         assertTrue(screen.onAllNodesWithTag("tool-image-to-text").fetchSemanticsNodes().isEmpty())

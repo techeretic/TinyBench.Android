@@ -19,7 +19,7 @@ Read `README.md` first. Rules that are easy to miss:
 - **Photos come in through `rememberPickers` and `PhotoSources`,** so every tool also has the gallery. `Gallery` stores nothing: it is the access Android keeps.
 - **State that must survive turning the phone** goes in `ToolJob` or `AppModel`, not in `remember`.
 - **Words:** plain and short, sentence case, in `strings.xml`. Errors say what to do next.
-  Never mention the website in the app: people only see an app, and nothing in it goes online.
+  Never mention the website in the app: people only see an app, and nothing in it goes online. The one exception is the privacy policy in Settings, which Google Play asks for.
 - **Every new or changed text needs all five languages:** `values`, `-es`, `-pt` (Brazilian), `-fr` and `-de`. Lint and `TranslationsTest` fail without them.
   Tone and words are in the website's `docs/languages`. Whole sentences only, never glued from parts. What `core` says goes through `Say`, in English, and is in `Terms`.
   `LanguagesTest` opens every tool in each language and finds words that don't fit.
