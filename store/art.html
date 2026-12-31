@@ -13,7 +13,7 @@ h1,h2{font-family:Grotesk;letter-spacing:-.03em;line-height:1;text-wrap:balance}
 #banner{position:relative;width:1024px;height:500px;background:#fafaf7;overflow:hidden}
 #banner .panel{position:absolute;right:0;top:0;width:420px;height:100%;display:grid;grid-template:1fr 1fr/1fr 1fr}
 #banner h1{position:absolute;left:48px;top:150px;width:540px;font-size:78px}
-.brand{position:absolute;left:48px;top:46px;display:flex;align-items:center;gap:14px;font:700 30px Grotesk;letter-spacing:-.03em}.brand em{color:#ff4d2e;font-style:normal}.brand svg{width:54px}
+.brand{position:absolute;left:48px;top:46px;display:flex;align-items:center;gap:14px;font:700 30px Grotesk;letter-spacing:-.03em}.brand svg{width:54px}
 #banner .phone{width:236px;border-width:7px;border-radius:32px}
 .blocks{position:absolute;left:0;right:0;bottom:0;display:flex;height:24px}.blocks i{flex:1}
 #icon svg{display:block;width:512px;height:512px}
@@ -33,7 +33,7 @@ const words = WORDS[language], image = name => `<div class="phone" STYLE><img sr
 if (language === 'icon') document.body.innerHTML = `<div id="icon"><svg viewBox="0 0 96 96"><rect width="96" height="96" fill="#111"/><g transform="translate(16 14) translate(32 34) scale(1.1) translate(-32 -34)">${MARK.replace('</svg>', '</g></svg>')}</div>`
 else if (what === 'shots') document.body.innerHTML = `<div id="shots">${SHOTS.map(([name, fill, ink], i) => `<div class="shot" style="background:${fill};color:${ink ?? '#111'}"><h2><span>${words[i + 1]}</span></h2>${image(name).replace('STYLE', '')}</div>`).join('')}</div>`
 else document.body.innerHTML = `<div id="banner"><div class="panel">${['#ffd23f', '#ff4d2e', '#2f5bff', '#14b86e'].map(c => `<i style="background:${c}"></i>`).join('')}</div>
-<div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#111"/>${MARK}<span>TinyBench<em>.</em>Tools</span></div><h1><span>${words[0]}</span></h1>
+<div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#111"/>${MARK}<span>TinyBench</span></div><h1><span>${words[0]}</span></h1>
 ${image('home').replace('STYLE', 'style="right:164px;top:40px"')}${image('redact').replace('STYLE', 'style="right:-46px;top:96px"')}
 <div class="blocks">${['#ff4d2e', '#ffd23f', '#14b86e', '#2f5bff', '#ff9ad5', '#7055ff', '#c6f432'].map(c => `<i style="background:${c}"></i>`).join('')}</div></div>`
 // Long words get smaller until they fit.
