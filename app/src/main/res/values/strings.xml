@@ -37,6 +37,9 @@
     <string name="your_files">Your files</string>
     <string name="promise_long">Every tool works on this device, and your files stay here. No account, no analytics.</string>
     <string name="promise_copies">It works on copies, and deletes them when you finish. Your originals are never changed. A few things are kept on this device for the next time: a draft in Markdown Editor, your last invoice, your Focus Timer settings, your list of cities, looks you save in Photo Editor, and models you add. Gallery keeps no copies: it remembers which photos and folders you chose, until you remove them.</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_detail">Opens in your browser</string>
+    <string name="privacy_policy_no_browser">No browser was found. You can read it at %s</string>
     <string name="fonts">Fonts</string>
     <string name="libraries">Open-source code</string>
     <string name="version">Version %1$s (%2$d)</string>
