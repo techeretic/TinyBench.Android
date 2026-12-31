@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/hero.png" alt="TinyBench.Tools for Android. Your files stay home. 86 tools that run on your phone. No account, no ads, no uploads. 0 bytes sent."></p>
+<p align="center"><img src="docs/images/hero.png" alt="TinyBench for Android. Your files stay home. 86 tools that run on your phone. No account, no ads, no uploads. 0 bytes sent."></p>
 <p align="center"><img src="docs/images/badges.png" alt="Android 10 and up. 86 tools. 0 permissions. Kotlin and Compose. 0 bytes sent."></p>
 
 <p align="center">
